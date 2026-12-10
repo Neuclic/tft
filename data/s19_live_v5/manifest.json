@@ -1,0 +1,77 @@
+{
+  "set_id": "TFTSet19",
+  "patch": "19.1-live-v5",
+  "board": {
+    "rows": 8,
+    "cols": 7,
+    "base_move_sec_per_hex": 0.45
+  },
+  "overtime": {
+    "start_sec": 30.0,
+    "hard_draw_sec": 45.0,
+    "per_sec_dmg_amp": 0.1,
+    "per_sec_as_pct": 0.1,
+    "per_sec_heal_shield_cut": 0.1,
+    "per_sec_cc_cut": 0.1,
+    "cut_cap": 0.7,
+    "move_speed_bonus": 0.5
+  },
+  "roles": {
+    "Tank": {
+      "mana_on_attack": 5.0,
+      "mana_per_sec": 0.0,
+      "pre_mit_mana": 0.01,
+      "post_mit_mana": 0.03,
+      "target_priority": 3,
+      "combat_start_buffs": []
+    },
+    "Fighter": {
+      "mana_on_attack": 10.0,
+      "mana_per_sec": 0.0,
+      "pre_mit_mana": 0.0,
+      "post_mit_mana": 0.0,
+      "target_priority": 2,
+      "stage_scaling_as": {
+        "2": 0.05,
+        "3": 0.1,
+        "4": 0.2,
+        "5": 0.3,
+        "6": 0.3
+      },
+      "combat_start_buffs": []
+    },
+    "Assassin": {
+      "mana_on_attack": 10.0,
+      "mana_per_sec": 0.0,
+      "pre_mit_mana": 0.0,
+      "post_mit_mana": 0.0,
+      "target_priority": 1,
+      "non_target_damage_reduction": 0.15,
+      "combat_start_buffs": []
+    },
+    "Marksman": {
+      "mana_on_attack": 10.0,
+      "mana_per_sec": 0.0,
+      "pre_mit_mana": 0.0,
+      "post_mit_mana": 0.0,
+      "target_priority": 2,
+      "combat_start_buffs": []
+    },
+    "Caster": {
+      "mana_on_attack": 7.0,
+      "mana_per_sec": 2.0,
+      "pre_mit_mana": 0.0,
+      "post_mit_mana": 0.0,
+      "target_priority": 2,
+      "combat_start_buffs": []
+    },
+    "Specialist": {
+      "mana_on_attack": 0.0,
+      "mana_per_sec": 0.0,
+      "pre_mit_mana": 0.0,
+      "post_mit_mana": 0.0,
+      "target_priority": 2,
+      "combat_start_buffs": []
+    }
+  }
+}

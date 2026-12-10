@@ -1,0 +1,93 @@
+{
+  "set_id": "TFTSet19",
+  "patch": "19.1-live-v5",
+  "stage": 2,
+  "seed": 19001,
+  "track_label": "s19_live_stage2_early",
+  "blue": {
+    "augments": [
+      "DA_TonsOfStatsII"
+    ],
+    "units": [
+      {
+        "champion_id": "DA_Annie19",
+        "star": 2,
+        "row": 0,
+        "col": 2,
+        "items": [
+          "DA_SpiritVisage"
+        ]
+      },
+      {
+        "champion_id": "DA_Olaf19",
+        "star": 2,
+        "row": 0,
+        "col": 4,
+        "items": [
+          "DA_SteraksGage"
+        ]
+      },
+      {
+        "champion_id": "DA_Lux19",
+        "star": 1,
+        "row": 3,
+        "col": 0,
+        "items": [
+          "DA_VoidStaff"
+        ]
+      },
+      {
+        "champion_id": "DA_Yunara19",
+        "star": 2,
+        "row": 3,
+        "col": 6,
+        "items": [
+          "DA_KrakensFury"
+        ]
+      }
+    ]
+  },
+  "red": {
+    "augments": [
+      "DA_PromisedProtection"
+    ],
+    "units": [
+      {
+        "champion_id": "DA_Taric19",
+        "star": 2,
+        "row": 0,
+        "col": 2,
+        "items": [
+          "DA_GargoyleStoneplate"
+        ]
+      },
+      {
+        "champion_id": "DA_Sett19",
+        "star": 2,
+        "row": 0,
+        "col": 4,
+        "items": [
+          "DA_WarmogsArmor"
+        ]
+      },
+      {
+        "champion_id": "DA_Ashe19",
+        "star": 2,
+        "row": 3,
+        "col": 0,
+        "items": [
+          "DA_GuinsoosRageblade"
+        ]
+      },
+      {
+        "champion_id": "DA_Zoe19",
+        "star": 2,
+        "row": 3,
+        "col": 6,
+        "items": [
+          "DA_JeweledGauntlet"
+        ]
+      }
+    ]
+  }
+}

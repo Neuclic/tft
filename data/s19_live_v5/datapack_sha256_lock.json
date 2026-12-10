@@ -1,0 +1,185 @@
+{
+  "frozen_pack_name": "s19_live_v5",
+  "set_id": "TFTSet19",
+  "patch": "19.1-live-v5",
+  "vocab_hash": "68bc3459bf9e5c35",
+  "previous_s19_live_vocab_hash": "e300b595cfbc286f",
+  "fourier_entity_index_parity_with_s19_live": true,
+  "contract_counts": {
+    "champion_count": 116,
+    "base_unlocked_shop_champions": 62,
+    "base_unlocked_by_cost": {
+      "1": 14,
+      "2": 13,
+      "3": 14,
+      "4": 13,
+      "5": 8
+    },
+    "unlockable_gated_champions": 32,
+    "unlockable_by_cost": {
+      "1": 1,
+      "2": 5,
+      "3": 2,
+      "4": 9,
+      "5": 11,
+      "7": 4
+    },
+    "non_shop_summons_props_transforms": 22,
+    "item_count_pack": 185,
+    "item_count_contract_with_builtins": 189,
+    "trait_count": 50,
+    "augment_count": 385,
+    "active_augment_count": 385,
+    "round_timeline_entries": 39
+  },
+  "smoke_verification": {
+    "rust_validate_datapack_valid": true,
+    "showcase_matchups": [
+      {
+        "matchup": "s19_live_v5_stage2_early.json",
+        "blue_win_rate": null,
+        "mean_duration_sec": null
+      },
+      {
+        "matchup": "s19_live_v5_stage4_midgame.json",
+        "blue_win_rate": null,
+        "mean_duration_sec": null
+      },
+      {
+        "matchup": "s19_live_v5_stage5_lategame.json",
+        "blue_win_rate": null,
+        "mean_duration_sec": null
+      }
+    ],
+    "trigger_capacity_torture_blue_win_rate": null,
+    "shop_roll_gating_audit": {
+      "total_shop_slots_observed": 28800,
+      "unique_base_champions_observed": 62,
+      "unique_base_observed_by_cost": {
+        "1": 14,
+        "2": 13,
+        "3": 14,
+        "4": 13,
+        "5": 8
+      },
+      "locked_champion_leaks": 0,
+      "seven_cost_boss_leaks": 0
+    },
+    "zero_training_v4_hot_migrate_smoke_raw_0xFE": {
+      "hot_migrate_report": {
+        "old_patch": "19.1-live",
+        "new_patch": "19.1-live-v5",
+        "old_vocab_hash": "e300b595cfbc286f",
+        "new_vocab_hash": "68bc3459bf9e5c35",
+        "stat_shift_scale": 1.0,
+        "weights_preserved": true,
+        "optimizer_reset": true,
+        "recipe_tables_refreshed": true,
+        "param_count": 29054670,
+        "migrated_at": "2026-12-10T00:08:35Z",
+        "from_model_id": "TFT-GPU-28M-S19LIVE-s4_dual_cohort_live",
+        "to_model_id": "TFT-GPU-28M-S19LIVE-s4_dual_cohort_live",
+        "from_patch": "19.1-live",
+        "to_patch": "19.1-live-v5",
+        "from_vocab_hash": "e300b595cfbc286f",
+        "to_vocab_hash": "68bc3459bf9e5c35",
+        "backend_report": {
+          "old_patch": "19.1-live",
+          "new_patch": "19.1-live-v5",
+          "old_vocab_hash": "e300b595cfbc286f",
+          "new_vocab_hash": "68bc3459bf9e5c35",
+          "stat_shift_scale": 1.0,
+          "weights_preserved": true,
+          "optimizer_reset": true,
+          "recipe_tables_refreshed": true,
+          "param_count": 29054670
+        }
+      },
+      "num_games": 64,
+      "avg_placement_raw_0xFE_v5": 7.6094,
+      "prev_avg_placement_raw_0xFE_v4_s19_live": 7.6875,
+      "top4_rate": 0.0,
+      "eighth_rate": 0.7188,
+      "placement_hist": {
+        "5": 2,
+        "6": 3,
+        "7": 13,
+        "8": 46
+      },
+      "mean_cost45_2star_at_4_5": 0.5
+    },
+    "legacy_datapack_immutability_verified": {
+      "checked_files_count": 15,
+      "s19_live_sha256_drift_files": 0,
+      "s19_19_1b_sha256_drift_files": 0
+    }
+  },
+  "files": [
+    {
+      "relative_path": "champions.json",
+      "absolute_path": "E:\\TFT\\data\\s19_live_v5\\champions.json",
+      "size_bytes": 299459,
+      "sha256": "72AF91DEA0F54B1A0B6ABFCC48F7A1380A54D702DE0887C08705527F89642C49"
+    },
+    {
+      "relative_path": "g5_calibrated_config.json",
+      "absolute_path": "E:\\TFT\\data\\s19_live_v5\\g5_calibrated_config.json",
+      "size_bytes": 1021,
+      "sha256": "7511F23F44452FDD44A892EAE2DB9AA164AC4FC690FDE8BBBB7AEF3162E888D6"
+    },
+    {
+      "relative_path": "id_aliases.json",
+      "absolute_path": "E:\\TFT\\data\\s19_live_v5\\id_aliases.json",
+      "size_bytes": 16301,
+      "sha256": "48B50351B4E725FE1ADCE72FF8C3BEF0F4815FB8917131CDB3B28BB98190B761"
+    },
+    {
+      "relative_path": "items.json",
+      "absolute_path": "E:\\TFT\\data\\s19_live_v5\\items.json",
+      "size_bytes": 163993,
+      "sha256": "CE02845B237FA9F9F8F0D1B92C7CC0924947F177497EEC9DF44A7292C5C228C9"
+    },
+    {
+      "relative_path": "macro_rules.json",
+      "absolute_path": "E:\\TFT\\data\\s19_live_v5\\macro_rules.json",
+      "size_bytes": 19047,
+      "sha256": "2C5FEA0A73CFFFBDE911C6AF9D11EDD2952E46C2CEA07CDBD0EB453256BA5512"
+    },
+    {
+      "relative_path": "manifest.json",
+      "absolute_path": "E:\\TFT\\data\\s19_live_v5\\manifest.json",
+      "size_bytes": 1807,
+      "sha256": "7B0B95BDDFFCBF0803EBC96010D919EF4B994C98C9F9BC984A632535CD06375E"
+    },
+    {
+      "relative_path": "matchups/s19_live_v5_stage2_early.json",
+      "absolute_path": "E:\\TFT\\data\\s19_live_v5\\matchups\\s19_live_v5_stage2_early.json",
+      "size_bytes": 1729,
+      "sha256": "82C922D4B310D7D1177859B67FF9C3DBA43854A55FE3F2602BBD8C32C6904091"
+    },
+    {
+      "relative_path": "matchups/s19_live_v5_stage4_midgame.json",
+      "absolute_path": "E:\\TFT\\data\\s19_live_v5\\matchups\\s19_live_v5_stage4_midgame.json",
+      "size_bytes": 2968,
+      "sha256": "1A0993E4A529B6877BD6A1CB358BD2C254808C6AB6107B58B4489822F02EE322"
+    },
+    {
+      "relative_path": "matchups/s19_live_v5_stage5_lategame.json",
+      "absolute_path": "E:\\TFT\\data\\s19_live_v5\\matchups\\s19_live_v5_stage5_lategame.json",
+      "size_bytes": 3555,
+      "sha256": "39196FB87EC0DFDE4ED61126EB387377803E03CE5155434667FC42D3EC4D01AB"
+    },
+    {
+      "relative_path": "traits_and_augments.json",
+      "absolute_path": "E:\\TFT\\data\\s19_live_v5\\traits_and_augments.json",
+      "size_bytes": 350165,
+      "sha256": "573DD797E8319C01BD4AD447D643835C7E372C6EDDB88724207BE476D1F6ADD7"
+    },
+    {
+      "relative_path": "verification_report_v5.json",
+      "absolute_path": "E:\\TFT\\data\\s19_live_v5\\verification_report_v5.json",
+      "size_bytes": 2870,
+      "sha256": "9E6EA5285BE04FDA42FFCABF8F492143431A26068AB9D490B56E3A37B7087661"
+    }
+  ]
+}

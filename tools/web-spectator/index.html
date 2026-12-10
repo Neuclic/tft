@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>云顶之弈 S19 — AI 全对局实时观战台</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- =================================================================
+         1. TOP CONTROL BAR
+         ================================================================= -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand">
+          <svg class="brand-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <polygon points="16,2 28,9 28,23 16,30 4,23 4,9" stroke="#38bdf8" stroke-width="2" fill="rgba(56,189,248,0.14)" />
+            <polygon points="16,7 24,11.5 24,20.5 16,25 8,20.5 8,11.5" stroke="#fbbf24" stroke-width="1.5" fill="rgba(251,191,36,0.12)" />
+            <circle cx="16" cy="16" r="3.2" fill="#38bdf8" />
+          </svg>
+          <div class="brand-text">
+            <div class="brand-title">云顶之弈 <span>S19</span> AI 实时观战台</div>
+            <div class="brand-sub mono" id="patch-label">SET 19 · LIVE SPECTATOR</div>
+          </div>
+        </div>
+
+        <div class="stage-pill" id="stage-pill" title="当前阶段与回合">
+          <span class="stage-lbl">阶段</span>
+          <strong class="mono" id="stage-round-text">1-1</strong>
+        </div>
+
+        <div class="phase-badge phase-prep" id="phase-badge">初始化</div>
+      </div>
+
+      <div class="topbar-center">
+        <div class="ctrl-group policy-group" id="policy-group" title="选择 AI 决策大脑 (M5 双脑神经网络 / 规则启发式)">
+          <span class="policy-dot" id="policy-dot"></span>
+          <label class="ctrl-lbl" for="select-policy">大脑</label>
+          <select id="select-policy" class="policy-select" aria-label="AI 决策模型">
+            <option value="heuristic">加载模型中...</option>
+          </select>
+        </div>
+
+        <div class="ctrl-group seed-group" title="随机对局种子">
+          <label class="ctrl-lbl" for="input-seed">种子</label>
+          <input id="input-seed" class="seed-input mono" type="number" value="2026" min="0" max="999999999" />
+          <button id="btn-random-seed" class="btn icon-btn" title="随机生成种子">🎲</button>
+        </div>
+
+        <button id="btn-toggle-search" class="btn search-toggle on" title="切换 Rust tft-search 在线 CRN 博弈对位引擎">
+          <span class="status-dot"></span>
+          <span>Rust tft-search</span>
+          <strong class="mono" id="search-toggle-state">ON</strong>
+        </button>
+
+        <button id="btn-new-session" class="btn primary" title="使用当前模型、种子和引擎配置开始新对局">
+          <span>▶ 开始新局</span>
+        </button>
+
+        <a
+          href="/replays/compare_TFT-GPU-28M-A2_vs_TFT-GPU-28M-A4.html"
+          target="_blank"
+          rel="noopener"
+          class="btn"
+          style="text-decoration:none;display:inline-flex;align-items:center;gap:4px;"
+          title="打开同种子 TFT-GPU-28M-A2 vs TFT-GPU-28M-A4 逐回合配装与站位对比画板"
+        >
+          <span>⚔️ A2 vs A4 复盘</span>
+        </a>
+      </div>
+
+      <div class="topbar-right">
+        <div class="transport-group">
+          <button id="btn-prev" class="btn icon-btn" title="上一步 (←)">⏮</button>
+          <button id="btn-play" class="btn play-btn" title="播放 / 暂停 (Space)">
+            <span id="play-icon">⏸</span>
+            <span id="play-label">暂停</span>
+          </button>
+          <button id="btn-next" class="btn icon-btn" title="下一步 (→)">⏭</button>
+          <button id="btn-next-round" class="btn" title="跳至下一回合 (N)">下回合 ⏩</button>
+        </div>
+
+        <div class="segmented speed-group" id="speed-group" title="观战回放倍速">
+          <button class="seg-btn" data-speed="0.5">0.5×</button>
+          <button class="seg-btn active" data-speed="1">1×</button>
+          <button class="seg-btn" data-speed="2">2×</button>
+          <button class="seg-btn" data-speed="4">4×</button>
+          <button class="seg-btn" data-speed="10">10×</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================
+         2. CLICKABLE TIMELINE SCRUBBER WITH ROUND MARKERS
+         ================================================================= -->
+    <div class="timeline-bar">
+      <div class="timeline-info">
+        <span class="live-indicator" id="live-indicator">
+          <span class="live-dot"></span>
+          <span id="live-text">连接中</span>
+        </span>
+        <span class="mono seq-counter" id="seq-counter">0 / 0</span>
+      </div>
+
+      <div class="scrubber-wrap" id="scrubber-wrap" title="点击或拖动时间轴跳转任意时刻">
+        <canvas id="scrubber-canvas"></canvas>
+      </div>
+
+      <div class="timeline-headline" id="timeline-headline" title="当前事件摘要">
+        正在启动 S19 全对局模拟...
+      </div>
+    </div>
+
+    <!-- =================================================================
+         3. MAIN 3-COLUMN WORKSPACE (100vh NO OVERFLOW)
+         ================================================================= -->
+    <main class="workspace">
+      <!-- LEFT COLUMN: TRAITS + AUGMENTS + TFT-SEARCH CARD + AI DECISION LOG -->
+      <aside class="left-col">
+        <!-- Traits & Augments Panel -->
+        <section class="panel traits-panel">
+          <div class="panel-hdr">
+            <div class="panel-title">
+              <span id="traits-panel-title">羁绊与海克斯</span>
+              <span class="panel-badge hidden" id="traits-scout-badge">侦察视角</span>
+            </div>
+            <span class="mono muted-count" id="traits-count">0 激活</span>
+          </div>
+          <div class="traits-scroll" id="traits-list">
+            <div class="empty-hint">等待开局数据...</div>
+          </div>
+          <div class="augments-strip">
+            <div class="sub-hdr">已选海克斯</div>
+            <div class="augments-grid" id="augments-list">
+              <div class="aug-slot empty">未解锁</div>
+              <div class="aug-slot empty">未解锁</div>
+              <div class="aug-slot empty">未解锁</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Brain 1: M5 Neural Entity Transformer Telemetry Card -->
+        <section class="panel neural-panel" id="neural-card">
+          <div class="panel-hdr">
+            <div class="panel-title">
+              <span>神经主脑</span>
+              <code class="tech-tag neural-tag" id="nb-model-tag" title="Brain 1: Entity Transformer 策略网络">TFT-A2</code>
+            </div>
+            <div class="neural-badges">
+              <span class="param-pill mono hidden" id="nb-param-pill" title="神经网络可训练参数量">—</span>
+              <span class="latency-pill mono" id="nb-sla-pill" title="单步推理延迟 SLA (<30ms 达标)">待命</span>
+            </div>
+          </div>
+
+          <div class="neural-body" id="nb-neural-body">
+            <div class="nb-primary-row">
+              <div class="nb-kv" title="Critic 状态价值估计 V(s)">
+                <span class="nb-lbl">价值 V(s)</span>
+                <strong class="mono nb-val" id="nb-value">—</strong>
+              </div>
+              <div class="nb-kv right" title="神经网络预测胜率 winrate_pred">
+                <span class="nb-lbl">预测胜率</span>
+                <strong class="mono nb-wr" id="nb-winrate">—</strong>
+              </div>
+            </div>
+
+            <div class="nb-wr-track" title="神经预测胜率进度条 (中线为 50%)">
+              <div class="nb-wr-mid"></div>
+              <div class="nb-wr-fill" id="nb-wr-fill" style="width: 0%"></div>
+            </div>
+
+            <div class="nb-metrics mono">
+              <span title="推理平均 / P95 耗时">延迟 <strong id="nb-lat-detail">—</strong></span>
+              <span title="策略分布熵 Policy Entropy">熵 <strong id="nb-entropy">—</strong></span>
+              <span title="神经网络累计决策步数">步数 <strong id="nb-calls">0</strong></span>
+            </div>
+          </div>
+
+          <div class="nb-heuristic-body hidden" id="nb-heuristic-body">
+            <span class="nb-heur-icon">⚙</span>
+            <span class="nb-heur-text">规则启发式模式（未启用神经网络）</span>
+          </div>
+        </section>
+
+        <!-- Rust tft-search Online Positioning Card -->
+        <section class="panel search-panel" id="search-card">
+          <div class="panel-hdr">
+            <div class="panel-title">
+              <span>在线对位</span>
+              <code class="tech-tag">tft-search</code>
+            </div>
+            <div class="search-badges">
+              <span class="risk-badge hidden" id="search-risk-badge" title="风险厌恶 MinimaxRegret 模式激活">MinimaxRegret</span>
+              <span class="engine-state-pill" id="search-state-pill">待命</span>
+            </div>
+          </div>
+
+          <div class="search-body" id="search-card-body">
+            <div class="winrate-row">
+              <div class="wr-nums">
+                <span class="wr-label">基线胜率</span>
+                <strong class="mono wr-base" id="sr-base-wr">—</strong>
+                <span class="wr-arrow">→</span>
+                <span class="wr-label">最优胜率</span>
+                <strong class="mono wr-best" id="sr-best-wr">—</strong>
+              </div>
+              <span class="gain-pill mono" id="sr-gain">+0.0%</span>
+            </div>
+
+            <div class="wr-bar-track">
+              <div class="wr-bar-base" id="sr-bar-base" style="width: 0%"></div>
+              <div class="wr-bar-gain" id="sr-bar-gain" style="left: 0%; width: 0%"></div>
+            </div>
+
+            <div class="search-metrics mono">
+              <span title="Rust CRN 对位求解耗时">耗时 <strong id="sr-ms">—</strong></span>
+              <span title="Rust 引擎运行战斗场次">模拟 <strong id="sr-combats">—</strong></span>
+              <span title="评估候选阵型数">阵型 <strong id="sr-cands">—</strong></span>
+            </div>
+
+            <div class="search-plan-list" id="sr-plan-list">
+              <div class="empty-hint">备战期触发在线对位后展示换位与装备方案</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AI Decision Real-Time Log -->
+        <section class="panel log-panel">
+          <div class="panel-hdr">
+            <div class="panel-title">AI 决策实时日志</div>
+            <div class="log-filters" id="log-filters">
+              <button class="filter-pill active" data-filter="all">全部</button>
+              <button class="filter-pill" data-filter="search">对位</button>
+              <button class="filter-pill" data-filter="combat">战斗</button>
+              <button class="filter-pill" data-filter="action">操作</button>
+            </div>
+          </div>
+          <div class="event-log" id="event-log">
+            <div class="empty-hint">等待事件流...</div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- CENTER COLUMN: ARENA CANVAS + BENCH/ITEMS + BOTTOM TFT HUD -->
+      <section class="center-col">
+        <!-- Arena Stage -->
+        <div class="arena-stage">
+          <!-- Arena Sub-Header -->
+          <div class="arena-bar">
+            <div class="arena-bar-left">
+              <span class="view-pill self" id="view-pill">我方视角 · Seat 0 (AI)</span>
+              <button class="btn sm accent hidden" id="btn-return-self" title="返回我方棋盘视角 (Esc)">↩ 返回我方视角</button>
+              <span class="pop-pill mono" id="pop-pill" title="当前场上人口 / 人口上限">0 / 1 人口</span>
+            </div>
+
+            <div class="arena-bar-center">
+              <!-- Live Combat HP Tug-of-War (shown only during combat playback) -->
+              <div class="combat-hud-strip hidden" id="combat-hud-strip">
+                <span class="c-team blue" id="combat-blue-label">我方</span>
+                <span class="mono c-hp blue" id="combat-blue-hp">0</span>
+                <div class="hp-tug-bar">
+                  <div class="hp-tug-fill-blue" id="combat-tug-blue" style="width: 50%"></div>
+                  <div class="hp-tug-fill-red" id="combat-tug-red" style="width: 50%"></div>
+                </div>
+                <span class="mono c-hp red" id="combat-red-hp">0</span>
+                <span class="c-team red" id="combat-red-label">对手</span>
+                <span class="combat-clock mono" id="combat-clock">0.0s</span>
+              </div>
+
+              <!-- Prep / Search subtle round banner -->
+              <div class="prep-status-strip" id="prep-status-strip">
+                <span id="prep-timer-pill" class="mono timer-pill">⏱ —</span>
+                <span id="candidate-preview-tag" class="preview-tag hidden">红方镜像: 候选对手</span>
+              </div>
+            </div>
+
+            <div class="arena-bar-right">
+              <button class="btn sm toggle-on" id="btn-toggle-ghost" title="备战与对位阶段在红方半场镜像预览头号候选对手">对手镜像</button>
+              <button class="btn sm" id="btn-toggle-tiles" title="显示或隐藏六边形格号 (0..55)">格号</button>
+              <button class="btn sm warn hidden" id="btn-skip-combat" title="跳过当前 2D 战斗回放 (S)">跳过战斗 ⏭</button>
+              <button class="btn sm gold hidden" id="btn-open-gameover" title="重新查看终局结算卡片">终局结算</button>
+            </div>
+          </div>
+
+          <!-- High-DPI Canvas Container & Overlays -->
+          <div class="canvas-wrap" id="canvas-wrap">
+            <canvas id="arena-canvas"></canvas>
+
+            <!-- Overtime Banner -->
+            <div class="overtime-banner hidden" id="overtime-banner">
+              ⚡ 加时赛 <span class="mono" id="overtime-detail">+1</span>
+            </div>
+
+            <!-- Live Combat DPS Panel -->
+            <div class="combat-dps-panel hidden" id="combat-dps-panel">
+              <div class="dps-hdr">
+                <span>实时伤害榜</span>
+                <span class="mono" id="dps-survivors">蓝 0 : 0 红</span>
+              </div>
+              <div class="dps-list" id="combat-dps-list"></div>
+            </div>
+
+            <!-- Combat Outcome Banner -->
+            <div class="combat-result-banner hidden" id="combat-result-banner">
+              <div class="cr-title" id="cr-title">战斗胜利</div>
+              <div class="cr-sub mono" id="cr-sub">—</div>
+            </div>
+
+            <!-- Combat Mini Scrubber Bar -->
+            <div class="combat-progress-bar hidden" id="combat-progress-bar">
+              <span class="mono cp-tag">战斗回放</span>
+              <div class="cp-track">
+                <div class="cp-fill" id="combat-progress-fill" style="width: 0%"></div>
+              </div>
+              <span class="mono cp-time" id="combat-progress-time">0.0s / 0.0s</span>
+            </div>
+
+            <!-- Modal Overlay (Augment / Anvil Choices) -->
+            <div class="modal-overlay hidden" id="modal-overlay">
+              <div class="modal-header">
+                <span class="modal-badge" id="modal-kind-badge">海克斯强化</span>
+                <span class="modal-title" id="modal-title-text">AI 正在评估选项...</span>
+              </div>
+              <div class="modal-cards" id="modal-cards"></div>
+            </div>
+
+            <!-- Game Over Summary Overlay -->
+            <div class="gameover-overlay hidden" id="gameover-overlay">
+              <div class="gameover-card">
+                <div class="go-crown" id="go-crown">👑</div>
+                <div class="go-placement" id="go-placement">第 1 名</div>
+                <div class="go-sub" id="go-sub">S19 完整 8 人对局结束</div>
+                <div class="go-badges-row">
+                  <div class="go-lp mono" id="go-lp">+42 LP (王者模拟)</div>
+                  <div class="go-policy-badge mono" id="go-policy-badge">TFT-A2</div>
+                </div>
+
+                <div class="go-stats-grid">
+                  <div class="go-stat">
+                    <span class="go-stat-lbl">PvP 胜率</span>
+                    <strong class="mono" id="go-pvp-wr">—</strong>
+                  </div>
+                  <div class="go-stat">
+                    <span class="go-stat-lbl">总回合数</span>
+                    <strong class="mono" id="go-rounds">—</strong>
+                  </div>
+                  <div class="go-stat">
+                    <span class="go-stat-lbl">决策模型</span>
+                    <strong class="mono" id="go-model-val">—</strong>
+                  </div>
+                  <div class="go-stat">
+                    <span class="go-stat-lbl">神经均耗时</span>
+                    <strong class="mono" id="go-latency-val">—</strong>
+                  </div>
+                  <div class="go-stat">
+                    <span class="go-stat-lbl">tft-search 调用</span>
+                    <strong class="mono" id="go-search-calls">—</strong>
+                  </div>
+                  <div class="go-stat">
+                    <span class="go-stat-lbl">对位换位次数</span>
+                    <strong class="mono" id="go-swaps">—</strong>
+                  </div>
+                </div>
+
+                <div class="go-meta mono" id="go-meta-line">模型 TFT-A2 · 种子 #2026 · Rust tft-search ON</div>
+
+                <div class="go-actions">
+                  <button class="btn primary" id="btn-compare-policy">对比 HeuristicS19Bot (同一种子)</button>
+                  <button class="btn accent" id="btn-compare-search">对比关闭 tft-search (同一种子)</button>
+                  <button class="btn" id="btn-go-new-random">🎲 随机新局</button>
+                  <button class="btn ghost" id="btn-go-close">关闭复盘</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Error / Loading Toast -->
+            <div class="canvas-toast hidden" id="canvas-toast"></div>
+
+            <!-- Dynamic Hover Tooltip -->
+            <div class="canvas-tooltip hidden" id="canvas-tooltip"></div>
+          </div>
+        </div>
+
+        <!-- Bench (9 slots) + Item Rack (15 slots) -->
+        <div class="bench-items-bar">
+          <div class="bench-section">
+            <div class="strip-label">
+              <span>备战席</span>
+              <span class="mono" id="bench-count">0/9</span>
+            </div>
+            <div class="bench-grid" id="bench-grid"></div>
+          </div>
+
+          <div class="items-section">
+            <div class="strip-label">
+              <span>装备栏</span>
+              <span class="mono" id="items-count">0/15</span>
+            </div>
+            <div class="items-grid" id="items-grid"></div>
+          </div>
+        </div>
+
+        <!-- Bottom TFT HUD (Economy + Actions + 5 Shop Cards) -->
+        <div class="bottom-hud">
+          <div class="hud-left">
+            <!-- Economy & Vitals Strip -->
+            <div class="hud-vitals">
+              <div class="vital-chip hp-chip" title="当前小小英雄血量">
+                <span class="v-ico">❤</span>
+                <strong class="mono" id="hud-hp">100</strong>
+              </div>
+              <div class="vital-chip gold-chip" title="当前金币与利息格">
+                <span class="v-ico">🪙</span>
+                <strong class="mono" id="hud-gold">0</strong>
+                <div class="interest-pips" id="interest-pips" title="利息进度 (每10金+1利息)">
+                  <span class="ipip"></span><span class="ipip"></span><span class="ipip"></span><span class="ipip"></span><span class="ipip"></span>
+                </div>
+              </div>
+              <div class="vital-chip streak-chip neutral" id="hud-streak" title="连胜 / 连败状态">
+                <span id="hud-streak-text">—</span>
+              </div>
+            </div>
+
+            <!-- Level / XP & BuyXp / Refresh Indicators -->
+            <div class="hud-actions">
+              <div class="level-box">
+                <div class="level-top">
+                  <strong class="mono" id="hud-level">Lv. 1</strong>
+                  <span class="mono xp-text" id="hud-xp-text">0 / 2 XP</span>
+                </div>
+                <div class="xp-track">
+                  <div class="xp-fill" id="hud-xp-fill" style="width: 0%"></div>
+                </div>
+              </div>
+
+              <div class="action-indicators">
+                <div class="act-badge" id="ind-buy-xp" title="AI 触发购买经验时闪烁">
+                  <span>升人口</span>
+                  <kbd>F</kbd>
+                </div>
+                <div class="act-badge" id="ind-refresh" title="AI 触发刷新商店时闪烁">
+                  <span>刷新</span>
+                  <kbd>D</kbd>
+                  <span class="free-roll-pill hidden mono" id="hud-free-rolls">免0</span>
+                </div>
+                <div class="lock-badge" id="ind-shop-lock" title="商店锁定状态">🔓</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5 Shop Cards -->
+          <div class="shop-grid" id="shop-grid"></div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: 8-PLAYER REALTIME STANDINGS & SCOUT RAIL -->
+      <aside class="right-col">
+        <div class="panel-hdr standings-hdr">
+          <div class="panel-title">8 人实时战况</div>
+          <span class="mono alive-pill" id="alive-count">8/8 存活</span>
+        </div>
+        <div class="standings-sub">点击任意对手切屏侦察 · 橙标为下一轮候选对手</div>
+        <div class="standings-list" id="standings-list">
+          <div class="empty-hint">等待 8 人席位同步...</div>
+        </div>
+        <div class="session-footer mono" id="session-footer">
+          会话准备中...
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TFT-GPU-28M-A2 vs TFT-GPU-28M-A4</title>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0d1117; color: #e6edf3; margin: 0; padding: 16px; }
+  h1 { font-size: 20px; margin: 0 0 12px; color: #58a6ff; }
+  .controls { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; background: #161b22; padding: 12px; border-radius: 8px; border: 1px solid #30363d; }
+  select, button { background: #21262d; color: #e6edf3; border: 1px solid #30363d; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+  button:hover { background: #30363d; }
+  .grid-wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .panel { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 14px; }
+  .panel h2 { margin: 0 0 8px; font-size: 16px; display: flex; justify-content: space-between; }
+  .badge { font-size: 12px; padding: 2px 8px; border-radius: 12px; background: #1f6feb33; color: #58a6ff; }
+  .badge.ok { background: #23863633; color: #3fb950; }
+  .badge.warn { background: #da363333; color: #f85149; }
+  .kpi { display: flex; gap: 10px; flex-wrap: wrap; font-size: 13px; color: #8b949e; margin-bottom: 10px; }
+  .kpi b { color: #e6edf3; }
+  .board { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; }
+  .row { display: flex; gap: 6px; }
+  .row.odd { margin-left: 28px; }
+  .hex { width: 78px; min-height: 78px; background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 4px; font-size: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; box-sizing: border-box; }
+  .hex.front { border-color: #388bfd55; }
+  .hex.back { border-color: #a371f755; }
+  .hex.bad { border-color: #f85149; background: #f8514918; }
+  .hex img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid #58a6ff; }
+  .cname { font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 72px; margin-top: 2px; }
+  .stars { color: #e3b341; font-size: 10px; }
+  .items { display: flex; flex-wrap: wrap; gap: 2px; justify-content: center; margin-top: 2px; }
+  .it { font-size: 9px; background: #21262d; padding: 1px 3px; border-radius: 3px; color: #c9d1d9; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .it.mm { background: #da3633; color: #fff; font-weight: 700; }
+  .actions { max-height: 140px; overflow-y: auto; font-size: 11px; color: #8b949e; background: #0d1117; padding: 8px; border-radius: 6px; border: 1px solid #21262d; }
+</style>
+</head>
+<body>
+<h1>AutoTavern v2 同种子微操对比复盘 (TFT-GPU-28M-A2 vs TFT-GPU-28M-A4)</h1>
+<div class="controls">
+  <label>对局种子: <select id="seedSel"></select></label>
+  <button id="prevBtn">← 上一回合</button>
+  <label>回合: <select id="roundSel"></select></label>
+  <button id="nextBtn">下一回合 →</button>
+  <span id="summaryTxt" style="margin-left:auto;color:#8b949e;font-size:13px;"></span>
+</div>
+<div class="grid-wrap">
+  <div class="panel" id="leftPanel"></div>
+  <div class="panel" id="rightPanel"></div>
+</div>
+<script>
+const DATA_URL = "compare_TFT-GPU-28M-A2_vs_TFT-GPU-28M-A4.json";
+let DATA = null;
+let curSeedIdx = 0;
+let curRoundIdx = 0;
+
+function shortItem(id) {
+  return id.replace(/^TFT\d*_Item_/, '').replace(/^Radiant_/, 'R:').replace(/^Artifact_/, 'A:').replace(/EmblemItem$/, 'Emb');
+}
+function shortChamp(id) {
+  return id.replace(/^TFT\d*_/, '');
+}
+function renderSide(el, game, roundIdx) {
+  const r = game.rounds[Math.min(roundIdx, game.rounds.length - 1)];
+  if (!r) { el.innerHTML = '<div>无回合数据</div>'; return; }
+  const ma = r.micro_audit || {};
+  const mmMap = new Set((ma.mismatch_examples || []).map(x => x.champion_id + '|' + x.item_id));
+  const grid = Array.from({length: 4}, () => Array(7).fill(null));
+  for (const u of (r.board || [])) {
+    const lr = u.row >= 4 ? u.row - 4 : u.row;
+    if (lr >= 0 && lr < 4 && u.col >= 0 && u.col < 7) grid[lr][u.col] = u;
+  }
+  const mmBadge = (ma.mismatch_count || 0) === 0
+    ? '<span class="badge ok">错配 0</span>'
+    : `<span class="badge warn">错配 ${ma.mismatch_count}</span>`;
+  const posBadge = ((ma.ranged_front || 0) === 0 && !ma.empty_frontline)
+    ? '<span class="badge ok">阵型端正</span>'
+    : `<span class="badge warn">前排远程:${ma.ranged_front||0} 空前排:${ma.empty_frontline?'是':'否'}</span>`;
+
+  let html = `<h2><span>${game.model_id} (名次 #${game.placement}, LP ${game.challenger_lp > 0 ? '+' : ''}${game.challenger_lp})</span><span>${mmBadge} ${posBadge}</span></h2>`;
+  html += `<div class="kpi"><span>回合 <b>${r.stage_round}</b></span><span>等级 <b>L${r.level}</b></span><span>血量 <b>${r.hp}</b></span><span>金币 <b>${r.gold}g</b></span><span>主C装 <b>${ma.primary_carry_items||0}</b></span><span>主坦装 <b>${ma.primary_tank_items||0}</b></span></div>`;
+  html += '<div class="board">';
+  for (let row = 0; row < 4; row++) {
+    html += `<div class="row ${row % 2 === 1 ? 'odd' : ''}">`;
+    for (let col = 0; col < 7; col++) {
+      const u = grid[row][col];
+      const zone = row <= 1 ? 'front' : 'back';
+      if (!u) {
+        html += `<div class="hex ${zone}"><span style="color:#30363d">R${row}C${col}</span></div>`;
+      } else {
+        const portrait = `/portraits/${u.champion_id}.png`;
+        const fallbackPortrait = `../../web-replay/assets/portraits/${u.champion_id}.png`;
+        const its = (u.items || []).map(iid => {
+          const bad = mmMap.has(u.champion_id + '|' + iid);
+          return `<span class="it ${bad ? 'mm' : ''}" title="${iid}">${shortItem(iid)}</span>`;
+        }).join('');
+        const stars = '★'.repeat(Math.max(1, Math.min(3, u.star || 1)));
+        html += `<div class="hex ${zone}"><img src="${portrait}" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${fallbackPortrait}';}else{this.style.display='none';}" /><div class="cname">${shortChamp(u.champion_id)}</div><div class="stars">${stars}</div><div class="items">${its}</div></div>`;
+      }
+    }
+    html += '</div>';
+  }
+  html += '</div>';
+  const acts = (r.actions || []).map(a => `${a.action_type}(${(a.tuple||[]).slice(1).join(',')})`).join(' → ');
+  html += `<div class="actions"><b>本回合动作 (${(r.actions||[]).length}):</b> ${acts || '无'}</div>`;
+  el.innerHTML = html;
+}
+function render() {
+  const pair = DATA.matches[curSeedIdx];
+  const maxR = Math.max(pair.left.rounds.length, pair.right.rounds.length);
+  const rSel = document.getElementById('roundSel');
+  if (rSel.options.length !== maxR) {
+    rSel.innerHTML = '';
+    for (let i = 0; i < maxR; i++) {
+      const lbl = (pair.right.rounds[i] || pair.left.rounds[i]).stage_round;
+      const opt = document.createElement('option');
+      opt.value = i; opt.textContent = `${i+1}. ${lbl}`;
+      rSel.appendChild(opt);
+    }
+  }
+  curRoundIdx = Math.max(0, Math.min(maxR - 1, curRoundIdx));
+  rSel.value = curRoundIdx;
+  renderSide(document.getElementById('leftPanel'), pair.left, curRoundIdx);
+  renderSide(document.getElementById('rightPanel'), pair.right, curRoundIdx);
+  document.getElementById('summaryTxt').textContent = `Seed ${pair.seed} | ${pair.left.model_id} #${pair.left.placement} vs ${pair.right.model_id} #${pair.right.placement}`;
+}
+fetch(DATA_URL).then(r => r.json()).then(d => {
+  DATA = d;
+  const sSel = document.getElementById('seedSel');
+  d.matches.forEach((m, idx) => {
+    const opt = document.createElement('option');
+    opt.value = idx; opt.textContent = `Seed ${m.seed} (#${m.left.placement} vs #${m.right.placement})`;
+    sSel.appendChild(opt);
+  });
+  sSel.onchange = () => { curSeedIdx = +sSel.value; curRoundIdx = 0; document.getElementById('roundSel').innerHTML=''; render(); };
+  document.getElementById('roundSel').onchange = e => { curRoundIdx = +e.target.value; render(); };
+  document.getElementById('prevBtn').onclick = () => { curRoundIdx = Math.max(0, curRoundIdx - 1); render(); };
+  document.getElementById('nextBtn').onclick = () => { curRoundIdx++; render(); };
+  render();
+});
+</script>
+</body>
+</html>

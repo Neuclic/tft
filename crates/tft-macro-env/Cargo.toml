@@ -1,0 +1,16 @@
+[package]
+name = "tft-macro-env"
+version = "0.1.0"
+edition = "2021"
+description = "Full Rust 8-player TFT macro simulation environment, S19 quests/hooks, matchmaking exclusion tracker, G2 Contract v1 Player-View encoder, and zero-copy Rayon VecMacroEnv"
+
+[dependencies]
+rayon = "1.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tft-board = { path = "../tft-board" }
+tft-compiler = { path = "../tft-compiler" }
+tft-hooks = { path = "../tft-hooks" }
+tft-schema = { path = "../tft-schema" }
+tft-sim-core = { path = "../tft-sim-core" }

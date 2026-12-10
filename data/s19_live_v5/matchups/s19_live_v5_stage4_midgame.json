@@ -1,0 +1,151 @@
+{
+  "set_id": "TFTSet19",
+  "patch": "19.1-live-v5",
+  "stage": 4,
+  "seed": 19002,
+  "track_label": "s19_live_stage4_midgame",
+  "blue": {
+    "augments": [
+      "DA_JeweledLotus_I"
+    ],
+    "units": [
+      {
+        "champion_id": "DA_Leona19",
+        "star": 2,
+        "row": 0,
+        "col": 2,
+        "items": [
+          "DA_GargoyleStoneplate",
+          "DA_SpiritVisage"
+        ]
+      },
+      {
+        "champion_id": "DA_Gragas19",
+        "star": 2,
+        "row": 0,
+        "col": 3,
+        "items": [
+          "DA_SunfireCape"
+        ]
+      },
+      {
+        "champion_id": "DA_Lillia19",
+        "star": 2,
+        "row": 0,
+        "col": 4,
+        "items": []
+      },
+      {
+        "champion_id": "DA_Evelynn19",
+        "star": 2,
+        "row": 1,
+        "col": 5,
+        "items": [
+          "DA_HandOfJustice",
+          "DA_StrikersFlail"
+        ]
+      },
+      {
+        "champion_id": "DA_Ahri19",
+        "star": 2,
+        "row": 3,
+        "col": 0,
+        "items": [
+          "DA_BlueBuff",
+          "DA_RabadonsDeathcap",
+          "DA_VoidStaff"
+        ]
+      },
+      {
+        "champion_id": "DA_Kaisa19",
+        "star": 2,
+        "row": 3,
+        "col": 6,
+        "items": [
+          "DA_GuinsoosRageblade",
+          "DA_InfinityEdge"
+        ]
+      },
+      {
+        "champion_id": "DA_Neeko19",
+        "star": 2,
+        "row": 3,
+        "col": 3,
+        "items": []
+      }
+    ]
+  },
+  "red": {
+    "augments": [
+      "DA_Ascension"
+    ],
+    "units": [
+      {
+        "champion_id": "DA_Galio19",
+        "star": 2,
+        "row": 0,
+        "col": 2,
+        "items": [
+          "DA_Crownguard",
+          "DA_WarmogsArmor"
+        ]
+      },
+      {
+        "champion_id": "DA_Thresh19",
+        "star": 2,
+        "row": 0,
+        "col": 3,
+        "items": [
+          "DA_BrambleVest",
+          "DA_DragonsClaw"
+        ]
+      },
+      {
+        "champion_id": "DA_Nasus19",
+        "star": 2,
+        "row": 0,
+        "col": 4,
+        "items": []
+      },
+      {
+        "champion_id": "DA_Yone19",
+        "star": 2,
+        "row": 1,
+        "col": 1,
+        "items": [
+          "DA_Bloodthirster",
+          "DA_TitansResolve"
+        ]
+      },
+      {
+        "champion_id": "DA_Mel19",
+        "star": 2,
+        "row": 3,
+        "col": 0,
+        "items": [
+          "DA_SpearOfShojin",
+          "DA_JeweledGauntlet",
+          "DA_Morellonomicon"
+        ]
+      },
+      {
+        "champion_id": "DA_Syndra19",
+        "star": 2,
+        "row": 3,
+        "col": 5,
+        "items": [
+          "DA_AdaptiveHelm"
+        ]
+      },
+      {
+        "champion_id": "DA_Lucian19",
+        "star": 2,
+        "row": 3,
+        "col": 6,
+        "items": [
+          "DA_LastWhisper"
+        ]
+      }
+    ]
+  }
+}

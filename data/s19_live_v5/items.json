@@ -1,0 +1,7379 @@
+[
+  {
+    "id": "DA_ChaliceOfPower",
+    "name": "Chalice of Power",
+    "category": "Completed",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      },
+      {
+        "stat": "ApFlat",
+        "value": 25.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_RanduinsOmen",
+    "name": "Randuin's Omen",
+    "category": "Completed",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 33.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 33.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_ZekesHerald",
+    "name": "Zeke's Herald",
+    "category": "Completed",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.48
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_ZZRotPortal",
+    "name": "Zz'Rot Portal",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_AdaptiveHelm",
+    "name": "Adaptive Helm",
+    "category": "Completed",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": [
+      "DA_Component_TearOfTheGoddess",
+      "DA_Component_NegatronCloak"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "ManaAmpFlat",
+        "value": 0.1
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 12.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 12.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.04
+      },
+      {
+        "stat": "ApFlat",
+        "value": 4.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 3.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_AdaptiveHelm_Radiant",
+    "name": "Radiant Adaptive Helm",
+    "category": "Radiant",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MrFlat",
+        "value": 40.0
+      },
+      {
+        "stat": "ManaAmpFlat",
+        "value": 0.22
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 22.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 22.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.1
+      },
+      {
+        "stat": "ApFlat",
+        "value": 10.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 6.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_ArchangelsStaff",
+    "name": "Archangel's Staff",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 30.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 5.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "archangels_ap",
+            "policy": {
+              "policy": "StackCount",
+              "max": 20,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ApFlat",
+              "value": 20.0
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_ArchangelsStaffRadiant",
+    "name": "Radiant Archangel's Staff",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 60.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 5.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "archangels_ap",
+            "policy": {
+              "policy": "StackCount",
+              "max": 20,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ApFlat",
+              "value": 40.0
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_AegisOfDawn",
+    "name": "Aegis of Dawn",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 400.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 50.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 2.5
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "aegis_dawn_ar",
+            "policy": {
+              "policy": "StackCount",
+              "max": 15,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorFlat",
+              "value": 3.0
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyHeal",
+            "target": "SelfUnit",
+            "base": 75.0,
+            "max_hp_ratio": 0.0,
+            "ap_ratio": 0.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_AegisOfDusk",
+    "name": "Aegis of Dusk",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 400.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 70.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 2.5
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "aegis_dusk_mr",
+            "policy": {
+              "policy": "StackCount",
+              "max": 15,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrFlat",
+              "value": 3.0
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "DealDamage",
+            "target": "NearestEnemy",
+            "effect_tag": "aegis_dusk_dmg",
+            "damage_type": "Magic",
+            "source_tag": "ItemProc",
+            "base": 65.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.0,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_BlightingJewel",
+    "name": "Blighting Jewel",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 20.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "blight_mr",
+            "policy": {
+              "policy": "StackCount",
+              "max": 20,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrFlatShred",
+              "value": 3.0
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "damage_type_filter": "Magic"
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_CappaJuice",
+    "name": "Cappa Juice",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.25
+      },
+      {
+        "stat": "ApFlat",
+        "value": 25.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.25
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnKill"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "cappa_ad",
+            "policy": {
+              "policy": "StackCount",
+              "max": 10,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AdPct",
+              "value": 0.05
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "cappa_ap",
+            "policy": {
+              "policy": "StackCount",
+              "max": 10,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ApFlat",
+              "value": 5.0
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_Dawncore",
+    "name": "Dawncore",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.2
+      },
+      {
+        "stat": "ApFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "ManaAmpFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_DeathsDefiance",
+    "name": "Death's Defiance",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": true,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.25
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 40.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.15
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.25
+      }
+    ],
+    "triggers": [],
+    "interceptors": [
+      {
+        "kind": "DeathsDefiance",
+        "ratio": 0.5,
+        "bleed_duration_sec": 4.0
+      }
+    ]
+  },
+  {
+    "id": "DA_Artifact_EternalPact",
+    "name": "Eternal Pact",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 35.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 6.0
+        },
+        "actions": [
+          {
+            "action": "ApplyShield",
+            "target": "LowestHpAlly",
+            "effect_tag": "eternal_pact",
+            "base": 0.0,
+            "max_hp_ratio": 0.0,
+            "ap_ratio": 200.0,
+            "duration_sec": 4.0
+          }
+        ]
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_Fishbones",
+    "name": "Fishbones",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.35
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.25
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_ForbiddenIdol",
+    "name": "Forbidden Idol",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 500.0
+      },
+      {
+        "stat": "HealShieldPowerFlat",
+        "value": 0.25
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_GamblersBlade",
+    "name": "Gambler's Blade",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": true,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AsPct",
+        "value": 0.55
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.25
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_GoldCollector",
+    "name": "Gold Collector",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": true,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.35
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      },
+      {
+        "stat": "ExecuteThreshold",
+        "value": 0.12
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_HellfireHatchet",
+    "name": "Hellfire Hatchet",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 400.0
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "EventOther",
+            "effect_tag": "hellfire",
+            "damage_type": "Physical",
+            "source_tag": "ItemProc",
+            "base": 0.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.03,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ]
+      },
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "hellfire_as",
+            "policy": {
+              "policy": "DynamicAura",
+              "predicate": {
+                "kind": "HpBelowRatio",
+                "ratio": 0.6
+              }
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AsPct",
+              "value": 0.45
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_HorizonFocus",
+    "name": "Horizon Focus",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 250.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnSpellCast"
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "CurrentTarget",
+            "effect_tag": "horizon",
+            "damage_type": "Magic",
+            "source_tag": "ItemProc",
+            "base": 120.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.0,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 3.0
+        }
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_Hullcrusher",
+    "name": "Hullcrusher",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 60.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 60.0
+      },
+      {
+        "stat": "MaxHpFlat",
+        "value": 350.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.1
+      },
+      {
+        "stat": "ApFlat",
+        "value": 10.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_InfinityForce",
+    "name": "Infinity Force",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.3
+      },
+      {
+        "stat": "ApFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.3
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_LichBane",
+    "name": "Lich Bane",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 55.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnSpellCast"
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "CurrentTarget",
+            "effect_tag": "lich_bane",
+            "damage_type": "Magic",
+            "source_tag": "ItemProc",
+            "base": 300.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.0,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_LightshieldCrest",
+    "name": "Lightshield Crest",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 55.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 55.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 3.0
+        },
+        "actions": [
+          {
+            "action": "ApplyShield",
+            "target": "LowestHpAlly",
+            "effect_tag": "lightshield",
+            "base": 160.0,
+            "max_hp_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "duration_sec": 5.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_LudensTempest",
+    "name": "Luden's Tempest",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.55
+      },
+      {
+        "stat": "ApFlat",
+        "value": 55.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnKill"
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "NearestEnemy",
+            "effect_tag": "ludens",
+            "damage_type": "Magic",
+            "source_tag": "ItemProc",
+            "base": 180.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.0,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_Manazane",
+    "name": "Manazane",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.15
+      },
+      {
+        "stat": "ApFlat",
+        "value": 15.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnSpellCast"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 110.0,
+            "apply_mana_amp": true
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_Mittens",
+    "name": "Mittens",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AsPct",
+        "value": 0.65
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.15
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_MogulsMail",
+    "name": "Mogul's Mail",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": true,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageTaken"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "mogul_ar",
+            "policy": {
+              "policy": "StackCount",
+              "max": 35,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorFlat",
+              "value": 1.0
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "mogul_mr",
+            "policy": {
+              "policy": "StackCount",
+              "max": 35,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrFlat",
+              "value": 1.0
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "mogul_hp",
+            "policy": {
+              "policy": "StackCount",
+              "max": 35,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MaxHpFlat",
+              "value": 3.0
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.15
+        }
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_NavoriFlickerblade",
+    "name": "Flickerblades",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 10.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "flicker_as",
+            "policy": {
+              "policy": "StackCount",
+              "max": 40,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AsPct",
+              "value": 0.04
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "flicker_ad",
+            "policy": {
+              "policy": "StackCount",
+              "max": 40,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AdPct",
+              "value": 0.007
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "flicker_ap",
+            "policy": {
+              "policy": "StackCount",
+              "max": 40,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ApFlat",
+              "value": 0.7
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_RapidFireCannon",
+    "name": "Rapid Firecannon",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AsPct",
+        "value": 0.55
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.05
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_SeekersArmguard",
+    "name": "Seeker's Armguard",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 25.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 10.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 10.0
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnKill"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "seekers_ar",
+            "policy": {
+              "policy": "StackCount",
+              "max": 8,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorFlat",
+              "value": 20.0
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "seekers_mr",
+            "policy": {
+              "policy": "StackCount",
+              "max": 8,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrFlat",
+              "value": 20.0
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "seekers_ap",
+            "policy": {
+              "policy": "StackCount",
+              "max": 8,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ApFlat",
+              "value": 20.0
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_SilvermereDawn",
+    "name": "Silvermere Dawn",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 1.5
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.3
+      },
+      {
+        "stat": "Unstoppable",
+        "value": 1.0
+      },
+      {
+        "stat": "FixedAsOverride",
+        "value": 0.5
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "silvermere_stun",
+            "policy": {
+              "policy": "CrowdControlEnvelope"
+            },
+            "kind": {
+              "kind": "CrowdControl"
+            },
+            "duration_sec": 0.8
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_SnipersFocus",
+    "name": "Sniper's Focus",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.2
+      },
+      {
+        "stat": "ApFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.28
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 3.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_StatikkShiv",
+    "name": "Statikk Shiv",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 25.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.4
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "EventOther",
+            "effect_tag": "shiv_proc",
+            "damage_type": "Magic",
+            "source_tag": "ItemProc",
+            "base": 15.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 35.0,
+            "max_hp_ratio": 0.0,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 1.5
+        }
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Item_Artifact_TalismanOfAscension",
+    "name": "Talisman of Ascension",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 450.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.2
+      },
+      {
+        "stat": "ApFlat",
+        "value": 20.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 22.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "talisman_hp",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MaxHpPct",
+              "value": 1.0
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "talisman_da",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "DmgAmpPct",
+              "value": 1.2
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_TheIndomitable",
+    "name": "The Indomitable",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 500.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "MaxHpPct",
+        "value": 0.15
+      },
+      {
+        "stat": "Unstoppable",
+        "value": 1.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_TitanicHydra",
+    "name": "Titanic Hydra",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.2
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "EventOther",
+            "effect_tag": "hydra",
+            "damage_type": "Physical",
+            "source_tag": "ItemProc",
+            "base": 0.0,
+            "ad_ratio": 0.06,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.02,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_VoidGauntlet",
+    "name": "Void Gauntlet",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": true,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      },
+      {
+        "stat": "DmgReductionPct",
+        "value": 0.1
+      },
+      {
+        "stat": "MaxHpPct",
+        "value": 0.08
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_WitsEnd",
+    "name": "Wit's End",
+    "category": "Artifact",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.25
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.18
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "EventOther",
+            "effect_tag": "wits_end",
+            "damage_type": "Magic",
+            "source_tag": "ItemProc",
+            "base": 75.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.0,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Artifact_ZhonyasParadox",
+    "name": "Zhonya's Paradox",
+    "category": "Artifact",
+    "fidelity": "exact",
+    "unique": true,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 25.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 25.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 25.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnHpBelowRatio",
+          "ratio": 0.4
+        },
+        "actions": [
+          {
+            "action": "ClearAggroOnSelf"
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "zhonya_stasis",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Untargetable",
+              "state": "UntargetableAll"
+            },
+            "duration_sec": 3.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "zhonya_invuln",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "DmgReductionPct",
+              "value": 0.99
+            },
+            "duration_sec": 3.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Bloodthirster",
+    "name": "Bloodthirster",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_BFSword",
+      "DA_Component_NegatronCloak"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.15
+      },
+      {
+        "stat": "ApFlat",
+        "value": 15.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnHpBelowRatio",
+          "ratio": 0.5
+        },
+        "actions": [
+          {
+            "action": "ApplyShield",
+            "target": "SelfUnit",
+            "effect_tag": "bt_shield",
+            "base": 0.0,
+            "max_hp_ratio": 0.25,
+            "ap_ratio": 0.0,
+            "duration_sec": 5.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "bt_vamp",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "OmnivampFlat",
+              "value": 0.15
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_BloodthirsterRadiant",
+    "name": "Radiant Bloodthirster",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.3
+      },
+      {
+        "stat": "ApFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 40.0
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.4
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnHpBelowRatio",
+          "ratio": 0.5
+        },
+        "actions": [
+          {
+            "action": "ApplyShield",
+            "target": "SelfUnit",
+            "effect_tag": "bt_shield",
+            "base": 0.0,
+            "max_hp_ratio": 0.5,
+            "ap_ratio": 0.0,
+            "duration_sec": 5.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "bt_vamp",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "OmnivampFlat",
+              "value": 0.3
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_BlueBuff",
+    "name": "Blue Buff",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_TearOfTheGoddess",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.15
+      },
+      {
+        "stat": "ApFlat",
+        "value": 15.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 10.0,
+            "apply_mana_amp": false
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 6.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_BlueBuffRadiant",
+    "name": "Radiant Blue Buff",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.4
+      },
+      {
+        "stat": "ApFlat",
+        "value": 40.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 20.0,
+            "apply_mana_amp": false
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 12.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_BrambleVest",
+    "name": "Bramble Vest",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_ChainVest",
+      "DA_Component_ChainVest"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 50.0
+      },
+      {
+        "stat": "MaxHpPct",
+        "value": 0.06
+      },
+      {
+        "stat": "DmgReductionPct",
+        "value": 0.0325
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageTaken"
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "EventOther",
+            "effect_tag": "bramble_thorns",
+            "damage_type": "Magic",
+            "source_tag": "Reflect",
+            "base": 100.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.0,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 2.0
+        },
+        "source_filter": "BasicAttack"
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_BrambleVestRadiant",
+    "name": "Radiant Bramble Vest",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 100.0
+      },
+      {
+        "stat": "MaxHpPct",
+        "value": 0.12
+      },
+      {
+        "stat": "DmgReductionPct",
+        "value": 0.065
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageTaken"
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "EventOther",
+            "effect_tag": "bramble_thorns",
+            "damage_type": "Magic",
+            "source_tag": "Reflect",
+            "base": 200.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.0,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 2.0
+        },
+        "source_filter": "BasicAttack"
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Component_BFSword",
+    "name": "B.F. Sword",
+    "category": "Component",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Component_ChainVest",
+    "name": "Chain Vest",
+    "category": "Component",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Component_FryingPan",
+    "name": "Frying Pan",
+    "category": "Component",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Component_GiantsBelt",
+    "name": "Giant's Belt",
+    "category": "Component",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Component_NeedlesslyLargeRod",
+    "name": "Needlessly Large Rod",
+    "category": "Component",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 10.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Component_NegatronCloak",
+    "name": "Negatron Cloak",
+    "category": "Component",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Component_RecurveBow",
+    "name": "Recurve Bow",
+    "category": "Component",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AsPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Component_SparringGloves",
+    "name": "Sparring Gloves",
+    "category": "Component",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Component_Spatula",
+    "name": "Spatula",
+    "category": "Component",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Component_TearOfTheGoddess",
+    "name": "Tear Of The Goddess",
+    "category": "Component",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Crownguard",
+    "name": "Crownguard",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_ChainVest"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 100.0
+      },
+      {
+        "stat": "ApFlat",
+        "value": 10.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "HealShieldPowerFlat",
+        "value": 0.18
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyShield",
+            "target": "SelfUnit",
+            "effect_tag": "crownguard_shield",
+            "base": 0.0,
+            "max_hp_ratio": 0.1695,
+            "ap_ratio": 0.0,
+            "duration_sec": 8.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_CrownguardRadiant",
+    "name": "Prismatic Crownguard",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 200.0
+      },
+      {
+        "stat": "ApFlat",
+        "value": 10.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "HealShieldPowerFlat",
+        "value": 0.35
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyShield",
+            "target": "SelfUnit",
+            "effect_tag": "crownguard_shield",
+            "base": 0.0,
+            "max_hp_ratio": 0.2222,
+            "ap_ratio": 0.0,
+            "duration_sec": 8.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Deathblade",
+    "name": "Deathblade",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_BFSword",
+      "DA_Component_BFSword"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.6
+      },
+      {
+        "stat": "AllSourceAdAmp",
+        "value": 0.15
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_DeathbladeRadiant",
+    "name": "Radiant Deathblade",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 1.0
+      },
+      {
+        "stat": "AllSourceAdAmp",
+        "value": 0.3
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_DragonsClaw",
+    "name": "Dragon's Claw",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_NegatronCloak"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MrFlat",
+        "value": 60.0
+      },
+      {
+        "stat": "MaxHpPct",
+        "value": 0.06
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 2.0
+        },
+        "actions": [
+          {
+            "action": "ApplyHeal",
+            "target": "SelfUnit",
+            "base": 0.0,
+            "max_hp_ratio": 0.025,
+            "ap_ratio": 0.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_DragonsClawRadiant",
+    "name": "Radiant Dragon's Claw",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MrFlat",
+        "value": 120.0
+      },
+      {
+        "stat": "MaxHpPct",
+        "value": 0.28
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 2.0
+        },
+        "actions": [
+          {
+            "action": "ApplyHeal",
+            "target": "SelfUnit",
+            "base": 0.0,
+            "max_hp_ratio": 0.05,
+            "ap_ratio": 0.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_EdgeOfNight",
+    "name": "Edge of Night",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_BFSword",
+      "DA_Component_ChainVest"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.1
+      },
+      {
+        "stat": "ApFlat",
+        "value": 10.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.15
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnHpBelowRatio",
+          "ratio": 0.4
+        },
+        "actions": [
+          {
+            "action": "ClearAggroOnSelf"
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "eon_stealth",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Untargetable",
+              "state": "UntargetableAll"
+            },
+            "duration_sec": 1.0
+          },
+          {
+            "action": "ApplyHeal",
+            "target": "SelfUnit",
+            "base": 0.0,
+            "max_hp_ratio": 0.09,
+            "ap_ratio": 0.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_EdgeOfNightRadiant",
+    "name": "Radiant Edge of Night",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.3
+      },
+      {
+        "stat": "ApFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 40.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.3
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnHpBelowRatio",
+          "ratio": 0.4
+        },
+        "actions": [
+          {
+            "action": "ClearAggroOnSelf"
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "eon_stealth",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Untargetable",
+              "state": "UntargetableAll"
+            },
+            "duration_sec": 1.0
+          },
+          {
+            "action": "ApplyHeal",
+            "target": "SelfUnit",
+            "base": 0.0,
+            "max_hp_ratio": 0.6,
+            "ap_ratio": 0.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Evenshroud",
+    "name": "Evenshroud",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_GiantsBelt"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "MaxHpFlat",
+        "value": 250.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "evenshroud_ar",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorFlat",
+              "value": 15.0
+            },
+            "duration_sec": 15.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "evenshroud_mr",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrFlat",
+              "value": 15.0
+            },
+            "duration_sec": 15.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "sunder_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 1
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnDamageTaken"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "sunder_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 1
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        }
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "sunder_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 1
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_EvenshroudRadiant",
+    "name": "Radiant Evenshroud",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 500.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 40.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "evenshroud_ar",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorFlat",
+              "value": 50.0
+            },
+            "duration_sec": 20.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "evenshroud_mr",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrFlat",
+              "value": 50.0
+            },
+            "duration_sec": 20.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "sunder_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 1
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnDamageTaken"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "sunder_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 1
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        }
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "sunder_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 1
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_GargoyleStoneplate",
+    "name": "Gargoyle Stoneplate",
+    "category": "Completed",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": [
+      "DA_Component_ChainVest",
+      "DA_Component_NegatronCloak"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 100.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 25.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 25.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageTaken"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "gargoyle_ar",
+            "policy": {
+              "policy": "StackCount",
+              "max": 4,
+              "refresh": true
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorFlat",
+              "value": 10.0
+            },
+            "duration_sec": 2.5
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "gargoyle_mr",
+            "policy": {
+              "policy": "StackCount",
+              "max": 4,
+              "refresh": true
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrFlat",
+              "value": 10.0
+            },
+            "duration_sec": 2.5
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.35
+        }
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_GargoyleStoneplate_Radiant",
+    "name": "Radiant Gargoyle Stoneplate",
+    "category": "Radiant",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 400.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 50.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 50.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageTaken"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "gargoyle_ar",
+            "policy": {
+              "policy": "StackCount",
+              "max": 4,
+              "refresh": true
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorFlat",
+              "value": 20.0
+            },
+            "duration_sec": 2.5
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "gargoyle_mr",
+            "policy": {
+              "policy": "StackCount",
+              "max": 4,
+              "refresh": true
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrFlat",
+              "value": 20.0
+            },
+            "duration_sec": 2.5
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.35
+        }
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_GiantSlayer",
+    "name": "Giant Slayer",
+    "category": "Completed",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": [
+      "DA_Component_RecurveBow",
+      "DA_Component_BFSword"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.15
+      },
+      {
+        "stat": "ApFlat",
+        "value": 15.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.15
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.15
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.0675
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_GiantSlayer_Radiant",
+    "name": "Radiant Giant Slayer",
+    "category": "Radiant",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.3
+      },
+      {
+        "stat": "ApFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.3
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.3
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.135
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_GuinsoosRageblade",
+    "name": "Guinsoo's Rageblade",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_RecurveBow",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 10.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "guinsoo_as",
+            "policy": {
+              "policy": "StackCount",
+              "max": 45,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AsPct",
+              "value": 0.07
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_GuinsoosRagebladeRadiant",
+    "name": "Radiant Guinsoo's Rageblade",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.25
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "guinsoo_as",
+            "policy": {
+              "policy": "StackCount",
+              "max": 45,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AsPct",
+              "value": 0.16
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_HandOfJustice",
+    "name": "Hand Of Justice",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_TearOfTheGoddess",
+      "DA_Component_SparringGloves"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.279
+      },
+      {
+        "stat": "ApFlat",
+        "value": 27.9
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.12
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "hoj_low_vamp",
+            "policy": {
+              "policy": "DynamicAura",
+              "predicate": {
+                "kind": "HpBelowRatio",
+                "ratio": 0.5
+              }
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "OmnivampFlat",
+              "value": 0.12
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_HandOfJusticeRadiant",
+    "name": "Radiant Hand of Justice",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "CritRateFlat",
+        "value": 0.4
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.5425
+      },
+      {
+        "stat": "ApFlat",
+        "value": 54.25
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.25
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "hoj_low_vamp",
+            "policy": {
+              "policy": "DynamicAura",
+              "predicate": {
+                "kind": "HpBelowRatio",
+                "ratio": 0.5
+              }
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "OmnivampFlat",
+              "value": 0.25
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_HextechGunblade",
+    "name": "Hextech Gunblade",
+    "category": "Completed",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": [
+      "DA_Component_BFSword",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.2
+      },
+      {
+        "stat": "ApFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.15
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.05
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyHeal",
+            "target": "LowestHpAlly",
+            "base": 45.0,
+            "max_hp_ratio": 0.0,
+            "ap_ratio": 0.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.8
+        },
+        "source_filter": "BasicAttack"
+      },
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyHeal",
+            "target": "LowestHpAlly",
+            "base": 45.0,
+            "max_hp_ratio": 0.0,
+            "ap_ratio": 0.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.8
+        },
+        "source_filter": "Spell"
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_HextechGunbladeRadiant",
+    "name": "Radiant Hextech Gunblade",
+    "category": "Radiant",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.4
+      },
+      {
+        "stat": "ApFlat",
+        "value": 40.0
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.3
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.1
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyHeal",
+            "target": "LowestHpAlly",
+            "base": 90.0,
+            "max_hp_ratio": 0.0,
+            "ap_ratio": 0.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.8
+        },
+        "source_filter": "BasicAttack"
+      },
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyHeal",
+            "target": "LowestHpAlly",
+            "base": 90.0,
+            "max_hp_ratio": 0.0,
+            "ap_ratio": 0.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.8
+        },
+        "source_filter": "Spell"
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_InfinityEdge",
+    "name": "Infinity Edge",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_BFSword",
+      "DA_Component_SparringGloves"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.35
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.35
+      },
+      {
+        "stat": "SpellCritSource",
+        "value": 1.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_InfinityEdgeRadiant",
+    "name": "Radiant Infinity Edge",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.75
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.75
+      },
+      {
+        "stat": "SpellCritSource",
+        "value": 1.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark",
+    "name": "Ionic Spark",
+    "category": "Completed",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_NegatronCloak"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 350.0
+      },
+      {
+        "stat": "ApFlat",
+        "value": 15.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 35.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "shred_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 2
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnDamageTaken"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "shred_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 2
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        }
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "shred_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 2
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ]
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 4.0
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "NearestEnemy",
+            "effect_tag": "ionic_zap",
+            "damage_type": "Magic",
+            "source_tag": "ItemProc",
+            "base": 110.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.0,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSparkRadiant",
+    "name": "Radiant Ionic Spark",
+    "category": "Radiant",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 700.0
+      },
+      {
+        "stat": "ApFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 70.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "shred_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 2
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnDamageTaken"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "shred_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 2
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        }
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "shred_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 2
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ]
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 4.0
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "NearestEnemy",
+            "effect_tag": "ionic_zap",
+            "damage_type": "Magic",
+            "source_tag": "ItemProc",
+            "base": 220.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.0,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_JeweledGauntlet",
+    "name": "Jeweled Gauntlet",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_SparringGloves",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 35.0
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.35
+      },
+      {
+        "stat": "SpellCritSource",
+        "value": 1.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_JeweledGauntletRadiant",
+    "name": "Radiant Jeweled Gauntlet",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 75.0
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.75
+      },
+      {
+        "stat": "SpellCritSource",
+        "value": 1.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_KrakensFury",
+    "name": "Kraken's Fury",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_RecurveBow",
+      "DA_Component_NegatronCloak"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.1
+      },
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "kraken_ad",
+            "policy": {
+              "policy": "StackCount",
+              "max": 15,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AdPct",
+              "value": 0.035
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_KrakensFury_Radiant",
+    "name": "Radiant Kraken's Fury",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.2
+      },
+      {
+        "stat": "MrFlat",
+        "value": 40.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "kraken_ad",
+            "policy": {
+              "policy": "StackCount",
+              "max": 15,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AdPct",
+              "value": 0.07
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_LastWhisper",
+    "name": "Last Whisper",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_RecurveBow",
+      "DA_Component_SparringGloves"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.15
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "sunder_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 1
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "BasicAttack"
+      },
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "sunder_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 1
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 3.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "Spell"
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_LastWhisperRadiant",
+    "name": "Radiant Last Whisper",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.45
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.4
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.4
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "sunder_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 1
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "BasicAttack"
+      },
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "sunder_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 1
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ArmorPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "Spell"
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_LuckyItemChest",
+    "name": "Lucky Item Chest",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_RadiantLuckyItemChest",
+    "name": "Radiant Lucky Item Chest",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_MasterworkUpgrade",
+    "name": "Masterwork Upgrade",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Morellonomicon",
+    "name": "Morellonomicon",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      },
+      {
+        "stat": "ApFlat",
+        "value": 20.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.01
+            },
+            "duration_sec": 10.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 10.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "BasicAttack"
+      },
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.01
+            },
+            "duration_sec": 10.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 10.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "Spell"
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_MorellonomiconRadiant",
+    "name": "Radiant Morellonomicon",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      },
+      {
+        "stat": "ApFlat",
+        "value": 35.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.02
+            },
+            "duration_sec": 10.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 10.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "BasicAttack"
+      },
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.02
+            },
+            "duration_sec": 10.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 10.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "Spell"
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_NashorsTooth",
+    "name": "Nashor's Tooth",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_RecurveBow",
+      "DA_Component_GiantsBelt"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      },
+      {
+        "stat": "ApFlat",
+        "value": 15.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.1
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.8,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_NashorsToothRadiant",
+    "name": "Radiant Nashor's Tooth",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      },
+      {
+        "stat": "ApFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.4
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 5.6,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_ProtectorsVow",
+    "name": "Protector's Vow",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_ChainVest",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 25.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 25.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 20.0,
+            "apply_mana_amp": false
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnHpBelowRatio",
+          "ratio": 0.4
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 15.0,
+            "apply_mana_amp": true
+          },
+          {
+            "action": "ApplyShield",
+            "target": "SelfUnit",
+            "effect_tag": "vow_shield",
+            "base": 0.0,
+            "max_hp_ratio": 0.2,
+            "ap_ratio": 0.0,
+            "duration_sec": 5.0
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_ProtectorsVowRadiant",
+    "name": "Radiant Protector's Vow",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 50.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 50.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 40.0,
+            "apply_mana_amp": false
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnHpBelowRatio",
+          "ratio": 0.4
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 30.0,
+            "apply_mana_amp": true
+          },
+          {
+            "action": "ApplyShield",
+            "target": "SelfUnit",
+            "effect_tag": "vow_shield",
+            "base": 0.0,
+            "max_hp_ratio": 0.5,
+            "ap_ratio": 0.0,
+            "duration_sec": 5.0
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Quicksilver",
+    "name": "Quicksilver",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_NegatronCloak",
+      "DA_Component_SparringGloves"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.15
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "qss_unstop",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "Unstoppable",
+              "value": 1.0
+            },
+            "duration_sec": 18.0
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "qss_as",
+            "policy": {
+              "policy": "StackCount",
+              "max": 30,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AsPct",
+              "value": 0.03
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_QuicksilverRadiant",
+    "name": "Radiant Quicksilver",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MrFlat",
+        "value": 40.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.4
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.4
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "qss_unstop",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "Unstoppable",
+              "value": 1.0
+            },
+            "duration_sec": 45.0
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "qss_as",
+            "policy": {
+              "policy": "StackCount",
+              "max": 30,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AsPct",
+              "value": 0.06
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_RabadonsDeathcap",
+    "name": "Rabadon's Deathcap",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_NeedlesslyLargeRod",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 60.0
+      },
+      {
+        "stat": "AllSourceApAmp",
+        "value": 0.15
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_RabadonsDeathcap_Radiant",
+    "name": "Radiant Rabadon's Deathcap",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 115.0
+      },
+      {
+        "stat": "AllSourceApAmp",
+        "value": 0.3
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_RedBuff",
+    "name": "Red Buff",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_RecurveBow",
+      "DA_Component_RecurveBow"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AsPct",
+        "value": 0.45
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.03
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.01
+            },
+            "duration_sec": 5.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 5.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "BasicAttack"
+      },
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.01
+            },
+            "duration_sec": 5.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 5.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "Spell"
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_RedBuffRadiant",
+    "name": "Radiant Red Buff",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AsPct",
+        "value": 0.8
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.06
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.02
+            },
+            "duration_sec": 5.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 5.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "BasicAttack"
+      },
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.02
+            },
+            "duration_sec": 5.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 5.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "Spell"
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_ScissorSalvager",
+    "name": "Salvager",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_SpearOfShojin",
+    "name": "Spear of Shojin",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_TearOfTheGoddess",
+      "DA_Component_BFSword"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.18
+      },
+      {
+        "stat": "ApFlat",
+        "value": 18.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 5.0,
+            "apply_mana_amp": true
+          }
+        ]
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_SpearOfShojinRadiant",
+    "name": "Radiant Spear of Shojin",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.35
+      },
+      {
+        "stat": "ApFlat",
+        "value": 35.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 10.0,
+            "apply_mana_amp": true
+          }
+        ]
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_SpiritVisage",
+    "name": "Spirit Visage",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      },
+      {
+        "stat": "DmgReductionPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "ApplyHeal",
+            "target": "SelfUnit",
+            "base": 0.0,
+            "max_hp_ratio": 0.011000000000000001,
+            "ap_ratio": 0.0
+          },
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_SpiritVisage_Radiant",
+    "name": "Radiant Spirit Visage",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 700.0
+      },
+      {
+        "stat": "DmgReductionPct",
+        "value": 0.18
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "ApplyHeal",
+            "target": "SelfUnit",
+            "base": 0.0,
+            "max_hp_ratio": 0.022000000000000002,
+            "ap_ratio": 0.0
+          },
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 4.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_SteadfastHeart",
+    "name": "Steadfast Heart",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_ChainVest",
+      "DA_Component_SparringGloves"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      },
+      {
+        "stat": "DmgReductionPct",
+        "value": 0.05
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "steadfast_high_dr",
+            "policy": {
+              "policy": "DynamicAura",
+              "predicate": {
+                "kind": "HpAboveRatio",
+                "ratio": 0.5
+              }
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "DmgReductionPct",
+              "value": 0.10526
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_SteadfastHeartRadiant",
+    "name": "Radiant Steadfast Heart",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 40.0
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.4
+      },
+      {
+        "stat": "DmgReductionPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnCombatStart"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "steadfast_high_dr",
+            "policy": {
+              "policy": "DynamicAura",
+              "predicate": {
+                "kind": "HpAboveRatio",
+                "ratio": 0.5
+              }
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "DmgReductionPct",
+              "value": 0.22222
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_SteraksGage",
+    "name": "Sterak's Gage",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_BFSword",
+      "DA_Component_GiantsBelt"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.45
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnHpBelowRatio",
+          "ratio": 0.6
+        },
+        "actions": [
+          {
+            "action": "ApplyShield",
+            "target": "SelfUnit",
+            "effect_tag": "steraks_shield",
+            "base": 0.0,
+            "max_hp_ratio": 0.30000000000000004,
+            "ap_ratio": 0.0,
+            "duration_sec": 3.0
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_SteraksGageRadiant",
+    "name": "Radiant Sterak's Gage",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 600.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.9
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnHpBelowRatio",
+          "ratio": 0.6
+        },
+        "actions": [
+          {
+            "action": "ApplyShield",
+            "target": "SelfUnit",
+            "effect_tag": "steraks_shield",
+            "base": 0.0,
+            "max_hp_ratio": 0.6000000000000001,
+            "ap_ratio": 0.0,
+            "duration_sec": 4.5
+          }
+        ],
+        "max_fires": 1
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_StrikersFlail",
+    "name": "Striker's Flail",
+    "category": "Completed",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_SparringGloves"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.1
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "strikers_da",
+            "policy": {
+              "policy": "StackCount",
+              "max": 4,
+              "refresh": true
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "DmgAmpPct",
+              "value": 0.03
+            },
+            "duration_sec": 5.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_StrikersFlailRadiant",
+    "name": "Radiant Striker's Flail",
+    "category": "Radiant",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.4
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "strikers_da",
+            "policy": {
+              "policy": "StackCount",
+              "max": 4,
+              "refresh": true
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "DmgAmpPct",
+              "value": 0.06
+            },
+            "duration_sec": 5.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_SunfireCape_Radiant",
+    "name": "Radiant Sunfire Cape",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 40.0
+      },
+      {
+        "stat": "MaxHpPct",
+        "value": 0.16
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 2.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.02
+            },
+            "duration_sec": 10.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 10.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_SunfireCape",
+    "name": "Sunfire Cape",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_ChainVest",
+      "DA_Component_GiantsBelt"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      },
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "MaxHpPct",
+        "value": 0.08
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 2.0
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.01
+            },
+            "duration_sec": 10.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "NearestEnemy",
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 10.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_TacticiansCape",
+    "name": "Tactician's Cape",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_Spatula",
+      "DA_Component_FryingPan"
+    ],
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_TacticiansCrown",
+    "name": "Tacticians Crown",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_Spatula",
+      "DA_Component_Spatula"
+    ],
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_TacticiansShield",
+    "name": "Tacticians Shield",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_FryingPan",
+      "DA_Component_FryingPan"
+    ],
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_ThiefsGloves",
+    "name": "Thief's Gloves",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_SparringGloves",
+      "DA_Component_SparringGloves"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_ThiefsGlovesRadiant",
+    "name": "Radiant Thief's Gloves",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_TitansResolve",
+    "name": "Titan's Resolve",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_RecurveBow",
+      "DA_Component_ChainVest"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_ad",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AdPct",
+              "value": 0.03
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_ap",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ApFlat",
+              "value": 3.0
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_TitansResolve_Radiant",
+    "name": "Radiant Titan's Resolve",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 40.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_ad",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AdPct",
+              "value": 0.06
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_ap",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ApFlat",
+              "value": 6.0
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_VoidStaff",
+    "name": "Void Staff",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_RecurveBow",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 35.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.15
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "shred_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 2
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 5.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "BasicAttack"
+      },
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "shred_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 2
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 5.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "Spell"
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_VoidStaffRadiant",
+    "name": "Radiant Void Staff",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 75.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.3
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "shred_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 2
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "BasicAttack"
+      },
+      {
+        "event": {
+          "event": "OnDamageDealt"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "EventOther",
+            "effect_tag": "shred_30",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 2
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MrPctShred",
+              "value": 0.3
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.5
+        },
+        "source_filter": "Spell"
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_WarmogsArmor",
+    "name": "Warmog's Armor",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_GiantsBelt",
+      "DA_Component_GiantsBelt"
+    ],
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 550.0
+      },
+      {
+        "stat": "MaxHpPct",
+        "value": 0.18
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_WarmogsArmorRadiant",
+    "name": "Radiant Warmog's Armor",
+    "category": "Radiant",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 1300.0
+      },
+      {
+        "stat": "MaxHpPct",
+        "value": 0.36
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Bard19_UniqueItem",
+    "name": "Bard's Horn of the Traveler",
+    "category": "Completed",
+    "fidelity": "approx",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "ManaAmpFlat",
+        "value": -0.95
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "TFT19_MundoUnique_Contract",
+    "name": "Dr. Mundo's Record Contract",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.05
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Arcanist19_Emblem",
+    "name": "Arcanist Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_FryingPan",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "grants_trait": "DA_Arcanist19",
+    "modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 25.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnKill"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 10.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Bodyguard19_Emblem",
+    "name": "Bodyguard Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_FryingPan",
+      "DA_Component_ChainVest"
+    ],
+    "grants_trait": "DA_Bodyguard19",
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 30.0
+      },
+      {
+        "stat": "ArmorToApRatio",
+        "value": 0.2
+      },
+      {
+        "stat": "MrToApRatio",
+        "value": 0.2
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Choreographer19_Emblem",
+    "name": "Choreographer Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": "DA_Choreographer19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 200.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_DemonVision19_Emblem",
+    "name": "Rock Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_Spatula",
+      "DA_Component_SparringGloves"
+    ],
+    "grants_trait": "DA_DemonVision19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 250.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.15
+      },
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Frontman19_Emblem",
+    "name": "Frontman Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_FryingPan",
+      "DA_Component_GiantsBelt"
+    ],
+    "grants_trait": "DA_Frontman19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 200.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 5.0
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "CurrentTarget",
+            "effect_tag": "frontman_emb",
+            "damage_type": "Magic",
+            "source_tag": "ItemProc",
+            "base": 0.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.12,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_GlitterBomb19_Emblem",
+    "name": "Hyperpop Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": "DA_GlitterBomb19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 250.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Heartsteel19_Emblem",
+    "name": "Heartsteel Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_Spatula",
+      "DA_Component_ChainVest"
+    ],
+    "grants_trait": "DA_Heartsteel19",
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.15
+      },
+      {
+        "stat": "ApFlat",
+        "value": 15.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Heartsteel19_PrismaticQuestItem",
+    "name": "Heartsteel Prismatic Quest",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "TFT19_Heartsteel19_Selector1",
+    "name": "Bias Selector #1",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "TFT19_Heartsteel19_Selector2",
+    "name": "Bias Selector #2",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Heavenscale19_DangerousItem",
+    "name": "Scroll of The Beast",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.2
+      },
+      {
+        "stat": "ApFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "OmnivampFlat",
+        "value": 0.15
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 3.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Heavenscale19_HeavenlyPrayer",
+    "name": "Scroll of Heavenly Prayer",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Hitmaker19_Emblem",
+    "name": "Hitmaker Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_FryingPan",
+      "DA_Component_BFSword"
+    ],
+    "grants_trait": "DA_Hitmaker19",
+    "modifiers": [
+      {
+        "stat": "AdPct",
+        "value": 0.25
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IllBeats19_Emblem",
+    "name": "IllBeats Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_Spatula",
+      "DA_Component_GiantsBelt"
+    ],
+    "grants_trait": "DA_Illbeats19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 300.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_Emblem",
+    "name": "Ionic Spark Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_Spatula",
+      "DA_Component_NegatronCloak"
+    ],
+    "grants_trait": "DA_IonicSpark19",
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_PrismaticQuestItem",
+    "name": "Ionic Spark Prismatic Quest",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Jazz19_Emblem",
+    "name": "Jazz Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": "DA_Jazz19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 100.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Juggernaut19_Emblem",
+    "name": "Juggernaut Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": "DA_Juggernaut19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 250.0
+      },
+      {
+        "stat": "Unstoppable",
+        "value": 1.0
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_KDA19_Emblem",
+    "name": "K/DA Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_Spatula",
+      "DA_Component_NeedlesslyLargeRod"
+    ],
+    "grants_trait": "DA_KDA19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 100.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.1
+      },
+      {
+        "stat": "ApFlat",
+        "value": 10.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_KDA19_PrismaticQuestItem",
+    "name": "KDA Prismatic Quest",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Manager19_Emblem",
+    "name": "Manager Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": "DA_Manager19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 250.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Mosher19_Emblem",
+    "name": "Slayer Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_FryingPan",
+      "DA_Component_NegatronCloak"
+    ],
+    "grants_trait": "DA_Mosher19",
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.15
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.15
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Oceansong19_Emblem",
+    "name": "Beach Pop Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_Spatula",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "grants_trait": "DA_OceanSong19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 250.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Pentakill19_Emblem",
+    "name": "Pentakill Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_Spatula",
+      "DA_Component_BFSword"
+    ],
+    "grants_trait": "DA_Pentakill19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 250.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.15
+      },
+      {
+        "stat": "ApFlat",
+        "value": 15.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Pentakill19_PrismaticQuestItem",
+    "name": "Pentakill Prismatic Quest",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Prodigy19_Emblem",
+    "name": "Prodigy Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_FryingPan",
+      "DA_Component_TearOfTheGoddess"
+    ],
+    "grants_trait": "DA_Prodigy19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnSpellCast"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "prodigy_emb_hp",
+            "policy": {
+              "policy": "StackCount",
+              "max": 8,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MaxHpPct",
+              "value": 0.05
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Renegade19_Emblem",
+    "name": "Renegade Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_FryingPan",
+      "DA_Component_SparringGloves"
+    ],
+    "grants_trait": "DA_Renegade19",
+    "modifiers": [
+      {
+        "stat": "CritRateFlat",
+        "value": 0.2
+      },
+      {
+        "stat": "CritMultFlat",
+        "value": 0.2
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Swiftstriker19_Emblem",
+    "name": "Swiftstriker Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_FryingPan",
+      "DA_Component_RecurveBow"
+    ],
+    "grants_trait": "DA_Swiftstriker19",
+    "modifiers": [
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnBasicAttackHit"
+        },
+        "actions": [
+          {
+            "action": "DealDamage",
+            "target": "EventOther",
+            "effect_tag": "swift_emb",
+            "damage_type": "True",
+            "source_tag": "ItemProc",
+            "base": 45.0,
+            "ad_ratio": 0.0,
+            "ap_ratio": 0.0,
+            "max_hp_ratio": 0.0,
+            "can_crit": false,
+            "bypass_shields": false
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_TrueDamage19_Emblem",
+    "name": "True Damage Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": "DA_TrueDamage19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      },
+      {
+        "stat": "AdPct",
+        "value": 0.1
+      },
+      {
+        "stat": "ApFlat",
+        "value": 10.0
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_TrueDamage19_PrismaticQuestItem",
+    "name": "True Damage Prismatic Quest",
+    "category": "Completed",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Virtuosos19_Emblem",
+    "name": "Classical Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": [
+      "DA_Component_Spatula",
+      "DA_Component_RecurveBow"
+    ],
+    "grants_trait": "DA_Virtuosos19",
+    "modifiers": [
+      {
+        "stat": "ArmorFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "MrFlat",
+        "value": 20.0
+      },
+      {
+        "stat": "AsPct",
+        "value": 0.2
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_AbilityBooster18",
+    "name": "Ability Power Booster",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_ArmorMRBooster18",
+    "name": "Armor and Magic Resist Booster",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_AttackBooster18",
+    "name": "Attack Damage Booster",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_HealthBooster18",
+    "name": "Health Booster",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_ManaRegenBooster18",
+    "name": "Mana Regen Booster",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_SpeedBooster18",
+    "name": "Attack Speed Booster",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Consumable_ChampionDuplicator",
+    "name": "Champion Duplicator",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Consumable_LesserChampionDuplicator",
+    "name": "Lesser Champion Duplicator",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "TFT_Consumable_ChampionDuplicator_I",
+    "name": "Tiny Champion Duplicator",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Consumable_ItemRemover",
+    "name": "Item Remover",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Consumable_GoldenItemRemover",
+    "name": "Golden Item Remover",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_Reforger",
+    "name": "Reforger",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_SmallADConsumable",
+    "name": "Fearless Charm",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_LargeAPConsumable",
+    "name": "Large Hex Mix",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_SmallAPConsumable",
+    "name": "Passion Charm",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_LargeASConsumable",
+    "name": "Large Shark Chips",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_SmallASConsumable",
+    "name": "Energetic Charm",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_LargeCritConsumable",
+    "name": "Large Purritos Bag",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_SmallCritConsumable",
+    "name": "Lucky Charm",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_GreaterEncore",
+    "name": "Encore",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_LesserEncore",
+    "name": "Small Encore",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_LargeHPConsumable",
+    "name": "Large SHREDDED Celery",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_SmallHPConsumable",
+    "name": "Joyous Charm",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "DA_IonicSpark19_SonaConsumable",
+    "name": "Sona's Homemade Cookies",
+    "category": "Consumable",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": null,
+    "modifiers": [],
+    "triggers": [],
+    "interceptors": []
+  },
+  {
+    "id": "TFT_Emblem_CHANGEME",
+    "name": "Prodigy Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": "DA_Prodigy19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 150.0
+      }
+    ],
+    "triggers": [
+      {
+        "event": {
+          "event": "OnSpellCast"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "prodigy_emb_hp",
+            "policy": {
+              "policy": "StackCount",
+              "max": 8,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MaxHpPct",
+              "value": 0.05
+            },
+            "duration_sec": 99.0
+          }
+        ]
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 1.0
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 1.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ],
+    "interceptors": []
+  },
+  {
+    "id": "DA_18_EmblemJuggernaut",
+    "name": "Juggernaut Emblem",
+    "category": "Emblem",
+    "fidelity": "exact",
+    "unique": false,
+    "recipe": null,
+    "grants_trait": "DA_Juggernaut19",
+    "modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 250.0
+      },
+      {
+        "stat": "Unstoppable",
+        "value": 1.0
+      },
+      {
+        "stat": "DmgAmpPct",
+        "value": 0.1
+      }
+    ],
+    "triggers": [],
+    "interceptors": []
+  }
+]

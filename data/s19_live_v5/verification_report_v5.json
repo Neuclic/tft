@@ -1,0 +1,117 @@
+{
+  "rust_validate_datapack": {
+    "valid": true,
+    "set_id": "TFTSet19",
+    "patch": "19.1-live-v5",
+    "champion_count": 116,
+    "item_count": 185,
+    "trait_count": 50,
+    "augment_count": 385,
+    "has_macro_rules": true,
+    "fidelity": {
+      "champions": {
+        "exact": 110,
+        "approx": 6,
+        "todo": 0,
+        "total": 116,
+        "exact_ratio": 0.9482758641242981
+      },
+      "items": {
+        "exact": 153,
+        "approx": 32,
+        "todo": 0,
+        "total": 185,
+        "exact_ratio": 0.8270270228385925
+      },
+      "traits": {
+        "exact": 28,
+        "approx": 22,
+        "todo": 0,
+        "total": 50,
+        "exact_ratio": 0.5600000023841858
+      },
+      "augments": {
+        "exact": 345,
+        "approx": 40,
+        "todo": 0,
+        "total": 385,
+        "exact_ratio": 0.8961039185523987
+      },
+      "overall": {
+        "exact": 636,
+        "approx": 100,
+        "todo": 0,
+        "total": 736,
+        "exact_ratio": 0.864130437374115
+      }
+    }
+  },
+  "inventory_audit": {
+    "inventory_coverage": {
+      "roster": "101/101",
+      "summons": "6/6",
+      "instruments": "6/6",
+      "items": "148/148",
+      "traits": "49/49",
+      "augments": "311/311",
+      "missing_roster": [],
+      "missing_summons": [],
+      "missing_items": [],
+      "missing_traits": [],
+      "missing_augs": []
+    },
+    "trait_match": {
+      "exact": 101,
+      "checked": 101,
+      "rate_pct": 100.0,
+      "mismatches": []
+    },
+    "battle_stats_static_check": {
+      "dmg_channel_match": "100/100 (100.0%)",
+      "dmg_issues": [],
+      "shield_issues": [],
+      "heal_check_candidates": []
+    }
+  },
+  "live_replay_audit": {
+    "sampled_matches": 401,
+    "total_pvp_rounds": 7061,
+    "overall_champs_covered_pct": 100.0,
+    "overall_full_champs_items_pct": 100.0,
+    "by_stage": {
+      "Stage_2": {
+        "pvp_rounds": 1691,
+        "champs_covered_pct": 100.0,
+        "full_champs_items_pct": 100.0
+      },
+      "Stage_3": {
+        "pvp_rounds": 1732,
+        "champs_covered_pct": 100.0,
+        "full_champs_items_pct": 100.0
+      },
+      "Stage_4": {
+        "pvp_rounds": 1727,
+        "champs_covered_pct": 100.0,
+        "full_champs_items_pct": 100.0
+      },
+      "Stage_5": {
+        "pvp_rounds": 1416,
+        "champs_covered_pct": 100.0,
+        "full_champs_items_pct": 100.0
+      },
+      "Stage_6+": {
+        "pvp_rounds": 495,
+        "champs_covered_pct": 100.0,
+        "full_champs_items_pct": 100.0
+      }
+    },
+    "top_missing_champions": [],
+    "top_missing_items": [],
+    "real_board_compile_stress": {
+      "compiled_ok": 150,
+      "compiled_fail": 0,
+      "pass_rate_pct": 100.0,
+      "sample_errors": []
+    }
+  }
+}

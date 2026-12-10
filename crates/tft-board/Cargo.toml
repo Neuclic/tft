@@ -1,0 +1,7 @@
+[package]
+name = "tft-board"
+version = "0.1.0"
+edition = "2021"
+description = "Static u64 bitboard geometry, compile-time lookup tables, and zero-allocation BFS for TFT 8x7 hex board"
+
+[dependencies]

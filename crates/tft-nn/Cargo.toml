@@ -1,0 +1,11 @@
+[package]
+name = "tft-nn"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic IEEE-754 f32 Stat-Conditioned Entity Transformer, autoregressive two-step pointer action head, analytic backpropagation, and AdamW optimizer for TFT v3.0 M5"
+
+[dependencies]
+rayon = "1.12"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"

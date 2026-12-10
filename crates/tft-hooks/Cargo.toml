@@ -1,0 +1,9 @@
+[package]
+name = "tft-hooks"
+version = "0.1.0"
+edition = "2021"
+description = "Deterministic zero-allocation custom combat hook registry for TFT v3.0"
+
+[dependencies]
+tft-board = { path = "../tft-board" }
+tft-sim-core = { path = "../tft-sim-core" }

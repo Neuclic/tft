@@ -1,0 +1,795 @@
+{
+  "set_id": "TFTSet19",
+  "patch": "19.1-live-v5",
+  "pool_sizes": [
+    30,
+    25,
+    18,
+    10,
+    9
+  ],
+  "shop_odds": {
+    "1": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "2": [
+      1.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "3": [
+      0.75,
+      0.25,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "4": [
+      0.55,
+      0.3,
+      0.15,
+      0.0,
+      0.0
+    ],
+    "5": [
+      0.45,
+      0.33,
+      0.2,
+      0.02,
+      0.0
+    ],
+    "6": [
+      0.3,
+      0.4,
+      0.25,
+      0.05,
+      0.0
+    ],
+    "7": [
+      0.19,
+      0.3,
+      0.4,
+      0.1,
+      0.01
+    ],
+    "8": [
+      0.17,
+      0.24,
+      0.32,
+      0.24,
+      0.03
+    ],
+    "9": [
+      0.15,
+      0.18,
+      0.25,
+      0.3,
+      0.12
+    ],
+    "10": [
+      0.05,
+      0.1,
+      0.2,
+      0.4,
+      0.25
+    ]
+  },
+  "xp_to_next_level": {
+    "1": 2,
+    "2": 2,
+    "3": 6,
+    "4": 10,
+    "5": 20,
+    "6": 36,
+    "7": 48,
+    "8": 76,
+    "9": 84
+  },
+  "streak_gold": [
+    {
+      "min_streak": 2,
+      "max_streak": 3,
+      "bonus_gold": 1
+    },
+    {
+      "min_streak": 4,
+      "max_streak": 4,
+      "bonus_gold": 2
+    },
+    {
+      "min_streak": 5,
+      "max_streak": 99,
+      "bonus_gold": 3
+    }
+  ],
+  "stage_player_damage": {
+    "2": 2,
+    "3": 5,
+    "4": 8,
+    "5": 10,
+    "6": 12,
+    "7": 15,
+    "7+": 15
+  },
+  "round_timeline": [
+    {
+      "stage_round": "1-1",
+      "stage": 1,
+      "round": 1,
+      "kind": "Carousel",
+      "has_augment": false,
+      "has_carousel": true,
+      "notes": "Opening Carousel"
+    },
+    {
+      "stage_round": "1-2",
+      "stage": 1,
+      "round": 2,
+      "kind": "Pve",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": "Minions Wave 1"
+    },
+    {
+      "stage_round": "1-3",
+      "stage": 1,
+      "round": 3,
+      "kind": "Pve",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": "Minions Wave 2"
+    },
+    {
+      "stage_round": "1-4",
+      "stage": 1,
+      "round": 4,
+      "kind": "Pve",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": "Minions Wave 3"
+    },
+    {
+      "stage_round": "2-1",
+      "stage": 2,
+      "round": 1,
+      "kind": "AugmentPvp",
+      "has_augment": true,
+      "has_carousel": false,
+      "notes": "Augment 1"
+    },
+    {
+      "stage_round": "2-2",
+      "stage": 2,
+      "round": 2,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "2-3",
+      "stage": 2,
+      "round": 3,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "2-4",
+      "stage": 2,
+      "round": 4,
+      "kind": "Carousel",
+      "has_augment": false,
+      "has_carousel": true,
+      "notes": "Stage 2 Carousel"
+    },
+    {
+      "stage_round": "2-5",
+      "stage": 2,
+      "round": 5,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "2-6",
+      "stage": 2,
+      "round": 6,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "2-7",
+      "stage": 2,
+      "round": 7,
+      "kind": "Pve",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": "Krugs"
+    },
+    {
+      "stage_round": "3-1",
+      "stage": 3,
+      "round": 1,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "3-2",
+      "stage": 3,
+      "round": 2,
+      "kind": "AugmentPvp",
+      "has_augment": true,
+      "has_carousel": false,
+      "notes": "Augment 2"
+    },
+    {
+      "stage_round": "3-3",
+      "stage": 3,
+      "round": 3,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "3-4",
+      "stage": 3,
+      "round": 4,
+      "kind": "Carousel",
+      "has_augment": false,
+      "has_carousel": true,
+      "notes": "Stage 3 Carousel"
+    },
+    {
+      "stage_round": "3-5",
+      "stage": 3,
+      "round": 5,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "3-6",
+      "stage": 3,
+      "round": 6,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "3-7",
+      "stage": 3,
+      "round": 7,
+      "kind": "Pve",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": "Murk Wolves"
+    },
+    {
+      "stage_round": "4-1",
+      "stage": 4,
+      "round": 1,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "4-2",
+      "stage": 4,
+      "round": 2,
+      "kind": "AugmentPvp",
+      "has_augment": true,
+      "has_carousel": false,
+      "notes": "Augment 3"
+    },
+    {
+      "stage_round": "4-3",
+      "stage": 4,
+      "round": 3,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "4-4",
+      "stage": 4,
+      "round": 4,
+      "kind": "Carousel",
+      "has_augment": false,
+      "has_carousel": true,
+      "notes": "Stage 4 Carousel"
+    },
+    {
+      "stage_round": "4-5",
+      "stage": 4,
+      "round": 5,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "4-6",
+      "stage": 4,
+      "round": 6,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "4-7",
+      "stage": 4,
+      "round": 7,
+      "kind": "Pve",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": "Raptors"
+    },
+    {
+      "stage_round": "5-1",
+      "stage": 5,
+      "round": 1,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "5-2",
+      "stage": 5,
+      "round": 2,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "5-3",
+      "stage": 5,
+      "round": 3,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "5-4",
+      "stage": 5,
+      "round": 4,
+      "kind": "Carousel",
+      "has_augment": false,
+      "has_carousel": true,
+      "notes": "Stage 5 Carousel"
+    },
+    {
+      "stage_round": "5-5",
+      "stage": 5,
+      "round": 5,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "5-6",
+      "stage": 5,
+      "round": 6,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "5-7",
+      "stage": 5,
+      "round": 7,
+      "kind": "Pve",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": "Elder Dragon"
+    },
+    {
+      "stage_round": "6-1",
+      "stage": 6,
+      "round": 1,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "6-2",
+      "stage": 6,
+      "round": 2,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "6-3",
+      "stage": 6,
+      "round": 3,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "6-4",
+      "stage": 6,
+      "round": 4,
+      "kind": "Carousel",
+      "has_augment": false,
+      "has_carousel": true,
+      "notes": "Stage 6 Carousel"
+    },
+    {
+      "stage_round": "6-5",
+      "stage": 6,
+      "round": 5,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "6-6",
+      "stage": 6,
+      "round": 6,
+      "kind": "Pvp",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": null
+    },
+    {
+      "stage_round": "6-7",
+      "stage": 6,
+      "round": 7,
+      "kind": "Pve",
+      "has_augment": false,
+      "has_carousel": false,
+      "notes": "Rift Herald"
+    }
+  ],
+  "unlockable_champions": [
+    {
+      "champion_id": "DA_Kobuko19",
+      "quest_id": "quest_kobuko",
+      "quest_code": 6,
+      "min_stage": 2,
+      "target_count": 1,
+      "condition_type": "StarAndItem",
+      "description": "2-star Ziggs with 1 item",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Ashe19",
+      "quest_id": "quest_ashe",
+      "quest_code": 15,
+      "min_stage": 2,
+      "target_count": 2,
+      "condition_type": "TraitItemCount",
+      "description": "A Beach Pop champion with 2 items.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Samira19",
+      "quest_id": "quest_samira",
+      "quest_code": 16,
+      "min_stage": 2,
+      "target_count": 2,
+      "condition_type": "TraitItemCount",
+      "description": "2 items on a Classical, Renegade, or Trickshot champion.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Lulu19",
+      "quest_id": "quest_lulu",
+      "quest_code": 17,
+      "min_stage": 2,
+      "target_count": 10,
+      "condition_type": "CombatCastCounter",
+      "description": "Have your Hyperpop champions cast 10 times with the trait active.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Tristana19",
+      "quest_id": "quest_tristana",
+      "quest_code": 18,
+      "min_stage": 2,
+      "target_count": 5,
+      "condition_type": "CombatKillCounter",
+      "description": "Get 5 kills with Hyperpop active.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_SeraphineIndie19",
+      "quest_id": "quest_seraphine",
+      "quest_code": 19,
+      "min_stage": 2,
+      "target_count": 4,
+      "condition_type": "ShopRollCounter",
+      "description": "Reroll 4 times before Stage 2 Carousel.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Evelynn19",
+      "quest_id": "quest_evelynn",
+      "quest_code": 28,
+      "min_stage": 2,
+      "target_count": 3,
+      "condition_type": "UniqueTraitUnits",
+      "description": "3 unique K/DA or Renegade champions.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Tibbers19",
+      "quest_id": "quest_tibbers",
+      "quest_code": 29,
+      "min_stage": 2,
+      "target_count": 1,
+      "condition_type": "StarAndItem",
+      "description": "2-star Annie holding 1 item.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Jinx19",
+      "quest_id": "quest_jinx",
+      "quest_code": 41,
+      "min_stage": 4,
+      "target_count": 3,
+      "condition_type": "SingleUnitItemCount",
+      "description": "3 items on an Ionic Spark or Hitmaker champion.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Kayle19",
+      "quest_id": "quest_kayle",
+      "quest_code": 42,
+      "min_stage": 4,
+      "target_count": 4,
+      "condition_type": "UniqueTraitUnits",
+      "description": "4 unique Pentakill or Swiftstriker champions.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Alune19",
+      "quest_id": "quest_alune",
+      "quest_code": 43,
+      "min_stage": 4,
+      "target_count": 4,
+      "condition_type": "UniqueTraitUnits",
+      "description": "4 unique Heartsteel or Prodigy champions.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Alistar19",
+      "quest_id": "quest_alistar",
+      "quest_code": 44,
+      "min_stage": 4,
+      "target_count": 1,
+      "condition_type": "RoleItemCondition",
+      "description": "A Chain Vest equipped to a Caster or Marksman.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Thresh19",
+      "quest_id": "quest_thresh",
+      "quest_code": 45,
+      "min_stage": 4,
+      "target_count": 275,
+      "condition_type": "CombatCcCounter",
+      "description": "Enemies spend 275 seconds Captivated by Classical.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Vayne19",
+      "quest_id": "quest_vayne",
+      "quest_code": 46,
+      "min_stage": 4,
+      "target_count": 5,
+      "condition_type": "TraitStarTotal",
+      "description": "5 unique star levels of Rock or Trickshot.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Wukong19",
+      "quest_id": "quest_wukong",
+      "quest_code": 47,
+      "min_stage": 4,
+      "target_count": 25000,
+      "condition_type": "CombatDamageCounter",
+      "description": "Allies deal 25000 damage while fielding Xayah.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Yasuo19",
+      "quest_id": "quest_yasuo",
+      "quest_code": 48,
+      "min_stage": 4,
+      "target_count": 6,
+      "condition_type": "TraitStarTotal",
+      "description": "6 unique star levels of True Damage or Slayer champions.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Zac19",
+      "quest_id": "quest_zac",
+      "quest_code": 49,
+      "min_stage": 4,
+      "target_count": 5,
+      "condition_type": "UniqueTraitUnits",
+      "description": "5 unique Beach Pop or Juggernaut champions.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_AkaliKDA19",
+      "quest_id": "quest_akali_kda",
+      "quest_code": 50,
+      "min_stage": 4,
+      "target_count": 12,
+      "condition_type": "TraitStarTotal",
+      "description": "12 unique star levels of K/DA without True Damage Akali unlocked.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Akali_TrueDamage19",
+      "quest_id": "quest_akali_td",
+      "quest_code": 51,
+      "min_stage": 4,
+      "target_count": 320,
+      "condition_type": "TraitBlingCounter",
+      "description": "Earn 320 True Damage Bling without K/DA Akali unlocked.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Aphelios19",
+      "quest_id": "quest_aphelios",
+      "quest_code": 52,
+      "min_stage": 4,
+      "target_count": 1,
+      "condition_type": "FieldUnitAtStar",
+      "description": "2-star Alune or Yone.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Gwen19",
+      "quest_id": "quest_gwen",
+      "quest_code": 53,
+      "min_stage": 4,
+      "target_count": 250,
+      "condition_type": "TraitCheerCounter",
+      "description": "Ionic Spark fans cheer 250 times.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Janna19",
+      "quest_id": "quest_janna",
+      "quest_code": 54,
+      "min_stage": 4,
+      "target_count": 25,
+      "condition_type": "InterestWithUnit",
+      "description": "Earn 25 interest while fielding Xayah.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_LeeSin19",
+      "quest_id": "quest_leesin",
+      "quest_code": 55,
+      "min_stage": 4,
+      "target_count": 40,
+      "condition_type": "PlayerDamageWithUnit",
+      "description": "Deal 40 player damage while fielding Xayah.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Mordekaiser19",
+      "quest_id": "quest_mordekaiser",
+      "quest_code": 56,
+      "min_stage": 4,
+      "target_count": 9,
+      "condition_type": "TraitStarTotal",
+      "description": "9 unique star levels of Pentakill.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Pyke19",
+      "quest_id": "quest_pyke",
+      "quest_code": 57,
+      "min_stage": 4,
+      "target_count": 85,
+      "condition_type": "GoldThresholdEndCombat",
+      "description": "Have 85 or more gold at the end of combat.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Taliyah19",
+      "quest_id": "quest_taliyah",
+      "quest_code": 61,
+      "min_stage": 4,
+      "target_count": 5,
+      "condition_type": "DistinctCostsOnBoard",
+      "description": "A champion of each cost starts in a Beach Pop hex.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Teemo19",
+      "quest_id": "quest_teemo",
+      "quest_code": 62,
+      "min_stage": 4,
+      "target_count": 900,
+      "condition_type": "TraitHypeCounter",
+      "description": "Collect 900 Hyperpop Hype.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Vladimir19",
+      "quest_id": "quest_vladimir",
+      "quest_code": 63,
+      "min_stage": 4,
+      "target_count": 1,
+      "condition_type": "SoloFrontlineAtLevel8",
+      "description": "Only 1 champion in the 2 front rows of the battlefield.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Sona19",
+      "quest_id": "quest_sona",
+      "quest_code": 58,
+      "min_stage": 5,
+      "target_count": 20,
+      "condition_type": "CollabInspirationCounter",
+      "description": "Collab champions are inspired 20 times during player combat.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Rakan19",
+      "quest_id": "quest_rakan",
+      "quest_code": 59,
+      "min_stage": 4,
+      "target_count": 4,
+      "condition_type": "CombatStreakAtLevel8",
+      "description": "Win 4 combats in a row at Level 8+ / Lose 3 combats in a row at Level 8+",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_Smeech19",
+      "quest_id": "quest_smeech",
+      "quest_code": 60,
+      "min_stage": 4,
+      "target_count": 9,
+      "condition_type": "ActiveTraitCount",
+      "description": "Activate 9 or more non-unique traits.",
+      "personal_pool_weight": 1.0
+    },
+    {
+      "champion_id": "DA_BaronNashor19",
+      "quest_id": "quest_baron",
+      "quest_code": 64,
+      "min_stage": 5,
+      "target_count": 60000,
+      "condition_type": "MalzaharDamageOrEnsemble",
+      "description": "Collect all 5 members of Baron's ensemble. / Deal 60000 damage with your strongest Malzahar.",
+      "personal_pool_weight": 1.0
+    }
+  ]
+}

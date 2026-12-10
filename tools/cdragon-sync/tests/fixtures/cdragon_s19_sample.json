@@ -1,0 +1,208 @@
+{
+  "sets": {
+    "19": {
+      "name": "Prismatic Tour",
+      "champions": [
+        {
+          "apiName": "TFT19_Ahri",
+          "name": "Ahri",
+          "cost": 4,
+          "role": "APCarry",
+          "traits": ["K/DA", "Arcanist"],
+          "stats": {
+            "hp": 750.0,
+            "damage": 48.0,
+            "armor": 30.0,
+            "magicResist": 30.0,
+            "attackSpeed": 0.80,
+            "attackCastTime": 0.28,
+            "attackTotalTime": 1.0,
+            "missileSpeed": 2160.0,
+            "range": 4,
+            "critChance": 0.25,
+            "initialMana": 15.0,
+            "mana": 40.0
+          },
+          "ability": {
+            "name": "Pop Star Kiss",
+            "desc": "Fires a magic missile dealing @Damage@ magic damage and stunning for @StunDuration@ seconds.",
+            "variables": [
+              { "name": "Damage", "value": [0.0, 320.0, 480.0, 1080.0, 0.0] },
+              { "name": "StunDuration", "value": [0.0, 1.0, 1.0, 2.0, 0.0] }
+            ]
+          }
+        },
+        {
+          "apiName": "TFT19_Kobuko",
+          "name": "Kobuko",
+          "cost": 1,
+          "role": "Tank",
+          "traits": ["Hyperpop", "Frontman"],
+          "unlockCondition": "Field a 2-star Ziggs with 1 item equipped",
+          "stats": {
+            "hp": 700.0,
+            "damage": 48.0,
+            "armor": 45.0,
+            "magicResist": 45.0,
+            "attackSpeed": 0.65,
+            "range": 1,
+            "critChance": 0.25,
+            "initialMana": 30.0,
+            "mana": 75.0
+          },
+          "ability": {
+            "name": "Bass Drop Palm",
+            "desc": "Gains a @ShieldAmount@ shield and slams for @SlamDamage@ magic damage.",
+            "variables": [
+              { "name": "ShieldAmount", "value": [0.0, 260.0, 360.0, 520.0] },
+              { "name": "SlamDamage", "value": [0.0, 150.0, 225.0, 350.0] }
+            ]
+          }
+        },
+        {
+          "apiName": "TFT19_Viego",
+          "name": "Viego",
+          "cost": 3,
+          "role": "Fighter",
+          "traits": ["Pentakill", "Slayer"],
+          "stats": {
+            "hp": 920.0,
+            "damage": 66.0,
+            "armor": 48.0,
+            "magicResist": 48.0,
+            "attackSpeed": 0.82,
+            "range": 1,
+            "critChance": 0.25,
+            "initialMana": 30.0,
+            "mana": 75.0
+          },
+          "ability": {
+            "name": "Riff of the Ruined King",
+            "desc": "Dashes and deals @ADPercent@ physical damage.",
+            "variables": [
+              { "name": "ADPercent", "value": [0.0, 1.55, 1.65, 2.15] }
+            ]
+          }
+        },
+        {
+          "apiName": "TFT19_DraftUnit",
+          "name": "Draft Unit",
+          "cost": 2,
+          "traits": ["K/DA"],
+          "stats": {
+            "hp": 600.0,
+            "damage": 50.0,
+            "armor": 30.0,
+            "magicResist": 30.0,
+            "attackSpeed": 0.70,
+            "range": 1,
+            "initialMana": 0.0,
+            "mana": 60.0
+          },
+          "ability": {
+            "name": "Mystery Rhythm",
+            "desc": "Unparsed custom effect.",
+            "variables": []
+          }
+        }
+      ],
+      "traits": [
+        {
+          "apiName": "TFT19_KDA",
+          "name": "K/DA",
+          "effects": [
+            { "minUnits": 3, "variables": { "PercentHealth": 0.08, "AP": 8.0 } },
+            { "minUnits": 5, "variables": { "PercentHealth": 0.14, "AP": 14.0 } }
+          ]
+        },
+        {
+          "apiName": "TFT19_Arcanist",
+          "name": "Arcanist",
+          "effects": [
+            { "minUnits": 2, "variables": { "AP": 15.0 } },
+            { "minUnits": 4, "variables": { "AP": 30.0 } }
+          ]
+        },
+        {
+          "apiName": "TFT19_Hyperpop",
+          "name": "Hyperpop",
+          "effects": [
+            { "minUnits": 1, "variables": { "AS": 10.0 } },
+            { "minUnits": 2, "variables": { "AS": 22.0 } }
+          ]
+        },
+        {
+          "apiName": "TFT19_Frontman",
+          "name": "Frontman",
+          "effects": [
+            { "minUnits": 2, "variables": { "Armor": 12.0, "MagicResist": 12.0 } }
+          ]
+        },
+        {
+          "apiName": "TFT19_Pentakill",
+          "name": "Pentakill",
+          "effects": [
+            { "minUnits": 3, "variables": { "DamageAmp": 0.15, "DamageReduction": 0.15 } }
+          ]
+        },
+        {
+          "apiName": "TFT19_Slayer",
+          "name": "Slayer",
+          "effects": [
+            { "minUnits": 2, "variables": { "AD": 18.0, "Omnivamp": 12.0 } }
+          ]
+        }
+      ]
+    }
+  },
+  "items": [
+    {
+      "apiName": "TFT_Item_BFSword",
+      "name": "B.F. Sword",
+      "effects": { "AD": 10.0 }
+    },
+    {
+      "apiName": "TFT_Item_NeedlesslyLargeRod",
+      "name": "Needlessly Large Rod",
+      "effects": { "AP": 10.0 }
+    },
+    {
+      "apiName": "TFT_Item_RabadonsDeathcap",
+      "name": "Rabadon's Deathcap",
+      "composition": ["TFT_Item_NeedlesslyLargeRod", "TFT_Item_NeedlesslyLargeRod"],
+      "effects": { "AP": 50.0, "AllSourceAPAmp": 0.15 }
+    },
+    {
+      "apiName": "TFT_Item_Radiant_RabadonsDeathcap",
+      "name": "Rabadon's Ascended Deathcap",
+      "effects": { "AP": 80.0, "AllSourceAPAmp": 0.30 }
+    },
+    {
+      "apiName": "TFT_Item_Artifact_BlightedJewel",
+      "name": "Blighted Jewel",
+      "unique": true,
+      "effects": { "AP": 40.0 }
+    },
+    {
+      "apiName": "TFT19_Item_KDAEmblemItem",
+      "name": "K/DA Emblem",
+      "unique": true,
+      "composition": ["TFT_Item_Spatula", "TFT_Item_NeedlesslyLargeRod"],
+      "effects": { "AP": 10.0 }
+    },
+    {
+      "apiName": "TFT19_Augment_JeweledLotus",
+      "name": "Jeweled Lotus II",
+      "icon": "ASSETS/Augments/Tier2_Gold.png",
+      "desc": "Your team's abilities can critically strike. Gain 15% Crit Chance.",
+      "effects": { "CritChance": 15.0 }
+    },
+    {
+      "apiName": "TFT19_Augment_LevelUp",
+      "name": "Level Up!",
+      "icon": "ASSETS/Augments/Tier3_Prismatic.png",
+      "desc": "When you buy XP, gain an additional 2 XP.",
+      "effects": {}
+    }
+  ]
+}

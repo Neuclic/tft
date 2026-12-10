@@ -1,0 +1,176 @@
+{
+  "set_id": "TFTSet19",
+  "patch": "19.1-live-v5",
+  "stage": 5,
+  "seed": 19003,
+  "track_label": "s19_live_stage5_lategame",
+  "blue": {
+    "augments": [
+      "DA_GiantAndMighty"
+    ],
+    "units": [
+      {
+        "champion_id": "DA_Shyvana19",
+        "star": 2,
+        "row": 0,
+        "col": 2,
+        "items": [
+          "DA_SpiritVisage_Radiant",
+          "DA_GargoyleStoneplate"
+        ]
+      },
+      {
+        "champion_id": "DA_Tibbers19",
+        "star": 2,
+        "row": 0,
+        "col": 3,
+        "items": [
+          "DA_Artifact_MogulsMail"
+        ]
+      },
+      {
+        "champion_id": "DA_Rell19",
+        "star": 2,
+        "row": 0,
+        "col": 4,
+        "items": [
+          "DA_IonicSpark",
+          "DA_ProtectorsVow"
+        ]
+      },
+      {
+        "champion_id": "DA_Gwen19",
+        "star": 2,
+        "row": 1,
+        "col": 5,
+        "items": [
+          "DA_Bloodthirster",
+          "DA_JeweledGauntlet"
+        ]
+      },
+      {
+        "champion_id": "DA_Sona19_IonicSpark",
+        "star": 2,
+        "row": 3,
+        "col": 0,
+        "items": [
+          "DA_GuinsoosRageblade",
+          "DA_SpearOfShojin"
+        ]
+      },
+      {
+        "champion_id": "DA_Jinx19",
+        "star": 2,
+        "row": 3,
+        "col": 5,
+        "items": [
+          "DA_KrakensFury",
+          "DA_InfinityEdge",
+          "DA_LastWhisper"
+        ]
+      },
+      {
+        "champion_id": "DA_Aurora19",
+        "star": 2,
+        "row": 3,
+        "col": 3,
+        "items": [
+          "DA_RabadonsDeathcap"
+        ]
+      },
+      {
+        "champion_id": "DA_Annie19",
+        "star": 2,
+        "row": 0,
+        "col": 1,
+        "items": []
+      }
+    ]
+  },
+  "red": {
+    "augments": [
+      "DA_SpiritOfRedemption"
+    ],
+    "units": [
+      {
+        "champion_id": "DA_Yorick19",
+        "star": 2,
+        "row": 0,
+        "col": 2,
+        "items": [
+          "DA_WarmogsArmor",
+          "DA_Evenshroud"
+        ]
+      },
+      {
+        "champion_id": "DA_Zac19",
+        "star": 2,
+        "row": 0,
+        "col": 3,
+        "items": [
+          "DA_SunfireCape",
+          "DA_SteadfastHeart"
+        ]
+      },
+      {
+        "champion_id": "DA_DrMundo19",
+        "star": 2,
+        "row": 0,
+        "col": 4,
+        "items": [
+          "DA_SpiritVisage"
+        ]
+      },
+      {
+        "champion_id": "DA_Smeech19",
+        "star": 2,
+        "row": 1,
+        "col": 1,
+        "items": [
+          "DA_Artifact_DeathsDefiance",
+          "DA_SteraksGage"
+        ]
+      },
+      {
+        "champion_id": "DA_Pyke19",
+        "star": 2,
+        "row": 1,
+        "col": 5,
+        "items": [
+          "DA_Artifact_GoldCollector",
+          "DA_EdgeOfNight"
+        ]
+      },
+      {
+        "champion_id": "DA_Zeri19",
+        "star": 2,
+        "row": 3,
+        "col": 6,
+        "items": [
+          "DA_GuinsoosRagebladeRadiant",
+          "DA_Deathblade",
+          "DA_StrikersFlail"
+        ]
+      },
+      {
+        "champion_id": "DA_TwistedFate19",
+        "star": 2,
+        "row": 3,
+        "col": 0,
+        "items": [
+          "DA_NashorsTooth",
+          "DA_VoidStaff"
+        ]
+      },
+      {
+        "champion_id": "DA_Vi19",
+        "star": 2,
+        "row": 0,
+        "col": 5,
+        "items": [
+          "DA_TitansResolve"
+        ]
+      }
+    ]
+  }
+}

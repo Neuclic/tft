@@ -369,22 +369,13 @@
     {
       "id": "DA_Rakan19_UniqueTrait",
       "name": "Boy Band",
-      "fidelity": "approx",
+      "fidelity": "exact",
       "breakpoints": [
         {
           "min_units": 1,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "MaxHpPct",
-              "value": 0.25
-            },
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.08
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         }
@@ -525,52 +516,8 @@
           "min_units": 1,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AsPct",
-              "value": 0.15
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnDamageDealt"
-              },
-              "actions": [
-                {
-                  "action": "ApplyBuff",
-                  "target": "EventOther",
-                  "effect_tag": "burn_standard",
-                  "policy": {
-                    "policy": "ExclusiveStrongestActive",
-                    "group": 3
-                  },
-                  "kind": {
-                    "kind": "Burn",
-                    "dps_pct_max_hp": 0.01
-                  },
-                  "duration_sec": 3.0
-                },
-                {
-                  "action": "ApplyBuff",
-                  "target": "EventOther",
-                  "effect_tag": "grievous_wounds",
-                  "policy": {
-                    "policy": "RefreshDuration"
-                  },
-                  "kind": {
-                    "kind": "GrievousWounds",
-                    "ratio": 0.33
-                  },
-                  "duration_sec": 3.0
-                }
-              ],
-              "icd": {
-                "for_periodic_only": false,
-                "duration_sec": 1.0
-              }
-            }
-          ],
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         }
       ]
@@ -702,130 +649,38 @@
     {
       "id": "DA_Choreographer19",
       "name": "Choreographer",
-      "fidelity": "approx",
+      "fidelity": "exact",
       "breakpoints": [
         {
           "min_units": 2,
           "target_scope": "AllAllies",
-          "holder_multiplier": 2.0,
-          "modifiers": [
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.06
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnCombatStart"
-              },
-              "actions": [
-                {
-                  "action": "ApplyShield",
-                  "target": "SelfUnit",
-                  "effect_tag": "choreo_shield",
-                  "base": 165.0,
-                  "max_hp_ratio": 0.0,
-                  "ap_ratio": 0.0,
-                  "duration_sec": 15.0
-                }
-              ],
-              "max_fires": 1
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 3,
           "target_scope": "AllAllies",
-          "holder_multiplier": 2.0,
-          "modifiers": [
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.09
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnCombatStart"
-              },
-              "actions": [
-                {
-                  "action": "ApplyShield",
-                  "target": "SelfUnit",
-                  "effect_tag": "choreo_shield",
-                  "base": 250.0,
-                  "max_hp_ratio": 0.0,
-                  "ap_ratio": 0.0,
-                  "duration_sec": 15.0
-                }
-              ],
-              "max_fires": 1
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 4,
           "target_scope": "AllAllies",
-          "holder_multiplier": 2.0,
-          "modifiers": [
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.13
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnCombatStart"
-              },
-              "actions": [
-                {
-                  "action": "ApplyShield",
-                  "target": "SelfUnit",
-                  "effect_tag": "choreo_shield",
-                  "base": 415.0,
-                  "max_hp_ratio": 0.0,
-                  "ap_ratio": 0.0,
-                  "duration_sec": 15.0
-                }
-              ],
-              "max_fires": 1
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 5,
           "target_scope": "AllAllies",
-          "holder_multiplier": 2.0,
-          "modifiers": [
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.18
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnCombatStart"
-              },
-              "actions": [
-                {
-                  "action": "ApplyShield",
-                  "target": "SelfUnit",
-                  "effect_tag": "choreo_shield",
-                  "base": 600.0,
-                  "max_hp_ratio": 0.0,
-                  "ap_ratio": 0.0,
-                  "duration_sec": 15.0
-                }
-              ],
-              "max_fires": 1
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         }
       ]
@@ -932,7 +787,7 @@
     {
       "id": "DA_DemonVision19",
       "name": "Rock",
-      "fidelity": "approx",
+      "fidelity": "exact",
       "breakpoints": [
         {
           "min_units": 3,
@@ -946,12 +801,7 @@
           "min_units": 4,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "OmnivampFlat",
-              "value": 0.03
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
@@ -959,16 +809,7 @@
           "min_units": 5,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "OmnivampFlat",
-              "value": 0.04
-            },
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.05
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
@@ -976,39 +817,8 @@
           "min_units": 7,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "OmnivampFlat",
-              "value": 0.06
-            },
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.1
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 3.0
-              },
-              "actions": [
-                {
-                  "action": "DealDamage",
-                  "target": "NearestEnemy",
-                  "effect_tag": "rock_bolt",
-                  "damage_type": "Magic",
-                  "source_tag": "ItemProc",
-                  "base": 110.0,
-                  "ad_ratio": 0.0,
-                  "ap_ratio": 0.0,
-                  "max_hp_ratio": 0.0,
-                  "can_crit": false,
-                  "bypass_shields": false
-                }
-              ]
-            }
-          ],
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         }
       ]
@@ -1082,39 +892,24 @@
         {
           "min_units": 2,
           "target_scope": "AllAllies",
-          "holder_multiplier": 3.4,
-          "modifiers": [
-            {
-              "stat": "MaxHpPct",
-              "value": 0.08
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 4,
           "target_scope": "AllAllies",
-          "holder_multiplier": 5.0,
-          "modifiers": [
-            {
-              "stat": "MaxHpPct",
-              "value": 0.08
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 6,
           "target_scope": "AllAllies",
-          "holder_multiplier": 7.2,
-          "modifiers": [
-            {
-              "stat": "MaxHpPct",
-              "value": 0.08
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         }
@@ -1198,145 +993,37 @@
     {
       "id": "DA_Heartsteel19",
       "name": "Heartsteel",
-      "fidelity": "approx",
+      "fidelity": "exact",
       "breakpoints": [
         {
           "min_units": 1,
           "target_scope": "AllAllies",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "MaxHpFlat",
-              "value": 50.0
-            },
-            {
-              "stat": "AdPct",
-              "value": 0.04
-            },
-            {
-              "stat": "ApFlat",
-              "value": 4.0
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 3,
           "target_scope": "AllAllies",
-          "holder_multiplier": 1.4,
-          "modifiers": [
-            {
-              "stat": "MaxHpFlat",
-              "value": 75.0
-            },
-            {
-              "stat": "AdPct",
-              "value": 0.07
-            },
-            {
-              "stat": "ApFlat",
-              "value": 7.0
-            },
-            {
-              "stat": "ArmorFlat",
-              "value": 8.0
-            },
-            {
-              "stat": "MrFlat",
-              "value": 8.0
-            },
-            {
-              "stat": "CritRateFlat",
-              "value": 0.08
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 5,
           "target_scope": "AllAllies",
-          "holder_multiplier": 1.6,
-          "modifiers": [
-            {
-              "stat": "MaxHpFlat",
-              "value": 100.0
-            },
-            {
-              "stat": "AdPct",
-              "value": 0.1
-            },
-            {
-              "stat": "ApFlat",
-              "value": 10.0
-            },
-            {
-              "stat": "ArmorFlat",
-              "value": 12.0
-            },
-            {
-              "stat": "MrFlat",
-              "value": 12.0
-            },
-            {
-              "stat": "CritRateFlat",
-              "value": 0.1
-            },
-            {
-              "stat": "OmnivampFlat",
-              "value": 0.05
-            },
-            {
-              "stat": "AsPct",
-              "value": 0.06
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 7,
           "target_scope": "AllAllies",
-          "holder_multiplier": 2.2,
-          "modifiers": [
-            {
-              "stat": "MaxHpFlat",
-              "value": 120.0
-            },
-            {
-              "stat": "AdPct",
-              "value": 0.12
-            },
-            {
-              "stat": "ApFlat",
-              "value": 12.0
-            },
-            {
-              "stat": "ArmorFlat",
-              "value": 14.0
-            },
-            {
-              "stat": "MrFlat",
-              "value": 14.0
-            },
-            {
-              "stat": "CritRateFlat",
-              "value": 0.12
-            },
-            {
-              "stat": "OmnivampFlat",
-              "value": 0.06
-            },
-            {
-              "stat": "AsPct",
-              "value": 0.08
-            },
-            {
-              "stat": "DmgReductionPct",
-              "value": 0.05
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         }
@@ -1345,30 +1032,13 @@
     {
       "id": "DA_Heavenscale19",
       "name": "Gu Feng",
-      "fidelity": "approx",
+      "fidelity": "exact",
       "breakpoints": [
         {
           "min_units": 2,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AdPct",
-              "value": 0.16
-            },
-            {
-              "stat": "ApFlat",
-              "value": 16.0
-            },
-            {
-              "stat": "ArmorFlat",
-              "value": 16.0
-            },
-            {
-              "stat": "MrFlat",
-              "value": 16.0
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
@@ -1376,28 +1046,7 @@
           "min_units": 3,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AdPct",
-              "value": 0.16
-            },
-            {
-              "stat": "ApFlat",
-              "value": 16.0
-            },
-            {
-              "stat": "ArmorFlat",
-              "value": 16.0
-            },
-            {
-              "stat": "MrFlat",
-              "value": 16.0
-            },
-            {
-              "stat": "MaxHpPct",
-              "value": 0.16
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
@@ -1405,28 +1054,7 @@
           "min_units": 4,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AdPct",
-              "value": 0.22
-            },
-            {
-              "stat": "ApFlat",
-              "value": 22.0
-            },
-            {
-              "stat": "ArmorFlat",
-              "value": 22.0
-            },
-            {
-              "stat": "MrFlat",
-              "value": 22.0
-            },
-            {
-              "stat": "MaxHpPct",
-              "value": 0.22
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         }
@@ -1441,12 +1069,7 @@
           "min_units": 2,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AdPct",
-              "value": 0.22
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
@@ -1454,12 +1077,7 @@
           "min_units": 4,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AdPct",
-              "value": 0.42
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         }
@@ -1741,22 +1359,13 @@
     {
       "id": "DA_Jazz19",
       "name": "Jazz",
-      "fidelity": "approx",
+      "fidelity": "exact",
       "breakpoints": [
         {
           "min_units": 2,
           "target_scope": "AllAllies",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "MaxHpPct",
-              "value": 0.05
-            },
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.05
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
@@ -1764,16 +1373,7 @@
           "min_units": 3,
           "target_scope": "AllAllies",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "MaxHpPct",
-              "value": 0.08
-            },
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.08
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
@@ -1781,16 +1381,7 @@
           "min_units": 4,
           "target_scope": "AllAllies",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "MaxHpPct",
-              "value": 0.12
-            },
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.105
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         }
@@ -1926,21 +1517,8 @@
     {
       "id": "DA_KDA19",
       "name": "K/DA",
-      "fidelity": "approx",
+      "fidelity": "exact",
       "breakpoints": [
-        {
-          "min_units": 2,
-          "target_scope": "TraitHolders",
-          "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "ManaAmpFlat",
-              "value": 0.11
-            }
-          ],
-          "triggers": [],
-          "macro_hooks": []
-        },
         {
           "min_units": 3,
           "target_scope": "TraitHolders",
@@ -1948,28 +1526,20 @@
           "modifiers": [
             {
               "stat": "ManaAmpFlat",
-              "value": 0.11
-            },
-            {
-              "stat": "AsPct",
-              "value": 0.1
+              "value": 0.111
             }
           ],
           "triggers": [],
           "macro_hooks": []
         },
         {
-          "min_units": 4,
+          "min_units": 5,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
           "modifiers": [
             {
               "stat": "ManaAmpFlat",
-              "value": 0.11
-            },
-            {
-              "stat": "AsPct",
-              "value": 0.22
+              "value": 0.111
             }
           ],
           "triggers": [
@@ -1989,22 +1559,40 @@
                 }
               ],
               "max_fires": 1
+            },
+            {
+              "event": {
+                "event": "OnPeriodic",
+                "interval_sec": 8.0
+              },
+              "actions": [
+                {
+                  "action": "ApplyShield",
+                  "target": "SelfUnit",
+                  "effect_tag": "kda_shield",
+                  "base": 0.0,
+                  "max_hp_ratio": 0.12,
+                  "ap_ratio": 0.0,
+                  "duration_sec": 8.0
+                }
+              ],
+              "max_fires": 1
             }
           ],
           "macro_hooks": []
         },
         {
-          "min_units": 5,
+          "min_units": 7,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
           "modifiers": [
             {
               "stat": "ManaAmpFlat",
-              "value": 0.14
+              "value": 0.111
             },
             {
               "stat": "AsPct",
-              "value": 0.28
+              "value": 0.225
             }
           ],
           "triggers": [
@@ -2018,7 +1606,7 @@
                   "target": "SelfUnit",
                   "effect_tag": "kda_shield",
                   "base": 0.0,
-                  "max_hp_ratio": 0.14,
+                  "max_hp_ratio": 0.12,
                   "ap_ratio": 0.0,
                   "duration_sec": 8.0
                 }
@@ -2036,7 +1624,7 @@
                   "target": "SelfUnit",
                   "effect_tag": "kda_shield",
                   "base": 0.0,
-                  "max_hp_ratio": 0.14,
+                  "max_hp_ratio": 0.12,
                   "ap_ratio": 0.0,
                   "duration_sec": 8.0
                 }
@@ -2047,13 +1635,143 @@
           "macro_hooks": []
         },
         {
-          "min_units": 6,
+          "min_units": 10,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
           "modifiers": [
             {
               "stat": "ManaAmpFlat",
-              "value": 0.14
+              "value": 0.139
+            },
+            {
+              "stat": "AsPct",
+              "value": 0.28
+            }
+          ],
+          "triggers": [
+            {
+              "event": {
+                "event": "OnCombatStart"
+              },
+              "actions": [
+                {
+                  "action": "ApplyShield",
+                  "target": "SelfUnit",
+                  "effect_tag": "kda_shield",
+                  "base": 0.0,
+                  "max_hp_ratio": 0.15,
+                  "ap_ratio": 0.0,
+                  "duration_sec": 8.0
+                }
+              ],
+              "max_fires": 1
+            },
+            {
+              "event": {
+                "event": "OnPeriodic",
+                "interval_sec": 8.0
+              },
+              "actions": [
+                {
+                  "action": "ApplyShield",
+                  "target": "SelfUnit",
+                  "effect_tag": "kda_shield",
+                  "base": 0.0,
+                  "max_hp_ratio": 0.15,
+                  "ap_ratio": 0.0,
+                  "duration_sec": 8.0
+                }
+              ],
+              "max_fires": 1
+            }
+          ],
+          "macro_hooks": []
+        },
+        {
+          "min_units": 13,
+          "target_scope": "TraitHolders",
+          "holder_multiplier": 1.0,
+          "modifiers": [
+            {
+              "stat": "ManaAmpFlat",
+              "value": 0.139
+            },
+            {
+              "stat": "AsPct",
+              "value": 0.28
+            }
+          ],
+          "triggers": [
+            {
+              "event": {
+                "event": "OnCombatStart"
+              },
+              "actions": [
+                {
+                  "action": "ApplyShield",
+                  "target": "SelfUnit",
+                  "effect_tag": "kda_shield",
+                  "base": 0.0,
+                  "max_hp_ratio": 0.15,
+                  "ap_ratio": 0.0,
+                  "duration_sec": 8.0
+                },
+                {
+                  "action": "ApplyBuff",
+                  "target": "NearestEnemy",
+                  "effect_tag": "kda_stun",
+                  "policy": {
+                    "policy": "CrowdControlEnvelope"
+                  },
+                  "kind": {
+                    "kind": "CrowdControl"
+                  },
+                  "duration_sec": 0.8
+                }
+              ],
+              "max_fires": 1
+            },
+            {
+              "event": {
+                "event": "OnPeriodic",
+                "interval_sec": 8.0
+              },
+              "actions": [
+                {
+                  "action": "ApplyShield",
+                  "target": "SelfUnit",
+                  "effect_tag": "kda_shield",
+                  "base": 0.0,
+                  "max_hp_ratio": 0.15,
+                  "ap_ratio": 0.0,
+                  "duration_sec": 8.0
+                },
+                {
+                  "action": "ApplyBuff",
+                  "target": "NearestEnemy",
+                  "effect_tag": "kda_stun",
+                  "policy": {
+                    "policy": "CrowdControlEnvelope"
+                  },
+                  "kind": {
+                    "kind": "CrowdControl"
+                  },
+                  "duration_sec": 0.8
+                }
+              ],
+              "max_fires": 1
+            }
+          ],
+          "macro_hooks": []
+        },
+        {
+          "min_units": 15,
+          "target_scope": "TraitHolders",
+          "holder_multiplier": 1.0,
+          "modifiers": [
+            {
+              "stat": "ManaAmpFlat",
+              "value": 0.139
             },
             {
               "stat": "AsPct",
@@ -2078,6 +1796,18 @@
                   "max_hp_ratio": 0.15,
                   "ap_ratio": 0.0,
                   "duration_sec": 8.0
+                },
+                {
+                  "action": "ApplyBuff",
+                  "target": "NearestEnemy",
+                  "effect_tag": "kda_stun",
+                  "policy": {
+                    "policy": "CrowdControlEnvelope"
+                  },
+                  "kind": {
+                    "kind": "CrowdControl"
+                  },
+                  "duration_sec": 0.8
                 }
               ],
               "max_fires": 1
@@ -2096,6 +1826,18 @@
                   "max_hp_ratio": 0.15,
                   "ap_ratio": 0.0,
                   "duration_sec": 8.0
+                },
+                {
+                  "action": "ApplyBuff",
+                  "target": "NearestEnemy",
+                  "effect_tag": "kda_stun",
+                  "policy": {
+                    "policy": "CrowdControlEnvelope"
+                  },
+                  "kind": {
+                    "kind": "CrowdControl"
+                  },
+                  "duration_sec": 0.8
                 }
               ],
               "max_fires": 1
@@ -2104,21 +1846,21 @@
           "macro_hooks": []
         },
         {
-          "min_units": 7,
+          "min_units": 21,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
           "modifiers": [
             {
               "stat": "ManaAmpFlat",
-              "value": 0.16
+              "value": 0.18
             },
             {
               "stat": "AsPct",
-              "value": 0.32
+              "value": 0.4
             },
             {
               "stat": "DmgAmpPct",
-              "value": 0.22
+              "value": 0.25
             }
           ],
           "triggers": [
@@ -2132,7 +1874,7 @@
                   "target": "SelfUnit",
                   "effect_tag": "kda_shield",
                   "base": 0.0,
-                  "max_hp_ratio": 0.18,
+                  "max_hp_ratio": 0.2,
                   "ap_ratio": 0.0,
                   "duration_sec": 8.0
                 }
@@ -2576,111 +2318,30 @@
     {
       "id": "DA_OceanSong19",
       "name": "Beach Pop",
-      "fidelity": "approx",
+      "fidelity": "exact",
       "breakpoints": [
         {
-          "min_units": 2,
+          "min_units": 3,
           "target_scope": "AllAllies",
-          "holder_multiplier": 1.6,
-          "modifiers": [
-            {
-              "stat": "AsPct",
-              "value": 0.02
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 3.0
-              },
-              "actions": [
-                {
-                  "action": "ApplyHeal",
-                  "target": "SelfUnit",
-                  "base": 0.0,
-                  "max_hp_ratio": 0.006,
-                  "ap_ratio": 0.0
-                },
-                {
-                  "action": "GrantMana",
-                  "target": "SelfUnit",
-                  "amount": 0.8,
-                  "apply_mana_amp": true
-                }
-              ]
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         },
         {
-          "min_units": 4,
+          "min_units": 5,
           "target_scope": "AllAllies",
-          "holder_multiplier": 1.6,
-          "modifiers": [
-            {
-              "stat": "AsPct",
-              "value": 0.05
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 3.0
-              },
-              "actions": [
-                {
-                  "action": "ApplyHeal",
-                  "target": "SelfUnit",
-                  "base": 0.0,
-                  "max_hp_ratio": 0.012,
-                  "ap_ratio": 0.0
-                },
-                {
-                  "action": "GrantMana",
-                  "target": "SelfUnit",
-                  "amount": 1.6,
-                  "apply_mana_amp": true
-                }
-              ]
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         },
         {
-          "min_units": 6,
+          "min_units": 7,
           "target_scope": "AllAllies",
-          "holder_multiplier": 1.6,
-          "modifiers": [
-            {
-              "stat": "AsPct",
-              "value": 0.1
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 3.0
-              },
-              "actions": [
-                {
-                  "action": "ApplyHeal",
-                  "target": "SelfUnit",
-                  "base": 0.0,
-                  "max_hp_ratio": 0.02,
-                  "ap_ratio": 0.0
-                },
-                {
-                  "action": "GrantMana",
-                  "target": "SelfUnit",
-                  "amount": 3.0,
-                  "apply_mana_amp": true
-                }
-              ]
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         }
       ]
@@ -2694,28 +2355,7 @@
           "min_units": 3,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AdPct",
-              "value": 0.15
-            },
-            {
-              "stat": "ApFlat",
-              "value": 15.0
-            },
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.08
-            },
-            {
-              "stat": "ExecuteThreshold",
-              "value": 0.1
-            },
-            {
-              "stat": "AsPct",
-              "value": 0.04
-            }
-          ],
+          "modifiers": [],
           "triggers": [
             {
               "event": {
@@ -2739,28 +2379,7 @@
           "min_units": 5,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AdPct",
-              "value": 0.3
-            },
-            {
-              "stat": "ApFlat",
-              "value": 30.0
-            },
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.14
-            },
-            {
-              "stat": "ExecuteThreshold",
-              "value": 0.1
-            },
-            {
-              "stat": "AsPct",
-              "value": 0.08
-            }
-          ],
+          "modifiers": [],
           "triggers": [
             {
               "event": {
@@ -2784,28 +2403,7 @@
           "min_units": 7,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AdPct",
-              "value": 0.35
-            },
-            {
-              "stat": "ApFlat",
-              "value": 35.0
-            },
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.22
-            },
-            {
-              "stat": "ExecuteThreshold",
-              "value": 0.12
-            },
-            {
-              "stat": "AsPct",
-              "value": 0.16
-            }
-          ],
+          "modifiers": [],
           "triggers": [
             {
               "event": {
@@ -2835,131 +2433,33 @@
         {
           "min_units": 2,
           "target_scope": "AllAllies",
-          "holder_multiplier": 12.0,
-          "modifiers": [
-            {
-              "stat": "ManaAmpFlat",
-              "value": 0.01
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 1.0
-              },
-              "actions": [
-                {
-                  "action": "GrantMana",
-                  "target": "SelfUnit",
-                  "amount": 1.0,
-                  "apply_mana_amp": true
-                }
-              ]
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 3,
           "target_scope": "AllAllies",
-          "holder_multiplier": 24.0,
-          "modifiers": [
-            {
-              "stat": "ManaAmpFlat",
-              "value": 0.01
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 1.0
-              },
-              "actions": [
-                {
-                  "action": "GrantMana",
-                  "target": "SelfUnit",
-                  "amount": 1.0,
-                  "apply_mana_amp": true
-                }
-              ]
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 4,
           "target_scope": "AllAllies",
-          "holder_multiplier": 44.0,
-          "modifiers": [
-            {
-              "stat": "ManaAmpFlat",
-              "value": 0.01
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 1.0
-              },
-              "actions": [
-                {
-                  "action": "GrantMana",
-                  "target": "SelfUnit",
-                  "amount": 1.0,
-                  "apply_mana_amp": true
-                }
-              ]
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 5,
           "target_scope": "AllAllies",
-          "holder_multiplier": 56.0,
-          "modifiers": [
-            {
-              "stat": "ManaAmpFlat",
-              "value": 0.01
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 1.0
-              },
-              "actions": [
-                {
-                  "action": "GrantMana",
-                  "target": "SelfUnit",
-                  "amount": 1.0,
-                  "apply_mana_amp": true
-                }
-              ]
-            },
-            {
-              "event": {
-                "event": "OnSpellCast"
-              },
-              "actions": [
-                {
-                  "action": "ApplyHeal",
-                  "target": "LowestHpAlly",
-                  "base": 60.0,
-                  "max_hp_ratio": 0.0,
-                  "ap_ratio": 0.0
-                }
-              ],
-              "icd": {
-                "for_periodic_only": false,
-                "duration_sec": 1.5
-              }
-            }
-          ],
+          "holder_multiplier": 1.0,
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         }
       ]
@@ -3103,154 +2603,34 @@
       "breakpoints": [
         {
           "min_units": 2,
-          "target_scope": "TraitHolders",
+          "target_scope": "AllAllies",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AsPct",
-              "value": 0.1
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 2.0
-              },
-              "actions": [
-                {
-                  "action": "ApplyBuff",
-                  "target": "SelfUnit",
-                  "effect_tag": "swift_as",
-                  "policy": {
-                    "policy": "StackCount",
-                    "max": 5,
-                    "refresh": false
-                  },
-                  "kind": {
-                    "kind": "Stat",
-                    "stat": "AsPct",
-                    "value": 0.05
-                  },
-                  "duration_sec": 99.0
-                }
-              ]
-            }
-          ],
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 3,
-          "target_scope": "TraitHolders",
+          "target_scope": "AllAllies",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AsPct",
-              "value": 0.1
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 2.0
-              },
-              "actions": [
-                {
-                  "action": "ApplyBuff",
-                  "target": "SelfUnit",
-                  "effect_tag": "swift_as",
-                  "policy": {
-                    "policy": "StackCount",
-                    "max": 5,
-                    "refresh": false
-                  },
-                  "kind": {
-                    "kind": "Stat",
-                    "stat": "AsPct",
-                    "value": 0.08
-                  },
-                  "duration_sec": 99.0
-                }
-              ]
-            }
-          ],
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 4,
-          "target_scope": "TraitHolders",
+          "target_scope": "AllAllies",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AsPct",
-              "value": 0.1
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 2.0
-              },
-              "actions": [
-                {
-                  "action": "ApplyBuff",
-                  "target": "SelfUnit",
-                  "effect_tag": "swift_as",
-                  "policy": {
-                    "policy": "StackCount",
-                    "max": 5,
-                    "refresh": false
-                  },
-                  "kind": {
-                    "kind": "Stat",
-                    "stat": "AsPct",
-                    "value": 0.15
-                  },
-                  "duration_sec": 99.0
-                }
-              ]
-            }
-          ],
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         },
         {
           "min_units": 5,
-          "target_scope": "TraitHolders",
+          "target_scope": "AllAllies",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "AsPct",
-              "value": 0.1
-            }
-          ],
-          "triggers": [
-            {
-              "event": {
-                "event": "OnPeriodic",
-                "interval_sec": 2.0
-              },
-              "actions": [
-                {
-                  "action": "ApplyBuff",
-                  "target": "SelfUnit",
-                  "effect_tag": "swift_as",
-                  "policy": {
-                    "policy": "StackCount",
-                    "max": 5,
-                    "refresh": false
-                  },
-                  "kind": {
-                    "kind": "Stat",
-                    "stat": "AsPct",
-                    "value": 0.22
-                  },
-                  "duration_sec": 99.0
-                }
-              ]
-            }
-          ],
+          "modifiers": [],
+          "triggers": [],
           "macro_hooks": []
         }
       ]
@@ -3258,18 +2638,13 @@
     {
       "id": "DA_Trickshot19",
       "name": "Trickshot",
-      "fidelity": "approx",
+      "fidelity": "exact",
       "breakpoints": [
         {
           "min_units": 2,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.24
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
@@ -3277,12 +2652,7 @@
           "min_units": 3,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.34
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         },
@@ -3290,12 +2660,7 @@
           "min_units": 4,
           "target_scope": "TraitHolders",
           "holder_multiplier": 1.0,
-          "modifiers": [
-            {
-              "stat": "DmgAmpPct",
-              "value": 0.45
-            }
-          ],
+          "modifiers": [],
           "triggers": [],
           "macro_hooks": []
         }
@@ -3313,7 +2678,7 @@
           "modifiers": [
             {
               "stat": "BonusTrueDmgPct",
-              "value": 0.16
+              "value": 0.135
             }
           ],
           "triggers": [],
@@ -3326,7 +2691,7 @@
           "modifiers": [
             {
               "stat": "BonusTrueDmgPct",
-              "value": 0.3
+              "value": 0.24
             }
           ],
           "triggers": [],

@@ -2888,6 +2888,16 @@ class GpuBcTrainer:
             )
         validate_full_scale_param_count(self.policy.param_count, MIN_FULL_SCALE_PARAMS)
         self.policy.net.critic_trunk_grad_scale = float(getattr(self.cfg, "critic_trunk_grad_scale", 1.0))
+        m_lr_scale = float(getattr(self.cfg, "micro_head_lr_scale", 1.0))
+        if m_lr_scale != 1.0 and hasattr(self.policy, "set_micro_head_lr_scale"):
+            self.policy.set_micro_head_lr_scale(m_lr_scale)
+        mac_lr_scale = float(getattr(self.cfg, "macro_synergy_lr_scale", 1.0))
+        if mac_lr_scale != 1.0 and hasattr(self.policy, "set_macro_synergy_lr_scale"):
+            self.policy.set_macro_synergy_lr_scale(mac_lr_scale)
+        self._mb_stage_cap: int = 0
+        self._obs_mb_pin: Optional[torch.Tensor] = None
+        self._mask_mb_pin: Optional[torch.Tensor] = None
+        self._act_mb_pin: Optional[torch.Tensor] = None
 
     def _train_epochs(
         self,
@@ -3299,13 +3309,13 @@ def compute_round_boundary_gae_gpu(
     gamma_prep: float = 1.0,
     gamma_round: float = 0.995,
     gae_lambda: float = 0.97,
+    gae_lambda_prep: float = 1.0,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """GPU Round-Boundary Generalized Advantage Estimation `[T, N] -> (advantages, returns_raw)`.
 
-    Applies `gamma_prep = 1.0` on intra-prep actions (`~round_advanced & ~dones`) so zero-effect
-    actions receive ZERO artificial positive TD advantage when `V(s) < 0`, and applies
-    `gamma_round` ONLY on actual combat/round boundaries (`round_advanced | dones`) so terminal
-    Challenger LP credit propagates cleanly across all ~25–35 TFT rounds!
+    Applies `gamma_prep = 1.0, gae_lambda_prep = 1.0` on intra-prep actions (`~round_advanced & ~dones`)
+    so intra-prep value jitter telescopes cleanly and terminal placement credit is NOT decayed across
+    200+ micro-actions, applying `(gamma_round, gae_lambda)` ONLY on actual combat/round boundaries!
     """
     t_len, n_envs = rewards.shape
     dev = rewards.device
@@ -3315,14 +3325,16 @@ def compute_round_boundary_gae_gpu(
     g_prep = float(gamma_prep)
     g_round = float(gamma_round)
     lam = float(gae_lambda)
+    lam_prep = float(gae_lambda_prep)
 
     for t in range(t_len - 1, -1, -1):
         not_done = 1.0 - dones[t]
         next_val = last_values_raw if t == t_len - 1 else values_raw[t + 1]
         is_boundary = (round_advanced[t] > 0.5) | (dones[t] > 0.5)
         gamma_t = torch.where(is_boundary, g_round, g_prep)
+        lam_t = torch.where(is_boundary, lam, lam_prep)
         delta = rewards[t] + gamma_t * next_val * not_done - values_raw[t]
-        gae = delta + gamma_t * lam * not_done * gae
+        gae = delta + gamma_t * lam_t * not_done * gae
         adv[t] = gae
 
     returns_raw = adv + values_raw
@@ -3564,6 +3576,7 @@ def evaluate_gpu_policy_vec_env(
     max_prep_streak: int = 28,
     max_steps_per_game: int = 900,
     tft_py_mod: Optional[Any] = None,
+    eval_vec_env: Optional[Any] = None,
 ) -> dict[str, Any]:
     """Evaluates `GpuEntityTransformerPolicy` on frozen `VecMacroEnv` with rich macro diagnostics.
 
@@ -3591,13 +3604,17 @@ def evaluate_gpu_policy_vec_env(
     for off in range(0, int(num_games), chunk):
         n = min(chunk, int(num_games) - off)
         seed_here = int(base_seed) + off
-        env = tft_py.VecMacroEnv(str(data_dir), num_envs=n, base_seed=seed_here, auto_reset=False)
-        if sim_config_overrides_json and hasattr(env, "set_sim_config_overrides"):
-            env.set_sim_config_overrides(sim_config_overrides_json)
-        if mix_json is not None:
-            env.set_opponent_mix(mix_json)
-        if human_peer_pool_path is not None:
-            env.set_human_peer_pool(str(human_peer_pool_path), int(human_peer_seat_mask))
+        if eval_vec_env is not None and int(getattr(eval_vec_env, "num_envs", -1)) == n:
+            env = eval_vec_env
+            env.reset_batch(seed_here)
+        else:
+            env = tft_py.VecMacroEnv(str(data_dir), num_envs=n, base_seed=seed_here, auto_reset=False)
+            if sim_config_overrides_json and hasattr(env, "set_sim_config_overrides"):
+                env.set_sim_config_overrides(sim_config_overrides_json)
+            if mix_json is not None:
+                env.set_opponent_mix(mix_json)
+            if human_peer_pool_path is not None:
+                env.set_human_peer_pool(str(human_peer_pool_path), int(human_peer_seat_mask))
 
         obs_pin = torch.empty((n, NUM_TOKENS, TOKEN_DIM), dtype=torch.float32, pin_memory=use_pin)
         mask_pin = torch.empty((n, ACTION_MASK_LEN), dtype=torch.uint8, pin_memory=use_pin)
@@ -3727,9 +3744,12 @@ def evaluate_baseline_gen0_vec_env(
     num_games: int = 256,
     base_seed: int = 300_000,
     opponent_mix: Optional[str | Path | Mapping[str, Any] | Sequence[Any]] = None,
+    human_peer_pool_path: Optional[str | Path] = None,
+    human_peer_seat_mask: int = 0xFE,
     sim_config_overrides_json: Optional[str] = None,
     batch_size: int = 128,
     tft_py_mod: Optional[Any] = None,
+    eval_vec_env: Optional[Any] = None,
 ) -> dict[str, Any]:
     """Runs the standard Gen-0 Player-View legal-mask baseline on matched seeds for paired G3 deltas."""
     t0 = time.perf_counter()
@@ -3740,11 +3760,18 @@ def evaluate_baseline_gen0_vec_env(
 
     for off in range(0, int(num_games), chunk):
         n = min(chunk, int(num_games) - off)
-        env = tft_py.VecMacroEnv(str(data_dir), num_envs=n, base_seed=int(base_seed) + off, auto_reset=False)
-        if sim_config_overrides_json and hasattr(env, "set_sim_config_overrides"):
-            env.set_sim_config_overrides(sim_config_overrides_json)
-        if mix_json is not None:
-            env.set_opponent_mix(mix_json)
+        seed_here = int(base_seed) + off
+        if eval_vec_env is not None and int(getattr(eval_vec_env, "num_envs", -1)) == n:
+            env = eval_vec_env
+            env.reset_batch(seed_here)
+        else:
+            env = tft_py.VecMacroEnv(str(data_dir), num_envs=n, base_seed=seed_here, auto_reset=False)
+            if sim_config_overrides_json and hasattr(env, "set_sim_config_overrides"):
+                env.set_sim_config_overrides(sim_config_overrides_json)
+            if mix_json is not None:
+                env.set_opponent_mix(mix_json)
+            if human_peer_pool_path is not None:
+                env.set_human_peer_pool(str(human_peer_pool_path), int(human_peer_seat_mask))
         obs_np = np.empty((n, NUM_TOKENS, TOKEN_DIM), dtype=np.float32)
         mask_np = np.empty((n, ACTION_MASK_LEN), dtype=np.uint8)
         rew_np = np.zeros((n,), dtype=np.float32)
@@ -3856,6 +3883,8 @@ class GpuPpoConfig:
     lr_warmup_iters: int = 2
     critic_warmup_iters: int = 0  # >0 freezes actor & warms up PopArt/critic heads first (prevents cold-critic shock)
     critic_trunk_grad_scale: float = 1.0  # <1 attenuates noisy critic/placement grads into shared Transformer trunk
+    micro_head_lr_scale: float = 1.0  # <1 protects sharp positioning/item micro pointer heads from approx_kl spikes
+    macro_synergy_lr_scale: float = 1.0  # >1 accelerates relational MacroSynergyModule & macro pointer/type adaptation
     clip_eps: float = 0.20
     vf_clip_eps: float = 0.25
     vf_coef: float = 0.50
@@ -3883,15 +3912,24 @@ class GpuPpoConfig:
     gamma_prep: float = 1.0
     gamma_round: float = 0.995
     gae_lambda: float = 0.97
+    gae_lambda_prep: float = 1.0
+    rollout_temperature: float = 1.0
     # PopArt return normalization
     use_popart: bool = True
     popart_beta: float = 0.05
     # Optional step shaping; default 0 keeps the training signal on final placement / economy / augments
     loop_penalty: float = 0.0
     free_intra_board_moves: int = 3  # bench<->board deploys are always free; board<->board beyond this is penalized
+    free_bench_board_moves: int = 4  # bench<->board deploys beyond this per round are penalized against juggling
     useless_intra_penalty: float = 0.045  # instant penalty on board<->board shuffle when raw_dp < 1.0
     lock_spam_penalty: float = 0.005
     max_prep_streak_rollout: int = 28
+    # Common-Random-Number Group-Relative Full-Game Rollouts (CRN-RLOO + Round-Boundary GAE)
+    crn_group_size: int = 0  # >=2 runs synchronized full-game CRN groups sharing identical 7-opponent lobbies
+    crn_rloo_weight: float = 0.45  # blend weight on exact leave-one-out CRN group terminal advantage
+    crn_batches_per_iter: int = 2  # number of `num_envs` full-game batches collected per PPO iteration
+    crn_max_steps_per_game: int = 1100
+    crn_fork_stages: tuple[str, ...] = ("1-1",)  # Multi-stage counterfactual CRN fork rounds (e.g. ("1-1","3-2","3-5","4-2"))
     # Reward objective & dense shaper
     terminal_reward_mode: str = "challenger_lp"  # "challenger_lp" | "pure_placement" | "placement_blend"
     disable_dense_shaping: bool = False
@@ -3901,6 +3939,7 @@ class GpuPpoConfig:
     reward_min_dense_scale: float = 0.08
     # Round-by-round Diamond+ human peer board injection (opponent seats 1..7)
     human_peer_pool_path: Optional[str] = None
+    curriculum_human_peer_pools: tuple[tuple[int, str], ...] = ()  # Optional ((max_iter_incl, pool_path), ...) train-only schedule
     human_peer_seat_mask: int = 0xFE
     human_peer_env_fraction: float = 1.0  # <1.0 splits rooms into peer cohort + equal-item calibrated cohort
     sim_config_overrides_json: Optional[str] = None
@@ -3939,9 +3978,14 @@ class GpuPpoConfig:
     eval_games: int = 256
     eval_batch_size: int = 128
     eval_seed: int = 300_000
+    eval_human_peer_pool_path: Optional[str] = None
+    eval_human_peer_seat_mask: int = 0xFE
+    eval_max_prep_streak: int = 48
+    eval_max_steps_per_game: int = 1500
     keep_best_eval: bool = True
     select_best_by_placement: bool = False
     allow_iter0_rollback: bool = False  # Strictly False!
+    verbose_log: bool = False
     # Anti-demo & provenance
     fast_mode: bool = False
     demo_mode: bool = False
@@ -4398,12 +4442,14 @@ def compute_ragged_round_boundary_gae_gpu(
     gamma_prep: float = 1.0,
     gamma_round: float = 0.995,
     gae_lambda: float = 0.97,
+    gae_lambda_prep: float = 1.0,
     device: torch.device,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """Exact Round-Boundary GAE over per-env ragged trajectories (zero dummy/padding steps)."""
     g_prep = float(gamma_prep)
     g_round = float(gamma_round)
     lam = float(gae_lambda)
+    lam_prep = float(gae_lambda_prep)
     all_adv: list[np.ndarray] = []
     all_ret: list[np.ndarray] = []
 
@@ -4422,9 +4468,11 @@ def compute_ragged_round_boundary_gae_gpu(
         for t in range(m - 1, -1, -1):
             not_done = 1.0 - float(dn[t])
             next_v = last_v if (t == m - 1) else float(val[t + 1])
-            gamma_t = g_round if (float(ra[t]) > 0.5 or float(dn[t]) > 0.5) else g_prep
+            is_b = float(ra[t]) > 0.5 or float(dn[t]) > 0.5
+            gamma_t = g_round if is_b else g_prep
+            lam_t = lam if is_b else lam_prep
             delta = float(rew[t]) + gamma_t * next_v * not_done - float(val[t])
-            gae = delta + gamma_t * lam * not_done * gae
+            gae = delta + gamma_t * lam_t * not_done * gae
             adv[t] = gae
             ret[t] = gae + float(val[t])
         all_adv.append(adv)
@@ -4524,6 +4572,16 @@ class GpuLeaguePpoTrainer:
             )
         validate_full_scale_param_count(self.policy.param_count, MIN_FULL_SCALE_PARAMS)
         self.policy.net.critic_trunk_grad_scale = float(getattr(self.cfg, "critic_trunk_grad_scale", 1.0))
+        m_lr_scale = float(getattr(self.cfg, "micro_head_lr_scale", 1.0))
+        if m_lr_scale != 1.0 and hasattr(self.policy, "set_micro_head_lr_scale"):
+            self.policy.set_micro_head_lr_scale(m_lr_scale)
+        mac_lr_scale = float(getattr(self.cfg, "macro_synergy_lr_scale", 1.0))
+        if mac_lr_scale != 1.0 and hasattr(self.policy, "set_macro_synergy_lr_scale"):
+            self.policy.set_macro_synergy_lr_scale(mac_lr_scale)
+        self._mb_stage_cap: int = 0
+        self._obs_mb_pin: Optional[torch.Tensor] = None
+        self._mask_mb_pin: Optional[torch.Tensor] = None
+        self._act_mb_pin: Optional[torch.Tensor] = None
 
         self.power_scorer = EffectiveBoardPowerScorer(
             self.data_dir if self.cfg.use_effective_board_power else None
@@ -4587,12 +4645,451 @@ class GpuLeaguePpoTrainer:
         p = int(placement) if 1 <= int(placement) <= 8 else 8
         tr = self.shaper.terminal_reward(p, record=True)
         mode = str(getattr(self.cfg, "terminal_reward_mode", "challenger_lp"))
+        if mode == "autotavern_placement":
+            # Strictly terminal-placement-only full-game objective with Top-4 cliff & 8th-place risk aversion
+            table = {1: 1.15, 2: 0.85, 3: 0.60, 4: 0.40, 5: -0.15, 6: -0.40, 7: -0.70, 8: -1.10}
+            return float(table[p])
         if mode == "pure_placement":
             return (4.5 - float(p)) / 3.5
         if mode == "placement_blend":
             lin_p = (4.5 - float(p)) / 3.5
             return 0.70 * lin_p + 0.30 * float(tr["scaled_lp"])
         return float(tr["total_terminal_reward"])
+
+    def _collect_rollout_crn_groups(
+        self,
+        env: Any,
+        obs_pin: torch.Tensor,
+        mask_pin: torch.Tensor,
+        iter_idx: int,
+    ) -> dict[str, Any]:
+        """Synchronized Complete-Episode Common-Random-Number (`CRN-RLOO` + `Round-Boundary GAE`) Collector.
+
+        Groups `num_envs` parallel rooms into `num_envs // crn_group_size` identical-seed 7-human-opponent
+        lobbies (`K = crn_group_size` stochastic full-game Seat-0 branches per lobby across `crn_batches_per_iter`
+        batches). Every collected step belongs to a 100% completed full game (`1-1` -> terminal placement `1..8`),
+        combining Critic Round-Boundary GAE temporal credit with exact Leave-One-Out (`RLOO`) counterfactual
+        terminal-placement advantage across the `K` branches facing the exact same 7 human opponent trajectories.
+        """
+        t0 = time.perf_counter()
+        n = int(self.cfg.num_envs)
+        g_sz = max(2, int(getattr(self.cfg, "crn_group_size", 4)))
+        if n % g_sz != 0:
+            raise ValueError(f"num_envs ({n}) must be divisible by crn_group_size ({g_sz})")
+        n_groups = n // g_sz
+        n_batches = max(1, int(getattr(self.cfg, "crn_batches_per_iter", 2)))
+        max_steps_game = max(200, int(getattr(self.cfg, "crn_max_steps_per_game", 1100)))
+        max_prep = int(self.cfg.max_prep_streak_rollout)
+        free_intra = int(getattr(self.cfg, "free_intra_board_moves", 2))
+        free_bb = int(getattr(self.cfg, "free_bench_board_moves", 4))
+        dev = self.policy.device
+
+        obs_np = obs_pin.numpy()
+        mask_np = mask_pin.numpy()
+        rew_np = np.zeros((n,), dtype=np.float32)
+        done_np = np.zeros((n,), dtype=np.uint8)
+        place_np = np.zeros((n,), dtype=np.uint8)
+
+        all_ep_obs: list[list[np.ndarray]] = []
+        all_ep_mask: list[list[np.ndarray]] = []
+        all_ep_act: list[list[tuple[int, int, int]]] = []
+        all_ep_logp: list[list[float]] = []
+        all_ep_val_norm: list[list[float]] = []
+        all_ep_rew: list[list[float]] = []
+        all_ep_done: list[list[float]] = []
+        all_ep_radv: list[list[float]] = []
+        all_ep_place: list[list[int]] = []
+        all_ep_rloo_adv: list[float] = []
+
+        completed_placements: list[int] = []
+        loop_penalties_triggered = 0
+        illegal_actions = 0
+
+        raw_fork_stages = tuple(getattr(self.cfg, "crn_fork_stages", ("1-1",)) or ("1-1",))
+        parsed_fork_stages: list[tuple[int, int]] = []
+        for fs in raw_fork_stages:
+            parts = str(fs).strip().split("-")
+            if len(parts) == 2 and parts[0].isdigit() and parts[1].isdigit():
+                parsed_fork_stages.append((int(parts[0]), int(parts[1])))
+            else:
+                parsed_fork_stages.append((1, 1))
+        if not parsed_fork_stages:
+            parsed_fork_stages = [(1, 1)]
+
+        for b_idx in range(n_batches):
+            base_group_seed = int(self.cfg.seed) + iter_idx * 100_000 + b_idx * 1_000
+            seeds: list[int] = []
+            group_fork_sr: list[tuple[int, int]] = []
+            for g in range(n_groups):
+                sg = base_group_seed + g * 17 + 1
+                group_fork_sr.append(parsed_fork_stages[(b_idx * n_groups + g) % len(parsed_fork_stages)])
+                for _ in range(g_sz):
+                    seeds.append(sg)
+            env.reset_batch_seeds(seeds)
+            _read_vec_env_initial_views(env, obs_np, mask_np)
+
+            ep_obs: list[list[np.ndarray]] = [[] for _ in range(n)]
+            ep_mask: list[list[np.ndarray]] = [[] for _ in range(n)]
+            ep_act: list[list[tuple[int, int, int]]] = [[] for _ in range(n)]
+            ep_logp: list[list[float]] = [[] for _ in range(n)]
+            ep_val_norm: list[list[float]] = [[] for _ in range(n)]
+            ep_rew: list[list[float]] = [[] for _ in range(n)]
+            ep_loop_pen: list[list[float]] = [[] for _ in range(n)]
+            ep_done: list[list[float]] = [[] for _ in range(n)]
+            ep_radv: list[list[float]] = [[] for _ in range(n)]
+
+            finished = [False] * n
+            ep_places = [8] * n
+            ep_term_r = np.zeros((n,), dtype=np.float32)
+            prep_streak = [0] * n
+            seen_swap_pairs: list[set[tuple[int, int]]] = [set() for _ in range(n)]
+            touched_board_slots: list[set[int]] = [set() for _ in range(n)]
+            intra_board_cnt = [0] * n
+            bench_board_cnt = [0] * n
+
+            prev_stage = np.round(obs_np[:, 0, 3] * 8.0).astype(np.int32)
+            prev_round = np.round(obs_np[:, 0, 4] * 7.0).astype(np.int32)
+            group_forked = [
+                (int(prev_stage[g * g_sz]), int(prev_round[g * g_sz])) >= group_fork_sr[g]
+                for g in range(n_groups)
+            ]
+            group_fork_step = [0 if group_forked[g] else -1 for g in range(n_groups)]
+
+            for step_t in range(max_steps_game):
+                if all(finished):
+                    break
+
+                out_t = self.policy.select_action_batch_tensors(
+                    obs_pin,
+                    mask_pin,
+                    deterministic=False,
+                    temperature=float(getattr(self.cfg, "rollout_temperature", 1.0)),
+                    seed=int(self.cfg.seed) + iter_idx * 200_000 + b_idx * 5_000 + step_t,
+                )
+                acts_cpu = out_t["actions"].cpu().numpy()
+                logp_cpu = out_t["log_probs"].cpu().numpy()
+                val_cpu = out_t["values"].cpu().numpy()
+                type_lp_cpu = (
+                    out_t["type_log_probs"].cpu().numpy()
+                    if "type_log_probs" in out_t
+                    else None
+                )
+
+                # Synchronize pre-fork CRN follower slots (1..g_sz-1) to leader slot (g*g_sz)
+                for g in range(n_groups):
+                    if not group_forked[g]:
+                        i0 = g * g_sz
+                        for k_off in range(1, g_sz):
+                            ik = i0 + k_off
+                            acts_cpu[ik] = acts_cpu[i0]
+                            logp_cpu[ik] = logp_cpu[i0]
+                            val_cpu[ik] = val_cpu[i0]
+                            if type_lp_cpu is not None:
+                                type_lp_cpu[ik] = type_lp_cpu[i0]
+
+                step_acts: list[tuple[int, int, int]] = []
+                step_lpen = np.zeros((n,), dtype=np.float32)
+                active_here = [not finished[i] for i in range(n)]
+
+                for i in range(n):
+                    if not active_here[i]:
+                        step_acts.append((ACTION_END_PREP_PHASE, 0, 0))
+                        continue
+                    mi_now = mask_np[i]
+                    a = (int(acts_cpu[i, 0]), int(acts_cpu[i, 1]), int(acts_cpu[i, 2]))
+                    if not is_action_tuple_legal(mi_now, a):
+                        illegal_actions += 1
+                        a = _first_legal_action(mi_now)
+                        acts_cpu[i] = a
+
+                    if a[0] == ACTION_MOVE_OR_SWAP_UNIT:
+                        pk = (min(a[1], a[2]), max(a[1], a[2]))
+                        is_intra = (a[1] < BLUE_BOARD_SLOTS) and (a[2] < BLUE_BOARD_SLOTS)
+                        if pk in seen_swap_pairs[i]:
+                            step_lpen[i] -= 1.6 * float(self.cfg.loop_penalty)
+                            loop_penalties_triggered += 1
+                        else:
+                            seen_swap_pairs[i].add(pk)
+                        if is_intra:
+                            intra_board_cnt[i] += 1
+                            if (a[1] in touched_board_slots[i]) or (a[2] in touched_board_slots[i]):
+                                step_lpen[i] -= 1.5 * float(self.cfg.loop_penalty)
+                                loop_penalties_triggered += 1
+                            elif intra_board_cnt[i] > free_intra:
+                                step_lpen[i] -= 1.2 * float(self.cfg.loop_penalty)
+                                loop_penalties_triggered += 1
+                            touched_board_slots[i].add(a[1])
+                            touched_board_slots[i].add(a[2])
+                        else:
+                            bench_board_cnt[i] += 1
+                            if bench_board_cnt[i] > free_bb:
+                                step_lpen[i] -= 1.2 * float(self.cfg.loop_penalty)
+                                loop_penalties_triggered += 1
+                    elif a[0] == ACTION_TOGGLE_SHOP_LOCK:
+                        step_lpen[i] -= float(self.cfg.lock_spam_penalty)
+
+                    if a[0] == ACTION_END_PREP_PHASE:
+                        prep_streak[i] = 0
+                        seen_swap_pairs[i].clear()
+                        touched_board_slots[i].clear()
+                        intra_board_cnt[i] = 0
+                        bench_board_cnt[i] = 0
+                    else:
+                        prep_streak[i] += 1
+                        if prep_streak[i] >= max_prep:
+                            loop_penalties_triggered += 1
+                            if mi_now[MASK_ACTION_TYPE_OFFSET + ACTION_END_PREP_PHASE] == 1:
+                                a = (ACTION_END_PREP_PHASE, 0, 0)
+                                acts_cpu[i] = a
+                                if type_lp_cpu is not None:
+                                    logp_cpu[i] = float(type_lp_cpu[i, ACTION_END_PREP_PHASE])
+                                else:
+                                    with torch.inference_mode():
+                                        ev_ov = self.policy.evaluate_actions_tensors(
+                                            obs_pin[i : i + 1].to(device=dev),
+                                            (mask_pin[i : i + 1] != 0).to(device=dev),
+                                            torch.tensor([[ACTION_END_PREP_PHASE, 0, 0]], dtype=torch.long, device=dev),
+                                        )
+                                        logp_cpu[i] = float(ev_ov["log_probs"][0].item())
+                                prep_streak[i] = 0
+                                seen_swap_pairs[i].clear()
+                                touched_board_slots[i].clear()
+                                intra_board_cnt[i] = 0
+                                bench_board_cnt[i] = 0
+
+                    step_acts.append(a)
+                    ep_obs[i].append(obs_np[i].copy())
+                    ep_mask[i].append(mi_now.copy())
+                    ep_act[i].append(a)
+                    ep_logp[i].append(float(logp_cpu[i]))
+                    ep_val_norm[i].append(float(val_cpu[i]))
+                    ep_rew[i].append(float(step_lpen[i]))
+                    ep_loop_pen[i].append(float(step_lpen[i]))
+                    ep_done[i].append(0.0)
+                    ep_radv[i].append(1.0 if a[0] == ACTION_END_PREP_PHASE else 0.0)
+
+                env.step_batch_into(step_acts, obs_np, mask_np, rew_np, done_np, place_np)
+                self.shaper.advance_step(sum(1 for x in active_here if x))
+
+                cur_stage = np.round(obs_np[:, 0, 3] * 8.0).astype(np.int32)
+                cur_round = np.round(obs_np[:, 0, 4] * 7.0).astype(np.int32)
+
+                for i in range(n):
+                    if not active_here[i]:
+                        continue
+                    if (cur_stage[i] != prev_stage[i]) or (cur_round[i] != prev_round[i]):
+                        ep_radv[i][-1] = 1.0
+                        prep_streak[i] = 0
+                        seen_swap_pairs[i].clear()
+                        touched_board_slots[i].clear()
+                        intra_board_cnt[i] = 0
+                        bench_board_cnt[i] = 0
+                    if done_np[i] != 0:
+                        finished[i] = True
+                        p = int(place_np[i]) if 1 <= int(place_np[i]) <= 8 else 8
+                        ep_places[i] = p
+                        term_r = self._compute_terminal_reward(p)
+                        ep_term_r[i] = term_r
+                        ep_rew[i][-1] = term_r + float(ep_loop_pen[i][-1])
+                        ep_done[i][-1] = 1.0
+                        ep_radv[i][-1] = 1.0
+
+                prev_stage = cur_stage
+                prev_round = cur_round
+                for g in range(n_groups):
+                    if not group_forked[g]:
+                        i0 = g * g_sz
+                        if finished[i0] or (int(cur_stage[i0]), int(cur_round[i0])) >= group_fork_sr[g]:
+                            group_forked[g] = True
+                            group_fork_step[g] = len(ep_rew[i0])
+
+            # Finalize any ultra-long game cleanly
+            for i in range(n):
+                if not finished[i] and ep_rew[i]:
+                    p = int(place_np[i]) if 1 <= int(place_np[i]) <= 8 else 8
+                    ep_places[i] = p
+                    term_r = self._compute_terminal_reward(p)
+                    ep_term_r[i] = term_r
+                    ep_rew[i][-1] = term_r + float(ep_loop_pen[i][-1])
+                    ep_done[i][-1] = 1.0
+                    ep_radv[i][-1] = 1.0
+                completed_placements.append(ep_places[i])
+
+            # Compute exact Round-Boundary GAE per full game first, then slice duplicated pre-fork follower steps
+            if self.cfg.use_popart:
+                sig_b = max(self.popart.std, self.popart.min_std)
+                mu_b = self.popart.mean
+                batch_val_raw = [[v * sig_b + mu_b for v in vs] for vs in ep_val_norm]
+            else:
+                batch_val_raw = ep_val_norm
+            batch_adv_list: list[np.ndarray] = []
+            batch_ret_list: list[np.ndarray] = []
+            for i in range(n):
+                m_i = len(ep_rew[i])
+                if m_i == 0:
+                    batch_adv_list.append(np.zeros((0,), dtype=np.float32))
+                    batch_ret_list.append(np.zeros((0,), dtype=np.float32))
+                    continue
+                adv_i, ret_i = compute_ragged_round_boundary_gae_gpu(
+                    [ep_rew[i]],
+                    [batch_val_raw[i]],
+                    [ep_done[i]],
+                    [ep_radv[i]],
+                    np.zeros((1,), dtype=np.float32),
+                    gamma_prep=self.cfg.gamma_prep,
+                    gamma_round=self.cfg.gamma_round,
+                    gae_lambda=self.cfg.gae_lambda,
+                    gae_lambda_prep=float(getattr(self.cfg, "gae_lambda_prep", 1.0)),
+                    device=torch.device("cpu"),
+                )
+                batch_adv_list.append(adv_i.numpy())
+                batch_ret_list.append(ret_i.numpy())
+
+            # Compute exact Leave-One-Out (RLOO) CRN group terminal advantage per identical 7-human lobby
+            term_mat = ep_term_r.reshape(n_groups, g_sz)
+            group_sums = term_mat.sum(axis=1, keepdims=True)
+            loo_means = (group_sums - term_mat) / float(g_sz - 1)
+            rloo_mat = (term_mat - loo_means).reshape(n)
+            group_means = (group_sums / float(g_sz)).reshape(n_groups)
+            if n_groups > 1:
+                tot_g_sum = float(group_means.sum())
+                group_between_rloo = np.array(
+                    [float(group_means[g]) - (tot_g_sum - float(group_means[g])) / float(n_groups - 1) for g in range(n_groups)],
+                    dtype=np.float32,
+                )
+            else:
+                group_between_rloo = np.zeros((n_groups,), dtype=np.float32)
+
+            if not hasattr(self, "_batch_gae_chunks"):
+                self._batch_gae_chunks = []
+                self._batch_ret_chunks = []
+            if b_idx == 0:
+                self._batch_gae_chunks = []
+                self._batch_ret_chunks = []
+
+            for g in range(n_groups):
+                i0 = g * g_sz
+                m0 = len(ep_rew[i0])
+                t_fk_raw = group_fork_step[g]
+                t_fk = m0 if t_fk_raw < 0 else min(t_fk_raw, m0)
+
+                # Average pre-fork GAE & return across all K continuations onto leader slot i0
+                if t_fk > 0:
+                    valid_ks = [i0 + k for k in range(g_sz) if len(batch_adv_list[i0 + k]) >= t_fk]
+                    if len(valid_ks) > 1:
+                        batch_adv_list[i0][:t_fk] = np.mean(
+                            np.stack([batch_adv_list[ik][:t_fk] for ik in valid_ks], axis=0), axis=0
+                        )
+                        batch_ret_list[i0][:t_fk] = np.mean(
+                            np.stack([batch_ret_list[ik][:t_fk] for ik in valid_ks], axis=0), axis=0
+                        )
+
+                for k_off in range(g_sz):
+                    i = i0 + k_off
+                    m_i = len(ep_rew[i])
+                    s_start = 0 if k_off == 0 else min(t_fk, m_i)
+                    if m_i <= s_start:
+                        continue
+                    keep_len = m_i - s_start
+                    all_ep_obs.append(ep_obs[i][s_start:])
+                    all_ep_mask.append(ep_mask[i][s_start:])
+                    all_ep_act.append(ep_act[i][s_start:])
+                    all_ep_logp.append(ep_logp[i][s_start:])
+                    all_ep_val_norm.append(ep_val_norm[i][s_start:])
+                    all_ep_rew.append(ep_rew[i][s_start:])
+                    all_ep_done.append(ep_done[i][s_start:])
+                    all_ep_radv.append(ep_radv[i][s_start:])
+                    all_ep_place.append([ep_places[i]] * keep_len)
+                    self._batch_gae_chunks.append(batch_adv_list[i][s_start:])
+                    self._batch_ret_chunks.append(batch_ret_list[i][s_start:])
+
+                    ep_rloo_post = float(rloo_mat[i])
+                    ep_rloo_pre = 0.5 * float(group_between_rloo[g])
+                    rnd_intra_moves = 0
+                    for t_step in range(s_start, m_i):
+                        act_step = ep_act[i][t_step]
+                        lpen_step = ep_loop_pen[i][t_step]
+                        radv_step = ep_radv[i][t_step]
+                        base_rloo = ep_rloo_pre if t_step < t_fk else ep_rloo_post
+                        if lpen_step < -1e-6:
+                            all_ep_rloo_adv.append(min(0.0, base_rloo))
+                        elif act_step[0] == ACTION_MOVE_OR_SWAP_UNIT:
+                            is_intra_m = (act_step[1] < BLUE_BOARD_SLOTS) and (act_step[2] < BLUE_BOARD_SLOTS)
+                            if is_intra_m:
+                                rnd_intra_moves += 1
+                                if rnd_intra_moves > free_intra and base_rloo > 0.0:
+                                    all_ep_rloo_adv.append(0.0)
+                                else:
+                                    all_ep_rloo_adv.append(base_rloo)
+                            else:
+                                all_ep_rloo_adv.append(base_rloo)
+                        else:
+                            all_ep_rloo_adv.append(base_rloo)
+                        if radv_step > 0.5:
+                            rnd_intra_moves = 0
+
+        if self.cfg.use_popart:
+            sig = max(self.popart.std, self.popart.min_std)
+            mu = self.popart.mean
+            per_ep_val_raw = [[v * sig + mu for v in vs] for vs in all_ep_val_norm]
+        else:
+            per_ep_val_raw = all_ep_val_norm
+
+        adv_gae_flat = torch.from_numpy(np.concatenate(self._batch_gae_chunks, axis=0)).to(device=dev)
+        ret_raw_flat = torch.from_numpy(np.concatenate(self._batch_ret_chunks, axis=0)).to(device=dev)
+
+        flat_obs = np.concatenate([np.stack(x, axis=0) for x in all_ep_obs], axis=0)
+        flat_mask = np.concatenate([np.stack(x, axis=0) for x in all_ep_mask], axis=0)
+        flat_act = np.concatenate([np.asarray(x, dtype=np.int64) for x in all_ep_act], axis=0)
+        flat_logp = np.concatenate([np.asarray(x, dtype=np.float32) for x in all_ep_logp], axis=0)
+        flat_val_raw_t = torch.from_numpy(
+            np.concatenate([np.asarray(x, dtype=np.float32) for x in per_ep_val_raw], axis=0)
+        ).to(device=dev)
+        flat_place = np.concatenate([np.asarray(x, dtype=np.int64) for x in all_ep_place], axis=0)
+
+        if self.cfg.use_popart:
+            self.popart.update(ret_raw_flat, policy=self.policy)
+            ret_norm_t = self.popart.normalize(ret_raw_flat)
+            old_val_for_clip = self.popart.normalize(flat_val_raw_t)
+        else:
+            ret_norm_t = ret_raw_flat
+            old_val_for_clip = torch.from_numpy(
+                np.concatenate([np.asarray(x, dtype=np.float32) for x in all_ep_val_norm], axis=0)
+            ).to(device=dev)
+
+        gae_norm = (adv_gae_flat - adv_gae_flat.mean()) / adv_gae_flat.std(unbiased=False).clamp_min(1e-6)
+        rloo_w = float(getattr(self.cfg, "crn_rloo_weight", 0.45))
+        if rloo_w > 0.0:
+            rloo_t = torch.tensor(all_ep_rloo_adv, dtype=torch.float32, device=dev)
+            rloo_std = float(rloo_t.std(unbiased=False).item())
+            if rloo_std > 1e-5:
+                rloo_norm = (rloo_t - rloo_t.mean()) / max(rloo_std, 1e-6)
+                blended = (1.0 - rloo_w) * gae_norm + rloo_w * rloo_norm
+                adv_norm = (blended - blended.mean()) / blended.std(unbiased=False).clamp_min(1e-6)
+            else:
+                adv_norm = gae_norm
+        else:
+            adv_norm = gae_norm
+
+        elapsed = max(1e-6, time.perf_counter() - t0)
+        return {
+            "obs": flat_obs,
+            "mask": flat_mask,
+            "actions": flat_act,
+            "old_logp": torch.from_numpy(flat_logp).to(device=dev),
+            "advantages": adv_norm,
+            "returns_norm": ret_norm_t,
+            "old_values_norm": old_val_for_clip,
+            "placements": torch.from_numpy(flat_place).to(device=dev),
+            "completed_placements": completed_placements,
+            "completed_placements_peer": [],
+            "completed_placements_cal": [],
+            "illegal_actions": illegal_actions,
+            "loop_penalties_triggered": loop_penalties_triggered,
+            "num_steps_collected": int(flat_obs.shape[0]),
+            "rollout_sec": round(elapsed, 3),
+            "steps_per_sec": round(float(flat_obs.shape[0]) / elapsed, 1),
+        }
 
     def _collect_rollout_multiseat(
         self,
@@ -4956,6 +5453,7 @@ class GpuLeaguePpoTrainer:
             gamma_prep=self.cfg.gamma_prep,
             gamma_round=self.cfg.gamma_round,
             gae_lambda=self.cfg.gae_lambda,
+            gae_lambda_prep=float(getattr(self.cfg, "gae_lambda_prep", 1.0)),
             device=dev,
         )
 
@@ -5127,7 +5625,7 @@ class GpuLeaguePpoTrainer:
                 obs_pin,
                 mask_pin,
                 deterministic=False,
-                temperature=1.0,
+                temperature=float(getattr(self.cfg, "rollout_temperature", 1.0)),
                 seed=int(self.cfg.seed) + iter_idx * 10_000 + t,
             )
             acts_cpu = out_t["actions"].cpu().numpy()
@@ -5350,6 +5848,7 @@ class GpuLeaguePpoTrainer:
             gamma_prep=self.cfg.gamma_prep,
             gamma_round=self.cfg.gamma_round,
             gae_lambda=self.cfg.gae_lambda,
+            gae_lambda_prep=float(getattr(self.cfg, "gae_lambda_prep", 1.0)),
         )
 
         # Update PopArt running stats & compute normalized return targets
@@ -5482,6 +5981,25 @@ class GpuLeaguePpoTrainer:
         scaler = getattr(self.policy, "_scaler", None)
         scaler_enabled = bool(scaler is not None and scaler.is_enabled())
 
+        # Pre-allocate ONE reusable pinned minibatch staging buffer across the entire training run
+        # (eliminates ~1,320 dynamic WDDM cudaHostAlloc/cudaFreeHost syscalls per iteration!)
+        if (
+            self._obs_mb_pin is None
+            or self._mask_mb_pin is None
+            or self._act_mb_pin is None
+            or self._mb_stage_cap < mb
+        ):
+            self._obs_mb_pin = torch.empty((mb, NUM_TOKENS, TOKEN_DIM), dtype=torch.float32, pin_memory=use_pin)
+            self._mask_mb_pin = torch.empty((mb, ACTION_MASK_LEN), dtype=torch.bool, pin_memory=use_pin)
+            self._act_mb_pin = torch.empty((mb, 3), dtype=torch.long, pin_memory=use_pin)
+            self._mb_stage_cap = mb
+        obs_mb_pin = self._obs_mb_pin
+        mask_mb_pin = self._mask_mb_pin
+        act_mb_pin = self._act_mb_pin
+        obs_mb_np = obs_mb_pin.numpy()
+        mask_mb_np = mask_mb_pin.numpy()
+        act_mb_np = act_mb_pin.numpy()
+
         for _ep in range(int(self.cfg.ppo_epochs)):
             perm = rng.permutation(m)
             ep_kls: list[float] = []
@@ -5492,27 +6010,23 @@ class GpuLeaguePpoTrainer:
                 if mb_len < 8:
                     continue
 
+                obs_mb_np[:mb_len] = obs_np[mb_idx_np]
+                np.not_equal(mask_np[mb_idx_np], 0, out=mask_mb_np[:mb_len])
+                act_mb_np[:mb_len] = act_np[mb_idx_np]
+                mb_idx_t = torch.from_numpy(mb_idx_np).to(device=dev, dtype=torch.long)
+
                 self.policy.optimizer.zero_grad(set_to_none=True)
-                mb_tot = mb_pol = mb_val = mb_plc = mb_wr = mb_crn = mb_hm = 0.0
-                mb_tent = mb_sent = mb_ment = mb_bckl = mb_akl = mb_cf = 0.0
-                mb_m_w = 0.0
+                mb_stats_gpu = torch.zeros((13,), dtype=torch.float32, device=dev)
+                mb_crn = mb_hm = 0.0
 
                 for m_start in range(0, mb_len, micro_bs):
-                    idx_np = mb_idx_np[m_start : m_start + micro_bs]
-                    chunk_w = float(len(idx_np)) / float(mb_len)
-                    idx_t = torch.from_numpy(idx_np).to(device=dev, dtype=torch.long)
+                    m_end = min(mb_len, m_start + micro_bs)
+                    chunk_w = float(m_end - m_start) / float(mb_len)
+                    idx_t = mb_idx_t[m_start:m_end]
 
-                    obs_b = torch.from_numpy(obs_np[idx_np])
-                    mask_b = torch.from_numpy(mask_np[idx_np] != 0)
-                    act_b = torch.from_numpy(act_np[idx_np])
-                    if use_pin:
-                        obs_b = obs_b.pin_memory().to(device=dev, non_blocking=True)
-                        mask_b = mask_b.pin_memory().to(device=dev, non_blocking=True)
-                        act_b = act_b.pin_memory().to(device=dev, non_blocking=True)
-                    else:
-                        obs_b = obs_b.to(device=dev)
-                        mask_b = mask_b.to(device=dev)
-                        act_b = act_b.to(device=dev)
+                    obs_b = obs_mb_pin[m_start:m_end].to(device=dev, non_blocking=use_pin)
+                    mask_b = mask_mb_pin[m_start:m_end].to(device=dev, non_blocking=use_pin)
+                    act_b = act_mb_pin[m_start:m_end].to(device=dev, non_blocking=use_pin)
 
                     old_lp = old_logp_all[idx_t]
                     adv = adv_all[idx_t]
@@ -5539,8 +6053,8 @@ class GpuLeaguePpoTrainer:
                     policy_loss = (-torch.minimum(surr1, surr2) * valid_f * pol_w).sum() / (valid_f * pol_w).sum().clamp_min(1.0)
 
                     with torch.no_grad():
-                        approx_kl = float((((ratio - 1.0) - log_ratio) * valid_f).sum().item() / float(v_denom.item()))
-                        clip_frac = float((((ratio - 1.0).abs() > float(self.cfg.clip_eps)).float() * valid_f).sum().item() / float(v_denom.item()))
+                        approx_kl_t = (((ratio - 1.0) - log_ratio) * valid_f).sum() / v_denom
+                        clip_frac_t = (((ratio - 1.0).abs() > float(self.cfg.clip_eps)).float() * valid_f).sum() / v_denom
 
                     # 2. Decoupled Entropy (optionally strip MoveOrSwap from sub_ent to stop 756-branch entropy farming!)
                     type_ent, sub_ent = _extract_decoupled_entropies(ev)
@@ -5551,17 +6065,11 @@ class GpuLeaguePpoTrainer:
                     else:
                         mean_sub_ent = (sub_ent * valid_f).sum() / v_denom
                     modal_valid_f = valid_f * is_modal.float()
-                    modal_count_val = float(modal_valid_f.sum().detach().item())
-                    if modal_count_val > 0.5:
-                        mean_modal_ent = (sub_ent * modal_valid_f).sum() / modal_valid_f.sum().clamp_min(1.0)
-                        modal_ent_batch_term = (sub_ent * modal_valid_f).sum() / v_denom
-                    else:
-                        mean_modal_ent = torch.zeros((), dtype=torch.float32, device=dev)
-                        modal_ent_batch_term = mean_modal_ent
+                    modal_count_t = modal_valid_f.sum().detach()
+                    modal_ent_sum_t = (sub_ent * modal_valid_f).sum()
+                    modal_ent_batch_term = modal_ent_sum_t / v_denom
 
                     # 3. Exact Analytic Action-Type KL + Per-Action Weighted Sub-Arg KL to baseline anchor
-                    # NOTE: Always use exact full-support KL(p||q) >= 0 (never drop negative terms!).
-                    # Decouple MoveOrSwap frequency from positioning via small `kl_type_weight` + strong `kl_move_sub_mult`.
                     zero = torch.zeros((), dtype=torch.float32, device=dev)
                     if has_bc and ref_lp_type_all is not None and ref_joint_lp_all is not None and ref_type_taken_all is not None:
                         ref_lpt = ref_lp_type_all[idx_t]
@@ -5598,19 +6106,16 @@ class GpuLeaguePpoTrainer:
                     v_clipped = F.smooth_l1_loss(v_clamped, ret, reduction="none")
                     value_loss = torch.maximum(v_unclipped, v_clipped).mean()
 
-                    # 5. Auxiliary 8-way Placement Cross-Entropy & Top-4 Winrate BCE
+                    # 5. Auxiliary 8-way Placement Cross-Entropy & Top-4 Winrate BCE (zero GPU-CPU sync!)
                     p_valid = (plc >= 1) & (plc <= NUM_PLACEMENTS)
-                    if p_valid.any():
-                        p_idx = (plc - 1).clamp(0, NUM_PLACEMENTS - 1)
-                        p_ce = F.cross_entropy(ev["placement_logits"], p_idx, reduction="none")
-                        p_f = p_valid.float()
-                        placement_loss = (p_ce * p_f).sum() / p_f.sum().clamp_min(1.0)
-                        wr_tgt = (plc <= 4).float()
-                        wr_bce = F.binary_cross_entropy_with_logits(ev["winrate_logits"], wr_tgt, reduction="none")
-                        winrate_loss = (wr_bce * p_f).sum() / p_f.sum().clamp_min(1.0)
-                    else:
-                        placement_loss = zero
-                        winrate_loss = zero
+                    p_f = p_valid.float()
+                    p_denom = p_f.sum().clamp_min(1.0)
+                    p_idx = (plc - 1).clamp(0, NUM_PLACEMENTS - 1)
+                    p_ce = F.cross_entropy(ev["placement_logits"], p_idx, reduction="none")
+                    placement_loss = (p_ce * p_f).sum() / p_denom
+                    wr_tgt = (plc <= 4).float()
+                    wr_bce = F.binary_cross_entropy_with_logits(ev["winrate_logits"], wr_tgt, reduction="none")
+                    winrate_loss = (wr_bce * p_f).sum() / p_denom
 
                     if critic_only:
                         total_loss = (
@@ -5624,7 +6129,7 @@ class GpuLeaguePpoTrainer:
                             + float(self.cfg.vf_coef) * value_loss
                             - float(self.cfg.type_ent_coef) * mean_type_ent
                             - float(self.cfg.sub_ent_coef) * mean_sub_ent
-                            - (float(modal_ent_coef) * modal_ent_batch_term if (modal_ent_coef > 0.0 and modal_count_val > 0.5) else zero)
+                            - (float(modal_ent_coef) * modal_ent_batch_term if modal_ent_coef > 0.0 else zero)
                             + (float(kl_coef) * bc_kl if has_bc else zero)
                             + float(self.cfg.placement_coef) * placement_loss
                             + float(self.cfg.winrate_coef) * winrate_loss
@@ -5636,19 +6141,24 @@ class GpuLeaguePpoTrainer:
                     else:
                         scaled_micro.backward()
 
-                    mb_tot += float(total_loss.detach().item()) * chunk_w
-                    mb_pol += float(policy_loss.detach().item()) * chunk_w
-                    mb_val += float(value_loss.detach().item()) * chunk_w
-                    mb_plc += float(placement_loss.detach().item()) * chunk_w
-                    mb_wr += float(winrate_loss.detach().item()) * chunk_w
-                    mb_tent += float(mean_type_ent.detach().item()) * chunk_w
-                    mb_sent += float(mean_sub_ent.detach().item()) * chunk_w
-                    if modal_count_val > 0.5:
-                        mb_ment += float(mean_modal_ent.detach().item()) * modal_count_val
-                        mb_m_w += modal_count_val
-                    mb_bckl += float(bc_kl.detach().item()) * chunk_w
-                    mb_akl += approx_kl * chunk_w
-                    mb_cf += clip_frac * chunk_w
+                    with torch.no_grad():
+                        mb_stats_gpu += torch.stack(
+                            [
+                                total_loss.detach() * chunk_w,
+                                policy_loss.detach() * chunk_w,
+                                value_loss.detach() * chunk_w,
+                                placement_loss.detach() * chunk_w,
+                                winrate_loss.detach() * chunk_w,
+                                mean_type_ent.detach() * chunk_w,
+                                mean_sub_ent.detach() * chunk_w,
+                                modal_ent_sum_t.detach(),
+                                modal_count_t,
+                                bc_kl.detach() * chunk_w,
+                                approx_kl_t * chunk_w,
+                                clip_frac_t * chunk_w,
+                                zero,
+                            ]
+                        )
 
                 # Optional auxiliary CRN Search Micro-Distillation gradient term per minibatch.
                 # Strictly distills CONDITIONAL sub-action heads log P(arg0, arg1 | s, a_type)
@@ -5657,20 +6167,10 @@ class GpuLeaguePpoTrainer:
                 crn_coef = 0.0 if critic_only else float(self.cfg.crn_distill_coef)
                 if crn_coef > 0.0 and len(self.crn_buffer) >= 16:
                     c_obs, c_mask, c_act, c_wt = self.crn_buffer.sample(int(self.cfg.crn_distill_batch_size), rng)
-                    co_t = torch.from_numpy(c_obs)
-                    cm_t = torch.from_numpy(c_mask != 0)
-                    ca_t = torch.from_numpy(c_act)
-                    cw_t = torch.from_numpy(c_wt)
-                    if use_pin:
-                        co_t = co_t.pin_memory().to(device=dev, non_blocking=True)
-                        cm_t = cm_t.pin_memory().to(device=dev, non_blocking=True)
-                        ca_t = ca_t.pin_memory().to(device=dev, non_blocking=True)
-                        cw_t = cw_t.pin_memory().to(device=dev, non_blocking=True)
-                    else:
-                        co_t = co_t.to(device=dev)
-                        cm_t = cm_t.to(device=dev)
-                        ca_t = ca_t.to(device=dev)
-                        cw_t = cw_t.to(device=dev)
+                    co_t = torch.from_numpy(c_obs).to(device=dev, non_blocking=use_pin)
+                    cm_t = torch.from_numpy(c_mask != 0).to(device=dev, non_blocking=use_pin)
+                    ca_t = torch.from_numpy(c_act).to(device=dev, non_blocking=use_pin)
+                    cw_t = torch.from_numpy(c_wt).to(device=dev, non_blocking=use_pin)
                     ev_c = self.policy.evaluate_actions_tensors(co_t, cm_t, ca_t)
                     c_bidx = torch.arange(ca_t.shape[0], device=dev)
                     c_at = ca_t[:, 0].clamp(0, NUM_ACTION_TYPES - 1)
@@ -5686,7 +6186,6 @@ class GpuLeaguePpoTrainer:
                         else:
                             scaled_crn.backward()
                         mb_crn = float(crn_loss.detach().item())
-                        mb_tot += crn_coef * mb_crn
 
                 # Optional Macro-Subspace Human Replay Auxiliary Distillation:
                 # Normalizes strictly over {BuyShop(0), RefreshShop(1), BuyXp(2), SellSlot(5), EndPrep(9)}
@@ -5729,7 +6228,6 @@ class GpuLeaguePpoTrainer:
                         else:
                             scaled_hm.backward()
                         mb_hm = float(hm_loss.detach().item())
-                        mb_tot += float(human_macro_coef) * mb_hm
 
                 if scaler_enabled and scaler is not None:
                     scaler.unscale_(self.policy.optimizer)
@@ -5742,7 +6240,22 @@ class GpuLeaguePpoTrainer:
                     scaler.update()
                 else:
                     self.policy.optimizer.step()
+                if dev.type == "cuda":
+                    torch.cuda.synchronize(dev)
                 self.policy._step_count += 1
+                mb_vals = mb_stats_gpu.tolist()
+                mb_tot = float(mb_vals[0]) + crn_coef * mb_crn + float(human_macro_coef) * mb_hm
+                mb_pol = float(mb_vals[1])
+                mb_val = float(mb_vals[2])
+                mb_plc = float(mb_vals[3])
+                mb_wr = float(mb_vals[4])
+                mb_tent = float(mb_vals[5])
+                mb_sent = float(mb_vals[6])
+                mb_ment = float(mb_vals[7])
+                mb_m_w = float(mb_vals[8])
+                mb_bckl = float(mb_vals[9])
+                mb_akl = float(mb_vals[10])
+                mb_cf = float(mb_vals[11])
                 grad_norm = float(grad_norm_t.detach().item())
 
                 metrics_acc["total_loss"].append(mb_tot)
@@ -5797,7 +6310,8 @@ class GpuLeaguePpoTrainer:
         obs_pin = torch.empty((n, NUM_TOKENS, TOKEN_DIM), dtype=torch.float32, pin_memory=use_pin)
         mask_pin = torch.empty((n, ACTION_MASK_LEN), dtype=torch.uint8, pin_memory=use_pin)
 
-        if self.cfg.human_peer_pool_path and 0.0 < peer_frac < 1.0 and n >= 4:
+        use_crn_groups = int(getattr(self.cfg, "crn_group_size", 0)) >= 2
+        if self.cfg.human_peer_pool_path and 0.0 < peer_frac < 1.0 and n >= 4 and not use_crn_groups:
             n_peer = max(1, min(n - 1, int(round(n * peer_frac))))
             n_cal = n - n_peer
             self._n_peer_envs = n_peer
@@ -5823,7 +6337,12 @@ class GpuLeaguePpoTrainer:
             env.read_initial_views(obs_pin.numpy(), mask_pin.numpy())
         else:
             self._n_peer_envs = n if self.cfg.human_peer_pool_path else 0
-            env = self._tft_py.VecMacroEnv(str(self.data_dir), num_envs=n, base_seed=int(self.cfg.seed), auto_reset=True)
+            env = self._tft_py.VecMacroEnv(
+                str(self.data_dir),
+                num_envs=n,
+                base_seed=int(self.cfg.seed),
+                auto_reset=(not use_crn_groups),
+            )
             if self.cfg.sim_config_overrides_json and hasattr(env, "set_sim_config_overrides"):
                 env.set_sim_config_overrides(self.cfg.sim_config_overrides_json)
             if self.cfg.human_peer_pool_path:
@@ -5839,40 +6358,89 @@ class GpuLeaguePpoTrainer:
         prev_eval: Optional[dict[str, Any]] = None
         initial_eval: Optional[dict[str, Any]] = None
 
+        eval_peer_path = getattr(self.cfg, "eval_human_peer_pool_path", None)
+        eval_peer_mask = int(getattr(self.cfg, "eval_human_peer_seat_mask", 0xFE))
+        eval_opp_mix = (
+            None
+            if (eval_peer_path and (eval_peer_mask & 0xFE) == 0xFE)
+            else self.opponent_mix
+        )
+        eval_max_ps = int(getattr(self.cfg, "eval_max_prep_streak", 48))
+        eval_max_steps = int(getattr(self.cfg, "eval_max_steps_per_game", 1500))
+        eval_chunk = max(1, min(int(self.cfg.eval_batch_size), max(1, eval_games)))
+        cached_eval_env: Optional[Any] = None
+
+        if eval_games >= 2 and (eval_games % eval_chunk == 0):
+            cached_eval_env = self._tft_py.VecMacroEnv(
+                str(self.data_dir),
+                num_envs=eval_chunk,
+                base_seed=int(self.cfg.eval_seed),
+                auto_reset=False,
+            )
+            if self.cfg.sim_config_overrides_json and hasattr(cached_eval_env, "set_sim_config_overrides"):
+                cached_eval_env.set_sim_config_overrides(self.cfg.sim_config_overrides_json)
+            eval_mix_json = _load_opponent_mix_json(eval_opp_mix)
+            if eval_mix_json is not None:
+                cached_eval_env.set_opponent_mix(eval_mix_json)
+            if eval_peer_path is not None:
+                cached_eval_env.set_human_peer_pool(str(eval_peer_path), eval_peer_mask)
+
         if eval_games >= 2:
             baseline_eval = evaluate_baseline_gen0_vec_env(
                 self.data_dir,
                 num_games=eval_games,
                 base_seed=int(self.cfg.eval_seed),
-                opponent_mix=self.opponent_mix,
+                opponent_mix=eval_opp_mix,
+                human_peer_pool_path=eval_peer_path,
+                human_peer_seat_mask=eval_peer_mask,
                 sim_config_overrides_json=self.cfg.sim_config_overrides_json,
                 batch_size=int(self.cfg.eval_batch_size),
                 tft_py_mod=self._tft_py,
+                eval_vec_env=cached_eval_env,
             )
             initial_eval = evaluate_gpu_policy_vec_env(
                 self.policy,
                 self.data_dir,
                 num_games=eval_games,
                 base_seed=int(self.cfg.eval_seed),
-                opponent_mix=self.opponent_mix,
+                opponent_mix=eval_opp_mix,
+                human_peer_pool_path=eval_peer_path,
+                human_peer_seat_mask=eval_peer_mask,
                 sim_config_overrides_json=self.cfg.sim_config_overrides_json,
                 batch_size=int(self.cfg.eval_batch_size),
                 deterministic=True,
                 use_swap_guard=False,
+                max_prep_streak=eval_max_ps,
+                max_steps_per_game=eval_max_steps,
                 tft_py_mod=self._tft_py,
+                eval_vec_env=cached_eval_env,
             )
+            if getattr(self.cfg, "verbose_log", False):
+                print(
+                    f"[{utc_now_iso()}] [PPO-InitEval 00] "
+                    f"Stratified-0xFE({eval_games}g): avg={initial_eval['avg_placement']:.4f}, "
+                    f"Top4={initial_eval['top4_rate']:.2%}, Win={initial_eval['win_rate']:.2%}, "
+                    f"8th={initial_eval['eighth_rate']:.2%}, LP={initial_eval['mean_lp']:+.2f} "
+                    f"| Move={initial_eval['action_dist'].get('MoveOrSwap', 0.0):.1%}",
+                    flush=True,
+                )
             if self.bc_anchor is not None:
                 bc_eval = evaluate_gpu_policy_vec_env(
                     self.bc_anchor,
                     self.data_dir,
                     num_games=eval_games,
                     base_seed=int(self.cfg.eval_seed),
-                    opponent_mix=self.opponent_mix,
+                    opponent_mix=eval_opp_mix,
+                    human_peer_pool_path=eval_peer_path,
+                    human_peer_seat_mask=eval_peer_mask,
                     sim_config_overrides_json=self.cfg.sim_config_overrides_json,
                     batch_size=int(self.cfg.eval_batch_size),
                     deterministic=True,
                     use_swap_guard=False,
+                    max_prep_streak=eval_max_ps,
+                    max_steps_per_game=eval_max_steps,
                     tft_py_mod=self._tft_py,
+                    eval_vec_env=cached_eval_env,
                 )
             if self.prev_gen_policy is not None:
                 prev_eval = evaluate_gpu_policy_vec_env(
@@ -5880,12 +6448,17 @@ class GpuLeaguePpoTrainer:
                     self.data_dir,
                     num_games=eval_games,
                     base_seed=int(self.cfg.eval_seed),
-                    opponent_mix=self.opponent_mix,
+                    opponent_mix=eval_opp_mix,
+                    human_peer_pool_path=eval_peer_path,
+                    human_peer_seat_mask=eval_peer_mask,
                     sim_config_overrides_json=self.cfg.sim_config_overrides_json,
                     batch_size=int(self.cfg.eval_batch_size),
                     deterministic=True,
                     use_swap_guard=False,
+                    max_prep_streak=eval_max_ps,
+                    max_steps_per_game=eval_max_steps,
                     tft_py_mod=self._tft_py,
+                    eval_vec_env=cached_eval_env,
                 )
 
         iter_history: list[dict[str, Any]] = []
@@ -5903,8 +6476,29 @@ class GpuLeaguePpoTrainer:
         exploiter_history: list[dict[str, Any]] = []
         crn_refresh_history: list[dict[str, Any]] = []
         use_multiseat = bool(self.cfg.use_multiseat_gpu_league and len(self.gpu_league_pool) > 0)
+        curriculum_schedule = tuple(getattr(self.cfg, "curriculum_human_peer_pools", ()) or ())
+        active_train_peer_pool: Optional[str] = (
+            str(self.cfg.human_peer_pool_path) if self.cfg.human_peer_pool_path else None
+        )
 
         for it in range(1, int(self.cfg.iterations) + 1):
+            if curriculum_schedule and hasattr(env, "set_human_peer_pool"):
+                target_pool_p = active_train_peer_pool
+                for max_it_incl, cand_pool_p in curriculum_schedule:
+                    if it <= int(max_it_incl):
+                        target_pool_p = str(cand_pool_p)
+                        break
+                if target_pool_p and target_pool_p != active_train_peer_pool:
+                    human_peer_info = dict(
+                        env.set_human_peer_pool(target_pool_p, int(self.cfg.human_peer_seat_mask))
+                    )
+                    active_train_peer_pool = target_pool_p
+                    if getattr(self.cfg, "verbose_log", False):
+                        print(
+                            f"[{utc_now_iso()}] [PPO-Curriculum] Iter {it:02d}: switched train 0xFE pool -> "
+                            f"{Path(target_pool_p).name} ({human_peer_info.get('trajectories', '?')} trajs)",
+                            flush=True,
+                        )
             is_dual = 0 < self._n_peer_envs < n
             if (not is_dual) and self.cfg.human_peer_pool_path and (int(self.cfg.human_peer_seat_mask) & 0xFE) == 0xFE:
                 lobby_name = "diamond_plus_human_peers"
@@ -5982,6 +6576,8 @@ class GpuLeaguePpoTrainer:
 
             if use_multiseat:
                 rollout = self._collect_rollout_multiseat(env, obs_pin, mask_pin, iter_idx=it)
+            elif use_crn_groups:
+                rollout = self._collect_rollout_crn_groups(env, obs_pin, mask_pin, iter_idx=it)
             else:
                 rollout = self._collect_rollout(env, obs_pin, mask_pin, iter_idx=it)
             ep_places = rollout["completed_placements"]
@@ -6035,6 +6631,18 @@ class GpuLeaguePpoTrainer:
             }
             iter_history.append(iter_rec)
             append_jsonl_event(self.log_jsonl_path, {"event": "gpu_ppo_iter", **iter_rec})
+            if getattr(self.cfg, "verbose_log", False):
+                rs_p = iter_rec["rollout_summary"]
+                print(
+                    f"[{utc_now_iso()}] [PPO-Iter {it:02d}/{self.cfg.iterations}] "
+                    f"eps={iter_rec['episodes']} ({iter_rec['steps_per_sec']:.0f} st/s) | "
+                    f"train_0xFE: avg={rs_p['avg_placement']:.4f}, Top4={rs_p['top4_rate']:.2%}, "
+                    f"Win={rs_p['win_rate']:.2%}, 8th={rs_p['eighth_rate']:.2%} | "
+                    f"kl={ppo_stats.get('approx_kl', 0.0):.5f}, ent=({ppo_stats.get('type_entropy', 0.0):.3f}/"
+                    f"{ppo_stats.get('sub_entropy', 0.0):.3f}), vloss={ppo_stats.get('value_loss', 0.0):.4f}, "
+                    f"critic_only={int(is_critic_only)}",
+                    flush=True,
+                )
 
             # Periodic historical snapshot into GPU league pool
             if (
@@ -6076,12 +6684,17 @@ class GpuLeaguePpoTrainer:
                     self.data_dir,
                     num_games=eval_games,
                     base_seed=int(self.cfg.eval_seed),
-                    opponent_mix=self.opponent_mix,
+                    opponent_mix=eval_opp_mix,
+                    human_peer_pool_path=eval_peer_path,
+                    human_peer_seat_mask=eval_peer_mask,
                     sim_config_overrides_json=self.cfg.sim_config_overrides_json,
                     batch_size=int(self.cfg.eval_batch_size),
                     deterministic=True,
                     use_swap_guard=False,
+                    max_prep_streak=eval_max_ps,
+                    max_steps_per_game=eval_max_steps,
                     tft_py_mod=self._tft_py,
+                    eval_vec_env=cached_eval_env,
                 )
                 paired_block: dict[str, Any] = {}
                 if baseline_eval is not None:
@@ -6111,11 +6724,34 @@ class GpuLeaguePpoTrainer:
                     score_key = (-float(ev_rep["avg_placement"]), float(ev_rep["mean_lp"]))
                 else:
                     score_key = (float(ev_rep["mean_lp"]), -float(ev_rep["avg_placement"]))
+                is_new_best = False
                 if self.cfg.keep_best_eval and (best_eval_score is None or score_key > best_eval_score):
                     best_eval_score = score_key
                     best_eval_report = dict(ev_entry)
                     best_eval_iter = it
                     best_state = self.policy.state_dict_cpu()
+                    is_new_best = True
+                    if checkpoint_path is not None:
+                        self.policy.save_checkpoint(
+                            checkpoint_path,
+                            extra_metadata={
+                                "stage": "gpu_league_ppo_live_best",
+                                "selected_eval_iteration": it,
+                                "selected_eval": best_eval_report,
+                                "allow_iter0_rollback": False,
+                                "truth_labels": dict(TRUTH_LABELS_DEFAULT),
+                            },
+                        )
+                if getattr(self.cfg, "verbose_log", False):
+                    print(
+                        f"[{utc_now_iso()}] [PPO-Eval {it:02d}] "
+                        f"Stratified-0xFE({eval_games}g): avg={ev_rep['avg_placement']:.4f}, "
+                        f"Top4={ev_rep['top4_rate']:.2%}, Win={ev_rep['win_rate']:.2%}, "
+                        f"8th={ev_rep['eighth_rate']:.2%}, LP={ev_rep['mean_lp']:+.2f} "
+                        f"| Move={ev_rep['action_dist'].get('MoveOrSwap', 0.0):.1%} "
+                        f"{'<-- BEST' if is_new_best else ''}",
+                        flush=True,
+                    )
 
         restored_best = False
         if self.cfg.keep_best_eval and best_state is not None and best_eval_iter is not None and best_eval_iter >= 1:

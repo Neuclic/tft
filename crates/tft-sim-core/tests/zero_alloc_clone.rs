@@ -255,6 +255,7 @@ fn build_populated_snapshot_and_registry() -> (CombatSnapshot, AbilityRegistry) 
             },
             can_crit: false,
             is_friendly: false,
+            follow_source: false,
             snapshot_ad: 55.0,
             snapshot_ap: 100.0,
             snapshot_max_hp: 950.0,

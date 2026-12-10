@@ -102,7 +102,7 @@
     "id": "DA_AdaptiveHelm",
     "name": "Adaptive Helm",
     "category": "Completed",
-    "fidelity": "approx",
+    "fidelity": "exact",
     "unique": false,
     "recipe": [
       "DA_Component_TearOfTheGoddess",
@@ -116,23 +116,7 @@
       },
       {
         "stat": "ManaAmpFlat",
-        "value": 0.1
-      },
-      {
-        "stat": "ArmorFlat",
-        "value": 12.0
-      },
-      {
-        "stat": "MrFlat",
-        "value": 12.0
-      },
-      {
-        "stat": "AdPct",
-        "value": 0.04
-      },
-      {
-        "stat": "ApFlat",
-        "value": 4.0
+        "value": 0.15
       }
     ],
     "triggers": [
@@ -157,7 +141,7 @@
     "id": "DA_AdaptiveHelm_Radiant",
     "name": "Radiant Adaptive Helm",
     "category": "Radiant",
-    "fidelity": "approx",
+    "fidelity": "exact",
     "unique": false,
     "recipe": null,
     "grants_trait": null,
@@ -168,23 +152,7 @@
       },
       {
         "stat": "ManaAmpFlat",
-        "value": 0.22
-      },
-      {
-        "stat": "ArmorFlat",
-        "value": 22.0
-      },
-      {
-        "stat": "MrFlat",
-        "value": 22.0
-      },
-      {
-        "stat": "AdPct",
-        "value": 0.1
-      },
-      {
-        "stat": "ApFlat",
-        "value": 10.0
+        "value": 0.3
       }
     ],
     "triggers": [
@@ -2404,7 +2372,7 @@
       },
       {
         "stat": "HealShieldPowerFlat",
-        "value": 0.18
+        "value": 0.25
       }
     ],
     "triggers": [
@@ -2418,7 +2386,7 @@
             "target": "SelfUnit",
             "effect_tag": "crownguard_shield",
             "base": 0.0,
-            "max_hp_ratio": 0.1695,
+            "max_hp_ratio": 0.16,
             "ap_ratio": 0.0,
             "duration_sec": 8.0
           }
@@ -2451,7 +2419,7 @@
       },
       {
         "stat": "HealShieldPowerFlat",
-        "value": 0.35
+        "value": 0.5
       }
     ],
     "triggers": [
@@ -2465,7 +2433,7 @@
             "target": "SelfUnit",
             "effect_tag": "crownguard_shield",
             "base": 0.0,
-            "max_hp_ratio": 0.2222,
+            "max_hp_ratio": 0.2,
             "ap_ratio": 0.0,
             "duration_sec": 8.0
           }
@@ -3294,11 +3262,11 @@
       },
       {
         "stat": "AdPct",
-        "value": 0.279
+        "value": 0.18
       },
       {
         "stat": "ApFlat",
-        "value": 27.9
+        "value": 18.0
       },
       {
         "stat": "OmnivampFlat",
@@ -3311,6 +3279,42 @@
           "event": "OnCombatStart"
         },
         "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "hoj_high_ad",
+            "policy": {
+              "policy": "DynamicAura",
+              "predicate": {
+                "kind": "HpAboveRatio",
+                "ratio": 0.5
+              }
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AdPct",
+              "value": 0.18
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "hoj_high_ap",
+            "policy": {
+              "policy": "DynamicAura",
+              "predicate": {
+                "kind": "HpAboveRatio",
+                "ratio": 0.5
+              }
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ApFlat",
+              "value": 18.0
+            },
+            "duration_sec": 99.0
+          },
           {
             "action": "ApplyBuff",
             "target": "SelfUnit",
@@ -3364,11 +3368,11 @@
       },
       {
         "stat": "AdPct",
-        "value": 0.5425
+        "value": 0.35
       },
       {
         "stat": "ApFlat",
-        "value": 54.25
+        "value": 35.0
       },
       {
         "stat": "OmnivampFlat",
@@ -3381,6 +3385,42 @@
           "event": "OnCombatStart"
         },
         "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "hoj_high_ad",
+            "policy": {
+              "policy": "DynamicAura",
+              "predicate": {
+                "kind": "HpAboveRatio",
+                "ratio": 0.5
+              }
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AdPct",
+              "value": 0.35
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "hoj_high_ap",
+            "policy": {
+              "policy": "DynamicAura",
+              "predicate": {
+                "kind": "HpAboveRatio",
+                "ratio": 0.5
+              }
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ApFlat",
+              "value": 35.0
+            },
+            "duration_sec": 99.0
+          },
           {
             "action": "ApplyBuff",
             "target": "SelfUnit",
@@ -3979,6 +4019,22 @@
               "value": 0.035
             },
             "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "kraken_as",
+            "policy": {
+              "policy": "StackCount",
+              "max": 15,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AsPct",
+              "value": 0.01
+            },
+            "duration_sec": 99.0
           }
         ]
       }
@@ -4026,6 +4082,22 @@
               "kind": "Stat",
               "stat": "AdPct",
               "value": 0.07
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "kraken_as",
+            "policy": {
+              "policy": "StackCount",
+              "max": 15,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AsPct",
+              "value": 0.02
             },
             "duration_sec": 99.0
           }
@@ -4502,10 +4574,24 @@
           {
             "action": "GrantMana",
             "target": "SelfUnit",
-            "amount": 2.8,
+            "amount": 2.0,
             "apply_mana_amp": true
           }
         ]
+      },
+      {
+        "event": {
+          "event": "OnCrit"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 2.0,
+            "apply_mana_amp": true
+          }
+        ],
+        "source_filter": "BasicAttack"
       }
     ],
     "interceptors": []
@@ -4545,10 +4631,24 @@
           {
             "action": "GrantMana",
             "target": "SelfUnit",
-            "amount": 5.6,
+            "amount": 4.0,
             "apply_mana_amp": true
           }
         ]
+      },
+      {
+        "event": {
+          "event": "OnCrit"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 4.0,
+            "apply_mana_amp": true
+          }
+        ],
+        "source_filter": "BasicAttack"
       }
     ],
     "interceptors": []
@@ -5495,7 +5595,7 @@
     "id": "DA_StrikersFlail",
     "name": "Striker's Flail",
     "category": "Completed",
-    "fidelity": "approx",
+    "fidelity": "exact",
     "unique": false,
     "recipe": [
       "DA_Component_GiantsBelt",
@@ -5523,7 +5623,7 @@
     "triggers": [
       {
         "event": {
-          "event": "OnBasicAttackHit"
+          "event": "OnCrit"
         },
         "actions": [
           {
@@ -5538,7 +5638,7 @@
             "kind": {
               "kind": "Stat",
               "stat": "DmgAmpPct",
-              "value": 0.03
+              "value": 0.05
             },
             "duration_sec": 5.0
           }
@@ -5551,7 +5651,7 @@
     "id": "DA_StrikersFlailRadiant",
     "name": "Radiant Striker's Flail",
     "category": "Radiant",
-    "fidelity": "approx",
+    "fidelity": "exact",
     "unique": false,
     "recipe": null,
     "grants_trait": null,
@@ -5576,7 +5676,7 @@
     "triggers": [
       {
         "event": {
-          "event": "OnBasicAttackHit"
+          "event": "OnCrit"
         },
         "actions": [
           {
@@ -5591,7 +5691,7 @@
             "kind": {
               "kind": "Stat",
               "stat": "DmgAmpPct",
-              "value": 0.06
+              "value": 0.1
             },
             "duration_sec": 5.0
           }
@@ -5625,13 +5725,33 @@
     "triggers": [
       {
         "event": {
-          "event": "OnPeriodic",
-          "interval_sec": 2.0
+          "event": "OnCombatStart"
         },
         "actions": [
           {
             "action": "ApplyBuff",
-            "target": "NearestEnemy",
+            "target": {
+              "NearestUnburnedEnemyWithin": {
+                "radius_hex": 2
+              }
+            },
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 10.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": {
+              "NearestUnburnedEnemyWithin": {
+                "radius_hex": 2
+              }
+            },
             "effect_tag": "burn_standard",
             "policy": {
               "policy": "ExclusiveStrongestActive",
@@ -5642,10 +5762,23 @@
               "dps_pct_max_hp": 0.02
             },
             "duration_sec": 10.0
-          },
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 2.0
+        },
+        "actions": [
           {
             "action": "ApplyBuff",
-            "target": "NearestEnemy",
+            "target": {
+              "NearestUnburnedEnemyWithin": {
+                "radius_hex": 2
+              }
+            },
             "effect_tag": "grievous_wounds",
             "policy": {
               "policy": "RefreshDuration"
@@ -5653,6 +5786,24 @@
             "kind": {
               "kind": "GrievousWounds",
               "ratio": 0.33
+            },
+            "duration_sec": 10.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": {
+              "NearestUnburnedEnemyWithin": {
+                "radius_hex": 2
+              }
+            },
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.02
             },
             "duration_sec": 10.0
           }
@@ -5689,13 +5840,33 @@
     "triggers": [
       {
         "event": {
-          "event": "OnPeriodic",
-          "interval_sec": 2.0
+          "event": "OnCombatStart"
         },
         "actions": [
           {
             "action": "ApplyBuff",
-            "target": "NearestEnemy",
+            "target": {
+              "NearestUnburnedEnemyWithin": {
+                "radius_hex": 2
+              }
+            },
+            "effect_tag": "grievous_wounds",
+            "policy": {
+              "policy": "RefreshDuration"
+            },
+            "kind": {
+              "kind": "GrievousWounds",
+              "ratio": 0.33
+            },
+            "duration_sec": 10.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": {
+              "NearestUnburnedEnemyWithin": {
+                "radius_hex": 2
+              }
+            },
             "effect_tag": "burn_standard",
             "policy": {
               "policy": "ExclusiveStrongestActive",
@@ -5706,10 +5877,23 @@
               "dps_pct_max_hp": 0.01
             },
             "duration_sec": 10.0
-          },
+          }
+        ],
+        "max_fires": 1
+      },
+      {
+        "event": {
+          "event": "OnPeriodic",
+          "interval_sec": 2.0
+        },
+        "actions": [
           {
             "action": "ApplyBuff",
-            "target": "NearestEnemy",
+            "target": {
+              "NearestUnburnedEnemyWithin": {
+                "radius_hex": 2
+              }
+            },
             "effect_tag": "grievous_wounds",
             "policy": {
               "policy": "RefreshDuration"
@@ -5717,6 +5901,24 @@
             "kind": {
               "kind": "GrievousWounds",
               "ratio": 0.33
+            },
+            "duration_sec": 10.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": {
+              "NearestUnburnedEnemyWithin": {
+                "radius_hex": 2
+              }
+            },
+            "effect_tag": "burn_standard",
+            "policy": {
+              "policy": "ExclusiveStrongestActive",
+              "group": 3
+            },
+            "kind": {
+              "kind": "Burn",
+              "dps_pct_max_hp": 0.01
             },
             "duration_sec": 10.0
           }
@@ -5854,7 +6056,7 @@
             "kind": {
               "kind": "Stat",
               "stat": "AdPct",
-              "value": 0.03
+              "value": 0.02
             },
             "duration_sec": 99.0
           },
@@ -5870,11 +6072,86 @@
             "kind": {
               "kind": "Stat",
               "stat": "ApFlat",
-              "value": 3.0
+              "value": 2.0
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_hp",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MaxHpPct",
+              "value": 0.006
             },
             "duration_sec": 99.0
           }
         ]
+      },
+      {
+        "event": {
+          "event": "OnDamageTaken"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_ad",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AdPct",
+              "value": 0.02
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_ap",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ApFlat",
+              "value": 2.0
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_hp",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MaxHpPct",
+              "value": 0.006
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.25
+        }
       }
     ],
     "interceptors": []
@@ -5915,7 +6192,7 @@
             "kind": {
               "kind": "Stat",
               "stat": "AdPct",
-              "value": 0.06
+              "value": 0.04
             },
             "duration_sec": 99.0
           },
@@ -5931,11 +6208,86 @@
             "kind": {
               "kind": "Stat",
               "stat": "ApFlat",
-              "value": 6.0
+              "value": 4.0
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_hp",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MaxHpPct",
+              "value": 0.012
             },
             "duration_sec": 99.0
           }
         ]
+      },
+      {
+        "event": {
+          "event": "OnDamageTaken"
+        },
+        "actions": [
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_ad",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "AdPct",
+              "value": 0.04
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_ap",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "ApFlat",
+              "value": 4.0
+            },
+            "duration_sec": 99.0
+          },
+          {
+            "action": "ApplyBuff",
+            "target": "SelfUnit",
+            "effect_tag": "titans_hp",
+            "policy": {
+              "policy": "StackCount",
+              "max": 25,
+              "refresh": false
+            },
+            "kind": {
+              "kind": "Stat",
+              "stat": "MaxHpPct",
+              "value": 0.012
+            },
+            "duration_sec": 99.0
+          }
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 0.25
+        }
       }
     ],
     "interceptors": []
@@ -6919,28 +7271,7 @@
         "value": 0.2
       }
     ],
-    "triggers": [
-      {
-        "event": {
-          "event": "OnBasicAttackHit"
-        },
-        "actions": [
-          {
-            "action": "DealDamage",
-            "target": "EventOther",
-            "effect_tag": "swift_emb",
-            "damage_type": "True",
-            "source_tag": "ItemProc",
-            "base": 45.0,
-            "ad_ratio": 0.0,
-            "ap_ratio": 0.0,
-            "max_hp_ratio": 0.0,
-            "can_crit": false,
-            "bypass_shields": false
-          }
-        ]
-      }
-    ],
+    "triggers": [],
     "interceptors": []
   },
   {

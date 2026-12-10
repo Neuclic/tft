@@ -432,10 +432,10 @@ impl SeasonCompiler {
                 // Stage-scaled Swiftstriker Emblem bonus true damage on attack.
                 if item.id == "DA_Swiftstriker19_Emblem" {
                     let stage_true = match matchup.stage {
-                        0..=2 => 25.0,
-                        3 => 35.0,
-                        4 => 48.0,
-                        _ => 65.0,
+                        0..=2 => 20.0,
+                        3 => 28.0,
+                        4 => 38.0,
+                        _ => 52.0,
                     };
                     let tid = TriggerId(unit_trigger_seq[u_idx]);
                     unit_trigger_seq[u_idx] = unit_trigger_seq[u_idx].wrapping_add(1);
@@ -1622,6 +1622,61 @@ impl SeasonCompiler {
                                 value: 0.12,
                             });
                         }
+                    }
+                    continue;
+                }
+                "DA_OceanSong19" => {
+                    // Beach Pop official 3/5/7 breakpoints (instruments empower adjacent allies with HP regen,
+                    // and Beach Pop champions with AS, Mana regen, and late-tier instrument power).
+                    let (ally_heal, holder_heal, ally_as, holder_as, holder_mps, ally_amp, holder_amp) =
+                        match bp.min_units {
+                            3 => (0.012, 0.020, 0.0, 0.15, 1.8, 0.0, 0.0),
+                            5 => (0.022, 0.035, 0.0, 0.25, 3.0, 0.0, 0.08),
+                            _ => (0.038, 0.060, 0.12, 0.42, 4.5, 0.08, 0.22),
+                        };
+                    for (u_idx, rec) in spawned.iter().enumerate() {
+                        if rec.team != team {
+                            continue;
+                        }
+                        let is_holder = rec.effective_traits.contains("DA_OceanSong19");
+                        let heal_pct = if is_holder { holder_heal } else { ally_heal };
+                        let add_as = if is_holder { holder_as } else { ally_as };
+                        let add_amp = if is_holder { holder_amp } else { ally_amp };
+                        if add_as > 0.0 {
+                            unit_mods[u_idx].add_modifier(StatModifier {
+                                kind: StatKind::AsPct,
+                                value: add_as,
+                            });
+                        }
+                        if add_amp > 0.0 {
+                            unit_mods[u_idx].add_modifier(StatModifier {
+                                kind: StatKind::DmgAmpPct,
+                                value: add_amp,
+                            });
+                        }
+                        if is_holder && holder_mps > 0.0 {
+                            if let Some(u) = snapshot.unit_mut(rec.unit_id) {
+                                u.base.mana_per_sec += holder_mps;
+                            }
+                        }
+                        push_trig(
+                            snapshot,
+                            unit_trigger_seq,
+                            effects,
+                            u_idx,
+                            rec.unit_id,
+                            TriggerEventKind::OnPeriodic { interval_sec: 3.0 },
+                            0.0,
+                            0,
+                            None,
+                            TriggerAction::ApplyHeal {
+                                target: TriggerTarget::SelfUnit,
+                                base: 0.0,
+                                max_hp_ratio: heal_pct,
+                                ap_ratio: 0.0,
+                            },
+                            "trait `DA_OceanSong19`",
+                        )?;
                     }
                     continue;
                 }

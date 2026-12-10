@@ -578,7 +578,7 @@
     },
     "spell": {
       "name": "Spotlight",
-      "mana_lock_sec": 0.8,
+      "mana_lock_sec": 0.95,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -591,16 +591,16 @@
           4207.5
         ],
         "magicdamagecalc3_0": [
-          231.2,
-          346.8,
-          1870.0,
-          2890.0
+          190.4,
+          285.6,
+          1540.0,
+          2380.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.35
+          "duration_sec": 0.65
         },
         {
           "op": "DealDamage",
@@ -618,8 +618,8 @@
           "op": "DealDamageMulti",
           "mode": "NearestEnemiesToTarget",
           "anchor": "CurrentTarget",
-          "max_targets": 4,
-          "radius_hex": 2.1,
+          "max_targets": 8,
+          "radius_hex": 2.2,
           "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
@@ -686,10 +686,10 @@
           850.0
         ],
         "magicdamagecalc1_0": [
-          100.0,
-          150.0,
-          240.0,
-          410.0
+          122.0,
+          183.0,
+          292.8,
+          500.2
         ],
         "stun": [
           1.25,
@@ -713,8 +713,12 @@
           "duration_sec": 0.3
         },
         {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToCaster",
+          "anchor": "CurrentTarget",
+          "max_targets": 4,
+          "radius_hex": 4.5,
+          "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -723,49 +727,11 @@
               "scale": "ApPct"
             }
           ],
-          "speed_hex_per_sec": 18.0,
-          "homing": true,
-          "aoe_radius_hex": 2.5
-        },
-        {
-          "op": "ApplyBuff",
-          "target": "CurrentTarget",
-          "effect_tag": "stun",
-          "policy": {
-            "policy": "CrowdControlEnvelope"
-          },
-          "kind": {
+          "heal_pct_of_raw": 0.0,
+          "apply_cc": {
             "kind": "CrowdControl"
           },
-          "duration_sec": {
-            "var": "stun"
-          }
-        },
-        {
-          "op": "ApplyBuff",
-          "target": "NearestEnemy",
-          "effect_tag": "amumu_stun2",
-          "policy": {
-            "policy": "CrowdControlEnvelope"
-          },
-          "kind": {
-            "kind": "CrowdControl"
-          },
-          "duration_sec": {
-            "var": "stun"
-          }
-        },
-        {
-          "op": "ApplyBuff",
-          "target": "LowestHpEnemy",
-          "effect_tag": "amumu_stun3",
-          "policy": {
-            "policy": "CrowdControlEnvelope"
-          },
-          "kind": {
-            "kind": "CrowdControl"
-          },
-          "duration_sec": {
+          "cc_duration_sec": {
             "var": "stun"
           }
         }
@@ -826,10 +792,10 @@
           700.0
         ],
         "magicdamagecalc1_0": [
-          92.0,
-          138.0,
-          207.0,
-          350.75
+          80.0,
+          120.0,
+          180.0,
+          305.0
         ]
       },
       "steps": [
@@ -846,14 +812,14 @@
         },
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.28
         },
         {
           "op": "DealDamageMulti",
           "mode": "NearestEnemiesToTarget",
           "anchor": "CurrentTarget",
           "max_targets": 3,
-          "radius_hex": 1.7,
+          "radius_hex": 1.8,
           "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
@@ -863,35 +829,12 @@
               "scale": "ApPct"
             }
           ],
-          "heal_pct_of_raw": 0.0
-        },
-        {
-          "op": "ApplyBuff",
-          "target": "CurrentTarget",
-          "effect_tag": "burn_standard",
-          "policy": {
-            "policy": "ExclusiveStrongestActive",
-            "group": 3
-          },
-          "kind": {
+          "heal_pct_of_raw": 0.0,
+          "apply_cc": {
             "kind": "Burn",
-            "dps_pct_max_hp": 0.015
+            "dps_pct_max_hp": 0.01
           },
-          "duration_sec": 4.5
-        },
-        {
-          "op": "ApplyBuff",
-          "target": "NearestEnemy",
-          "effect_tag": "burn_standard",
-          "policy": {
-            "policy": "ExclusiveStrongestActive",
-            "group": 3
-          },
-          "kind": {
-            "kind": "Burn",
-            "dps_pct_max_hp": 0.015
-          },
-          "duration_sec": 4.5
+          "cc_duration_sec": 4.0
         },
         {
           "op": "ApplyBuff",
@@ -904,7 +847,7 @@
             "kind": "GrievousWounds",
             "ratio": 0.33
           },
-          "duration_sec": 4.5
+          "duration_sec": 4.0
         },
         {
           "op": "ApplyBuff",
@@ -917,7 +860,7 @@
             "kind": "GrievousWounds",
             "ratio": 0.33
           },
-          "duration_sec": 4.5
+          "duration_sec": 4.0
         }
       ]
     },
@@ -1220,33 +1163,37 @@
     },
     "spell": {
       "name": "Between Worlds Apart",
-      "mana_lock_sec": 0.8,
+      "mana_lock_sec": 0.95,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc2_0": [
-          390.4,
-          585.6,
-          2440.0,
-          4148.0
+          352.0,
+          528.0,
+          2200.0,
+          3740.0
         ],
         "magicdamagecalc1_0": [
-          118.75,
-          181.25,
-          1875.0,
-          1050.0
+          90.25,
+          137.75,
+          1425.0,
+          798.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.3
+          "duration_sec": 0.75
         },
         {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "HighestHpEnemies",
+          "anchor": "CurrentTarget",
+          "max_targets": 2,
+          "radius_hex": 20.0,
+          "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -1255,26 +1202,15 @@
               "scale": "ApPct"
             }
           ],
-          "speed_hex_per_sec": 20.0,
-          "homing": true
+          "heal_pct_of_raw": 0.0
         },
         {
-          "op": "SpawnProjectile",
-          "target": "FarthestEnemy",
-          "damage_type": "Magic",
-          "source_tag": "Spell",
-          "formula": [
-            {
-              "var": "magicdamagecalc2_0",
-              "scale": "ApPct"
-            }
-          ],
-          "speed_hex_per_sec": 20.0,
-          "homing": true
-        },
-        {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "FarthestLineThrough",
+          "anchor": "CurrentTarget",
+          "max_targets": 6,
+          "radius_hex": 1.85,
+          "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -1283,9 +1219,7 @@
               "scale": "ApPct"
             }
           ],
-          "speed_hex_per_sec": 20.0,
-          "homing": true,
-          "aoe_radius_hex": 1.6
+          "heal_pct_of_raw": 0.0
         }
       ]
     },
@@ -1330,23 +1264,23 @@
     },
     "spell": {
       "name": "Come Chime With Me",
-      "mana_lock_sec": 0.7,
+      "mana_lock_sec": 0.75,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc1_0": [
-          307.4,
-          464.0,
-          800.4,
-          1363.0
+          286.2,
+          432.0,
+          745.2,
+          1269.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.3
+          "duration_sec": 0.42
         },
         {
           "op": "DealDamageMulti",
@@ -1354,7 +1288,7 @@
           "anchor": "CurrentTarget",
           "max_targets": 5,
           "radius_hex": 1.35,
-          "falloff_per_target": 0.84,
+          "falloff_per_target": 0.76,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -1580,8 +1514,12 @@
           "duration_sec": 0.3
         },
         {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToCaster",
+          "anchor": "CurrentTarget",
+          "max_targets": 3,
+          "radius_hex": 1.35,
+          "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -1590,9 +1528,7 @@
               "scale": "ApPct"
             }
           ],
-          "speed_hex_per_sec": 20.0,
-          "homing": true,
-          "aoe_radius_hex": 1.5
+          "heal_pct_of_raw": 0.0
         },
         {
           "op": "ApplyBuff",
@@ -1798,6 +1734,12 @@
           90.0,
           135.0,
           230.0
+        ],
+        "camille_hook_ad": [
+          2.0,
+          2.0,
+          2.074,
+          2.337
         ]
       },
       "steps": [
@@ -1838,9 +1780,11 @@
             "target": "NearestEnemy",
             "effect_tag": "camille_hook",
             "damage_type": "Physical",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
-            "ad_ratio": 2.0,
+            "ad_ratio": {
+              "var": "camille_hook_ad"
+            },
             "ap_ratio": 0.0,
             "max_hp_ratio": 0.0,
             "can_crit": false,
@@ -1901,16 +1845,16 @@
           3.7059
         ],
         "physicaldamagecalc2_0_genericcalc2_0": [
-          5.25,
-          8.75,
-          12.25,
-          21.0
+          6.6,
+          11.0,
+          15.4,
+          26.4
         ],
         "physicaldamagecalc2_1_genericcalc1_0": [
-          0.9722,
-          0.9852,
-          1.037,
-          1.05
+          1.2222,
+          1.2385,
+          1.3037,
+          1.32
         ]
       },
       "steps": [
@@ -1996,7 +1940,7 @@
     },
     "spell": {
       "name": "Big Business",
-      "mana_lock_sec": 1.2,
+      "mana_lock_sec": 1.1,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -2025,6 +1969,18 @@
           16.0,
           50.0,
           50.0
+        ],
+        "mundo_flat": [
+          50.0,
+          75.0,
+          1000.0,
+          2000.0
+        ],
+        "mundo_hp": [
+          0.03,
+          0.03,
+          0.5,
+          0.5
         ]
       },
       "steps": [
@@ -2041,8 +1997,8 @@
         },
         {
           "op": "SpawnZone",
-          "target": "CurrentTarget",
-          "radius_hex": 1.6,
+          "target": "Self",
+          "radius_hex": 1.8,
           "duration_sec": 4.5,
           "tick_interval_sec": 1.0,
           "damage_type": "Magic",
@@ -2058,7 +2014,7 @@
             }
           ],
           "is_friendly": false,
-          "effect_tag": null
+          "effect_tag": "mundo_zone"
         }
       ]
     },
@@ -2074,15 +2030,23 @@
             "target": "EventOther",
             "effect_tag": "mundo_pumped",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
-            "base": 35.0,
+            "source_tag": "Spell",
+            "base": {
+              "var": "mundo_flat"
+            },
             "ad_ratio": 0.0,
             "ap_ratio": 0.0,
-            "max_hp_ratio": 0.025,
+            "max_hp_ratio": {
+              "var": "mundo_hp"
+            },
             "can_crit": false,
             "bypass_shields": false
           }
-        ]
+        ],
+        "icd": {
+          "for_periodic_only": false,
+          "duration_sec": 1.2
+        }
       }
     ]
   },
@@ -2125,7 +2089,7 @@
     },
     "spell": {
       "name": "Turn Back Time",
-      "mana_lock_sec": 0.8,
+      "mana_lock_sec": 0.65,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -2144,10 +2108,10 @@
           0.28
         ],
         "magicdamagecalc1_0": [
-          280.6,
-          420.9,
-          823.5,
-          1403.0
+          322.0,
+          483.0,
+          945.0,
+          1610.0
         ]
       },
       "steps": [
@@ -2174,12 +2138,8 @@
           "duration_sec": 0.25
         },
         {
-          "op": "DealDamageMulti",
-          "mode": "NearestEnemiesToTarget",
-          "anchor": "CurrentTarget",
-          "max_targets": 2,
-          "radius_hex": 1.5,
-          "falloff_per_target": 0.65,
+          "op": "DealDamage",
+          "target": "CurrentTarget",
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -2187,13 +2147,7 @@
               "var": "magicdamagecalc1_0",
               "scale": "ApPct"
             }
-          ],
-          "heal_pct_of_raw": 0.0,
-          "apply_cc": {
-            "kind": "ManaReave",
-            "pct": 0.25
-          },
-          "cc_duration_sec": 4.0
+          ]
         }
       ]
     },
@@ -2257,10 +2211,10 @@
           470.0
         ],
         "magicdamagecalc1_0": [
-          90.0,
-          135.0,
-          200.0,
-          345.0
+          121.5,
+          182.25,
+          270.0,
+          465.75
         ]
       },
       "steps": [
@@ -2505,35 +2459,35 @@
     },
     "spell": {
       "name": "Bite the Bullet",
-      "mana_lock_sec": 0.95,
+      "mana_lock_sec": 0.85,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          4.0,
-          4.0,
-          4.0889,
-          5.2333
+          4.6,
+          4.6,
+          4.7022,
+          6.0183
         ],
         "physicaldamagecalc1_1": [
-          24.0,
-          36.0,
-          56.0,
-          96.0
+          27.6,
+          41.4,
+          64.4,
+          110.4
         ],
         "physicaldamagecalc2_0_physicaldamagecalc1_0": [
-          1.32,
-          1.32,
-          1.3493,
-          1.727
+          1.485,
+          1.485,
+          1.518,
+          1.9429
         ],
         "physicaldamagecalc2_0_physicaldamagecalc1_1": [
-          7.92,
-          11.88,
-          18.48,
-          31.68
+          8.91,
+          13.365,
+          20.79,
+          35.64
         ]
       },
       "steps": [
@@ -2576,7 +2530,7 @@
           ],
           "speed_hex_per_sec": 18.0,
           "homing": true,
-          "aoe_radius_hex": 1.2
+          "aoe_radius_hex": 1.35
         }
       ]
     },
@@ -2621,7 +2575,7 @@
     },
     "spell": {
       "name": "Blow Up a Storm",
-      "mana_lock_sec": 0.9,
+      "mana_lock_sec": 0.95,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -2640,16 +2594,10 @@
           700.0
         ],
         "magicdamagecalc1_0": [
-          134.4,
-          201.6,
-          336.0,
-          560.0
-        ],
-        "galio_pulse": [
-          45.0,
-          70.0,
-          115.0,
-          180.0
+          120.0,
+          180.0,
+          300.0,
+          500.0
         ]
       },
       "steps": [
@@ -2668,28 +2616,31 @@
         },
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.3
         },
         {
-          "op": "DealDamageMulti",
-          "mode": "NearestEnemiesToCaster",
-          "anchor": "CurrentTarget",
-          "max_targets": 3,
-          "radius_hex": 1.8,
-          "falloff_per_target": 1.0,
-          "damage_type": "Magic",
-          "source_tag": "Spell",
-          "formula": [
-            {
-              "var": "galio_pulse",
-              "scale": "ApPct"
-            }
-          ],
-          "heal_pct_of_raw": 0.0,
-          "apply_cc": {
+          "op": "ApplyBuff",
+          "target": "NearestEnemy",
+          "effect_tag": "galio_taunt",
+          "policy": {
+            "policy": "CrowdControlEnvelope"
+          },
+          "kind": {
             "kind": "Taunt"
           },
-          "cc_duration_sec": 2.0
+          "duration_sec": 2.0
+        },
+        {
+          "op": "ApplyBuff",
+          "target": "CurrentTarget",
+          "effect_tag": "galio_taunt",
+          "policy": {
+            "policy": "CrowdControlEnvelope"
+          },
+          "kind": {
+            "kind": "Taunt"
+          },
+          "duration_sec": 2.0
         },
         {
           "op": "SpawnProjectile",
@@ -2760,7 +2711,7 @@
     },
     "spell": {
       "name": "Sword of Truth",
-      "mana_lock_sec": 0.9,
+      "mana_lock_sec": 0.8,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -2779,10 +2730,10 @@
           2000.0
         ],
         "physicaldamagecalc1_0": [
-          1.1667,
-          1.1667,
-          20.7407,
-          5.6667
+          1.4583,
+          1.4583,
+          25.9259,
+          7.0833
         ]
       },
       "steps": [
@@ -2799,11 +2750,15 @@
         },
         {
           "op": "Wait",
-          "duration_sec": 0.3
+          "duration_sec": 0.28
         },
         {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "FarthestLineThrough",
+          "anchor": "CurrentTarget",
+          "max_targets": 4,
+          "radius_hex": 1.5,
+          "falloff_per_target": 1.0,
           "damage_type": "Physical",
           "source_tag": "Spell",
           "formula": [
@@ -2812,9 +2767,7 @@
               "scale": "AdRatio"
             }
           ],
-          "speed_hex_per_sec": 18.0,
-          "homing": true,
-          "aoe_radius_hex": 1.5
+          "heal_pct_of_raw": 0.0
         },
         {
           "op": "ApplyBuff",
@@ -2993,16 +2946,16 @@
           340.0
         ],
         "magicdamagecalc1_0": [
-          0.111,
-          0.111,
-          0.111,
-          0.111
+          0.054,
+          0.054,
+          0.054,
+          0.054
         ],
         "magicdamagecalc1_1": [
-          111.0,
-          148.0,
-          185.0,
-          314.5
+          54.0,
+          72.0,
+          90.0,
+          153.0
         ]
       },
       "steps": [
@@ -3022,11 +2975,13 @@
           "duration_sec": 0.3
         },
         {
-          "op": "DealDamage",
-          "target": "CurrentTarget",
-          "damage_type": "Magic",
-          "source_tag": "Spell",
-          "formula": [
+          "op": "EmpowerAttacks",
+          "duration_sec": 5.0,
+          "max_attacks": 0,
+          "extra_targets": 0,
+          "aa_mult": 1.0,
+          "bonus_damage_type": "Magic",
+          "bonus_formula": [
             {
               "var": "magicdamagecalc1_0",
               "scale": "CasterMaxHpRatio"
@@ -3080,23 +3035,23 @@
     },
     "spell": {
       "name": "Left Hand Free",
-      "mana_lock_sec": 1.0,
+      "mana_lock_sec": 0.85,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          1.2847,
-          1.2847,
-          3.3137,
-          3.3987
+          1.4824,
+          1.4824,
+          3.8235,
+          3.9216
         ],
         "physicaldamagecalc1_1": [
-          13.0,
-          18.2,
-          91.0,
-          221.0
+          15.0,
+          21.0,
+          105.0,
+          255.0
         ]
       },
       "steps": [
@@ -3112,38 +3067,48 @@
             "stat": "AsPct",
             "value": 1.25
           },
-          "duration_sec": 2.5
+          "duration_sec": 3.0
         },
         {
-          "op": "RepeatSteps",
-          "times": 2,
-          "interval_sec": 0.4,
-          "body": [
+          "op": "Wait",
+          "duration_sec": 0.18
+        },
+        {
+          "op": "EmpowerAttacks",
+          "duration_sec": 3.5,
+          "max_attacks": 2,
+          "extra_targets": 1,
+          "aa_mult": 0.0,
+          "bonus_damage_type": "Physical",
+          "bonus_formula": [
             {
-              "op": "SpawnProjectile",
-              "target": "CurrentTarget",
-              "damage_type": "Physical",
-              "source_tag": "Spell",
-              "formula": [
-                {
-                  "var": "physicaldamagecalc1_0",
-                  "scale": "AdRatio"
-                },
-                {
-                  "var": "physicaldamagecalc1_1",
-                  "scale": "ApPct"
-                }
-              ],
-              "speed_hex_per_sec": 20.0,
-              "homing": true,
-              "aoe_radius_hex": 1.2
+              "var": "physicaldamagecalc1_0",
+              "scale": "AdRatio"
+            },
+            {
+              "var": "physicaldamagecalc1_1",
+              "scale": "ApPct"
             }
           ]
         }
       ]
     },
     "innate_modifiers": [],
-    "passives": []
+    "passives": [
+      {
+        "event": {
+          "event": "OnKill"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 15.0,
+            "apply_mana_amp": true
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "DA_Gwen19",
@@ -3206,6 +3171,12 @@
           1144.0,
           7040.0,
           87999.12
+        ],
+        "gwen_aa_ap": [
+          82.0,
+          125.0,
+          1500.0,
+          19998.0
         ]
       },
       "steps": [
@@ -3256,10 +3227,12 @@
             "target": "EventOther",
             "effect_tag": "gwen_aa_snip",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 115.0,
+            "ap_ratio": {
+              "var": "gwen_aa_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -3319,10 +3292,10 @@
           900.0
         ],
         "magicdamagecalc1_0": [
-          72.0,
-          108.0,
-          162.0,
-          276.0
+          74.4,
+          111.6,
+          167.4,
+          285.2
         ]
       },
       "steps": [
@@ -3340,8 +3313,12 @@
           "duration_sec": 0.3
         },
         {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "FarthestLineThrough",
+          "anchor": "CurrentTarget",
+          "max_targets": 2,
+          "radius_hex": 0.95,
+          "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -3350,9 +3327,7 @@
               "scale": "ApPct"
             }
           ],
-          "speed_hex_per_sec": 18.0,
-          "homing": true,
-          "aoe_radius_hex": 1.3
+          "heal_pct_of_raw": 0.0
         }
       ]
     },
@@ -3404,23 +3379,23 @@
     },
     "spell": {
       "name": "Hymn of the Heaven's Gale",
-      "mana_lock_sec": 0.8,
+      "mana_lock_sec": 0.9,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc2_0": [
-          155.0,
-          250.0,
-          9999.0,
-          20000.0
+          173.6,
+          280.0,
+          11198.88,
+          22400.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.75
         },
         {
           "op": "SpawnProjectile",
@@ -3435,7 +3410,7 @@
           ],
           "speed_hex_per_sec": 18.0,
           "homing": true,
-          "aoe_radius_hex": 1.5
+          "aoe_radius_hex": 1.6
         },
         {
           "op": "SpawnProjectile",
@@ -3509,7 +3484,7 @@
     },
     "spell": {
       "name": "Instant Crush",
-      "mana_lock_sec": 0.6,
+      "mana_lock_sec": 0.65,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -3520,6 +3495,12 @@
           300.0,
           480.0,
           816.0
+        ],
+        "magicdamagecalc2_0": [
+          50.0,
+          75.0,
+          115.0,
+          200.0
         ],
         "jax_heal": [
           40.0,
@@ -3550,6 +3531,23 @@
               "scale": "ApPct"
             }
           ]
+        },
+        {
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToCaster",
+          "anchor": "CurrentTarget",
+          "max_targets": 2,
+          "radius_hex": 3.5,
+          "falloff_per_target": 1.0,
+          "damage_type": "Magic",
+          "source_tag": "Spell",
+          "formula": [
+            {
+              "var": "magicdamagecalc2_0",
+              "scale": "ApPct"
+            }
+          ],
+          "heal_pct_of_raw": 0.0
         },
         {
           "op": "ApplyHeal",
@@ -3644,6 +3642,12 @@
           1.8,
           7.44,
           18.33
+        ],
+        "jhin_violin_ad": [
+          2.02,
+          2.05,
+          4.6,
+          6.0
         ]
       },
       "steps": [
@@ -3709,9 +3713,11 @@
             "target": "EventOther",
             "effect_tag": "jhin_violin",
             "damage_type": "Physical",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
-            "ad_ratio": 2.75,
+            "ad_ratio": {
+              "var": "jhin_violin_ad"
+            },
             "ap_ratio": 0.0,
             "max_hp_ratio": 0.0,
             "can_crit": false,
@@ -3765,23 +3771,47 @@
     },
     "spell": {
       "name": "Boom Boom POW POW",
-      "mana_lock_sec": 1.1,
+      "mana_lock_sec": 1.0,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
-        "physicaldamagecalc1_0": [
-          1.4464,
-          1.4444,
-          5.1852,
-          7.1111
+        "jinx_pri_ad": [
+          2.1,
+          2.1,
+          7.45,
+          10.2
         ],
-        "physicaldamagecalc1_1": [
-          11.1,
-          16.65,
-          55.5,
-          92.5
+        "jinx_pri_adas": [
+          0.57,
+          0.57,
+          2.02,
+          2.78
+        ],
+        "jinx_pri_ap": [
+          16.0,
+          24.0,
+          80.0,
+          132.0
+        ],
+        "jinx_aoe_ad": [
+          0.23,
+          0.23,
+          0.83,
+          1.14
+        ],
+        "jinx_aoe_adas": [
+          0.064,
+          0.064,
+          0.226,
+          0.31
+        ],
+        "jinx_aoe_ap": [
+          1.8,
+          2.7,
+          9.0,
+          15.0
         ]
       },
       "steps": [
@@ -3791,8 +3821,8 @@
         },
         {
           "op": "RepeatSteps",
-          "times": 8,
-          "interval_sec": 0.12,
+          "times": 4,
+          "interval_sec": 0.2,
           "body": [
             {
               "op": "SpawnProjectile",
@@ -3801,16 +3831,45 @@
               "source_tag": "Spell",
               "formula": [
                 {
-                  "var": "physicaldamagecalc1_0",
+                  "var": "jinx_pri_ad",
                   "scale": "AdRatio"
                 },
                 {
-                  "var": "physicaldamagecalc1_1",
+                  "var": "jinx_pri_adas",
+                  "scale": "AdTimesAsRatio"
+                },
+                {
+                  "var": "jinx_pri_ap",
                   "scale": "ApPct"
                 }
               ],
               "speed_hex_per_sec": 20.0,
               "homing": true
+            },
+            {
+              "op": "DealDamageMulti",
+              "mode": "NearestEnemiesToTarget",
+              "anchor": "CurrentTarget",
+              "max_targets": 3,
+              "radius_hex": 2.2,
+              "falloff_per_target": 1.0,
+              "damage_type": "Physical",
+              "source_tag": "Spell",
+              "formula": [
+                {
+                  "var": "jinx_aoe_ad",
+                  "scale": "AdRatio"
+                },
+                {
+                  "var": "jinx_aoe_adas",
+                  "scale": "AdTimesAsRatio"
+                },
+                {
+                  "var": "jinx_aoe_ap",
+                  "scale": "ApPct"
+                }
+              ],
+              "heal_pct_of_raw": 0.0
             }
           ]
         }
@@ -3862,7 +3921,20 @@
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
-      "vars": {},
+      "vars": {
+        "kaisa_m_ad": [
+          1.44,
+          1.47,
+          1.64,
+          2.0
+        ],
+        "kaisa_m_ap": [
+          8.0,
+          12.0,
+          20.0,
+          34.0
+        ]
+      },
       "steps": [
         {
           "op": "Wait",
@@ -3898,10 +3970,14 @@
             "target": "EventOther",
             "effect_tag": "kaisa_missiles",
             "damage_type": "Physical",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
-            "ad_ratio": 1.65,
-            "ap_ratio": 10.0,
+            "ad_ratio": {
+              "var": "kaisa_m_ad"
+            },
+            "ap_ratio": {
+              "var": "kaisa_m_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -3948,40 +4024,29 @@
     },
     "spell": {
       "name": "Requiem",
-      "mana_lock_sec": 0.85,
+      "mana_lock_sec": 1.05,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc1_0": [
-          431.2,
-          646.8,
-          980.0,
-          1666.0
+          440.0,
+          660.0,
+          1000.0,
+          1700.0
         ],
         "karthus_recast": [
-          51.744,
-          77.616,
-          117.6,
-          199.92
-        ],
-        "karthus_refund": [
-          35.0,
-          35.0,
-          35.0,
-          35.0
+          61.6,
+          92.4,
+          140.0,
+          238.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.42
-        },
-        {
-          "op": "SetNumReg",
-          "reg": 0,
-          "value": 0.0
+          "duration_sec": 0.8
         },
         {
           "op": "DealDamage",
@@ -3993,8 +4058,7 @@
               "var": "magicdamagecalc1_0",
               "scale": "ApPct"
             }
-          ],
-          "on_kill_inc_reg": 0
+          ]
         },
         {
           "op": "DealDamageMulti",
@@ -4011,15 +4075,7 @@
               "scale": "ApPct"
             }
           ],
-          "heal_pct_of_raw": 0.0,
-          "on_kill_inc_reg": 0
-        },
-        {
-          "op": "GrantManaFromReg",
-          "target": "Self",
-          "reg": 0,
-          "multiply_var": "karthus_refund",
-          "apply_mana_amp": false
+          "heal_pct_of_raw": 0.0
         }
       ]
     },
@@ -4181,6 +4237,12 @@
           252.0,
           1920.0,
           3200.0
+        ],
+        "kayle_aa_ap": [
+          45.0,
+          67.0,
+          500.0,
+          600.0
         ]
       },
       "steps": [
@@ -4243,10 +4305,12 @@
             "target": "EventOther",
             "effect_tag": "kayle_aa",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 55.0,
+            "ap_ratio": {
+              "var": "kayle_aa_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -4394,10 +4458,10 @@
           24.0
         ],
         "magicdamagecalc1_0": [
-          43.2,
-          64.8,
-          108.0,
-          180.0
+          37.2,
+          55.8,
+          93.0,
+          155.0
         ]
       },
       "steps": [
@@ -4702,41 +4766,53 @@
     },
     "spell": {
       "name": "Celestial Combo To Impress The Heavens",
-      "mana_lock_sec": 0.95,
+      "mana_lock_sec": 1.0,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          3.0625,
-          3.2667,
-          57.75,
-          38.5
+          2.9167,
+          3.1111,
+          55.0,
+          36.6667
         ],
         "physicaldamagecalc1_1": [
-          15.75,
-          21.0,
-          693.0,
-          693.0
+          15.0,
+          20.0,
+          660.0,
+          660.0
         ],
         "physicaldamagecalc2_0_physicaldamagecalc1_0": [
-          4.1344,
-          4.41,
-          77.9625,
-          51.975
+          3.9375,
+          4.2,
+          74.25,
+          49.5
         ],
         "physicaldamagecalc2_0_physicaldamagecalc1_1": [
-          21.2625,
-          28.35,
-          935.55,
-          935.55
+          20.25,
+          27.0,
+          891.0,
+          891.0
+        ],
+        "physicaldamagecalc3_0_physicaldamagecalc1_0": [
+          3.2812,
+          3.5,
+          61.875,
+          41.25
+        ],
+        "physicaldamagecalc3_0_physicaldamagecalc1_1": [
+          16.875,
+          22.5,
+          742.5,
+          742.5
         ],
         "leesin_true_ad": [
-          0.95,
-          1.05,
-          12.0,
-          15.0
+          1.5,
+          1.75,
+          18.0,
+          22.0
         ]
       },
       "steps": [
@@ -4750,7 +4826,7 @@
           "anchor": "CurrentTarget",
           "max_targets": 4,
           "radius_hex": 1.9,
-          "falloff_per_target": 0.65,
+          "falloff_per_target": 0.55,
           "damage_type": "Physical",
           "source_tag": "Spell",
           "formula": [
@@ -4770,8 +4846,12 @@
           "duration_sec": 0.2
         },
         {
-          "op": "DealDamage",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToTarget",
+          "anchor": "CurrentTarget",
+          "max_targets": 3,
+          "radius_hex": 1.4,
+          "falloff_per_target": 0.5,
           "damage_type": "Physical",
           "source_tag": "Spell",
           "formula": [
@@ -4783,13 +4863,30 @@
               "var": "physicaldamagecalc2_0_physicaldamagecalc1_1",
               "scale": "ApPct"
             }
-          ]
+          ],
+          "heal_pct_of_raw": 0.0
         },
         {
           "op": "KnockbackTarget",
           "target": "CurrentTarget",
           "distance_hex": 1,
           "stun_sec": 1.0
+        },
+        {
+          "op": "DealDamage",
+          "target": "CurrentTarget",
+          "damage_type": "Physical",
+          "source_tag": "Spell",
+          "formula": [
+            {
+              "var": "physicaldamagecalc3_0_physicaldamagecalc1_0",
+              "scale": "AdRatio"
+            },
+            {
+              "var": "physicaldamagecalc3_0_physicaldamagecalc1_1",
+              "scale": "ApPct"
+            }
+          ]
         },
         {
           "op": "DealDamage",
@@ -4847,7 +4944,7 @@
     },
     "spell": {
       "name": "Coordinated Light Show",
-      "mana_lock_sec": 1.0,
+      "mana_lock_sec": 1.05,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -4860,10 +4957,10 @@
           3500.0
         ],
         "magicdamagecalc1_0": [
-          70.0,
-          105.0,
-          2100.0,
-          3570.0
+          58.5,
+          87.75,
+          1755.0,
+          2983.5
         ]
       },
       "steps": [
@@ -4879,13 +4976,21 @@
           "effect_tag": "leona_shield"
         },
         {
+          "op": "Wait",
+          "duration_sec": 0.28
+        },
+        {
           "op": "RepeatSteps",
-          "times": 5,
-          "interval_sec": 0.12,
+          "times": 3,
+          "interval_sec": 0.2,
           "body": [
             {
-              "op": "SpawnProjectile",
-              "target": "CurrentTarget",
+              "op": "DealDamageMulti",
+              "mode": "NearestEnemiesToCaster",
+              "anchor": "CurrentTarget",
+              "max_targets": 2,
+              "radius_hex": 2.0,
+              "falloff_per_target": 1.0,
               "damage_type": "Magic",
               "source_tag": "Spell",
               "formula": [
@@ -4894,8 +4999,7 @@
                   "scale": "ApPct"
                 }
               ],
-              "speed_hex_per_sec": 20.0,
-              "homing": true
+              "heal_pct_of_raw": 0.0
             }
           ]
         },
@@ -5063,7 +5167,7 @@
     },
     "spell": {
       "name": "Pursue Sin (The Soul Nail Song)",
-      "mana_lock_sec": 0.85,
+      "mana_lock_sec": 0.8,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -5080,12 +5184,18 @@
           185.0,
           2500.0,
           4250.0
+        ],
+        "locke_aa_ap": [
+          50.0,
+          75.0,
+          500.0,
+          850.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.35
         },
         {
           "op": "SpawnProjectile",
@@ -5131,7 +5241,7 @@
           "kind": {
             "kind": "Stat",
             "stat": "VulnerablePct",
-            "value": 0.08
+            "value": 0.25
           },
           "duration_sec": 8.0
         }
@@ -5154,10 +5264,12 @@
             "target": "EventOther",
             "effect_tag": "locke_aa",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 55.0,
+            "ap_ratio": {
+              "var": "locke_aa_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -5205,34 +5317,34 @@
     },
     "spell": {
       "name": "Relentless Pursuit",
-      "mana_lock_sec": 1.15,
+      "mana_lock_sec": 0.95,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          2.76,
-          2.76,
-          2.7941,
-          3.5778
+          3.0,
+          3.0,
+          3.037,
+          3.8889
         ],
         "physicaldamagecalc1_1": [
-          7.36,
-          11.04,
-          16.56,
-          28.52
+          8.0,
+          12.0,
+          18.0,
+          31.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.55
+          "duration_sec": 0.45
         },
         {
           "op": "RepeatSteps",
           "times": 2,
-          "interval_sec": 0.15,
+          "interval_sec": 0.14,
           "body": [
             {
               "op": "SpawnProjectile",
@@ -5303,7 +5415,7 @@
     },
     "spell": {
       "name": "Hype Girl",
-      "mana_lock_sec": 0.7,
+      "mana_lock_sec": 0.85,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -5316,10 +5428,10 @@
           388.6
         ],
         "magicdamagecalc2_0": [
-          60.0,
-          90.0,
-          135.0,
-          225.0
+          78.0,
+          117.0,
+          175.5,
+          292.5
         ]
       },
       "steps": [
@@ -5331,6 +5443,10 @@
           "ap_ratio": {
             "var": "healthcalc1_ap"
           }
+        },
+        {
+          "op": "Wait",
+          "duration_sec": 0.5
         },
         {
           "op": "ApplyBuff",
@@ -5359,7 +5475,7 @@
           ],
           "speed_hex_per_sec": 18.0,
           "homing": true,
-          "aoe_radius_hex": 1.4
+          "aoe_radius_hex": 1.5
         }
       ]
     },
@@ -5404,17 +5520,17 @@
     },
     "spell": {
       "name": "Lux Lux Beam!",
-      "mana_lock_sec": 0.9,
+      "mana_lock_sec": 0.85,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
-        "magicdamagecalc1_0": [
-          300.0,
-          450.0,
-          675.0,
-          1150.0
+        "lux_pri_net": [
+          170.0,
+          255.0,
+          380.0,
+          640.0
         ],
         "magicdamagecalc2_0": [
           160.0,
@@ -5426,25 +5542,27 @@
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.3
+          "duration_sec": 0.75
         },
         {
-          "op": "SpawnProjectile",
+          "op": "DealDamage",
           "target": "CurrentTarget",
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
             {
-              "var": "magicdamagecalc1_0",
+              "var": "lux_pri_net",
               "scale": "ApPct"
             }
-          ],
-          "speed_hex_per_sec": 22.0,
-          "homing": true
+          ]
         },
         {
-          "op": "SpawnProjectile",
-          "target": "NearestEnemy",
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToTarget",
+          "anchor": "CurrentTarget",
+          "max_targets": 2,
+          "radius_hex": 4.0,
+          "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -5453,8 +5571,7 @@
               "scale": "ApPct"
             }
           ],
-          "speed_hex_per_sec": 22.0,
-          "homing": true
+          "heal_pct_of_raw": 0.0
         }
       ]
     },
@@ -5513,23 +5630,23 @@
     },
     "spell": {
       "name": "Forbidden Cacophony",
-      "mana_lock_sec": 1.9,
+      "mana_lock_sec": 1.45,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc1_0": [
-          68.75,
-          103.75,
-          165.0,
-          280.5
+          79.75,
+          120.35,
+          191.4,
+          325.38
         ],
         "magicdamagecalc2_0": [
-          36.0,
-          54.0,
-          86.0,
-          153.0
+          39.6,
+          59.4,
+          94.6,
+          168.3
         ]
       },
       "steps": [
@@ -5549,9 +5666,24 @@
           "duration_sec": 4.0
         },
         {
+          "op": "ApplyBuff",
+          "target": "NearestEnemy",
+          "effect_tag": "shred_30",
+          "policy": {
+            "policy": "ExclusiveStrongestActive",
+            "group": 2
+          },
+          "kind": {
+            "kind": "Stat",
+            "stat": "MrPctShred",
+            "value": 0.3
+          },
+          "duration_sec": 4.0
+        },
+        {
           "op": "RepeatSteps",
           "times": 4,
-          "interval_sec": 0.45,
+          "interval_sec": 0.42,
           "body": [
             {
               "op": "DealDamage",
@@ -5566,8 +5698,12 @@
               ]
             },
             {
-              "op": "SpawnProjectile",
-              "target": "CurrentTarget",
+              "op": "DealDamageMulti",
+              "mode": "NearestEnemiesToTarget",
+              "anchor": "CurrentTarget",
+              "max_targets": 4,
+              "radius_hex": 1.8,
+              "falloff_per_target": 1.0,
               "damage_type": "Magic",
               "source_tag": "Spell",
               "formula": [
@@ -5576,11 +5712,13 @@
                   "scale": "ApPct"
                 }
               ],
-              "speed_hex_per_sec": 22.0,
-              "homing": true,
-              "aoe_radius_hex": 1.2
+              "heal_pct_of_raw": 0.0
             }
           ]
+        },
+        {
+          "op": "Wait",
+          "duration_sec": 0.15
         }
       ]
     },
@@ -5625,88 +5763,83 @@
     },
     "spell": {
       "name": "Chain of Blues",
-      "mana_lock_sec": 1.0,
+      "mana_lock_sec": 1.3,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
-        "magicdamagecalc1_0": [
-          95.0,
-          145.0,
-          1000.0,
-          1700.0
+        "mel_volley": [
+          43.0,
+          65.0,
+          850.0,
+          1450.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.22
         },
         {
           "op": "RepeatSteps",
-          "times": 2,
-          "interval_sec": 0.18,
+          "times": 5,
+          "interval_sec": 0.22,
           "body": [
             {
-              "op": "SpawnProjectile",
+              "op": "DealDamageMulti",
+              "mode": "NearestEnemiesToTarget",
+              "anchor": "CurrentTarget",
+              "max_targets": 3,
+              "radius_hex": 8.0,
+              "falloff_per_target": 1.0,
+              "damage_type": "Magic",
+              "source_tag": "Spell",
+              "formula": [
+                {
+                  "var": "mel_volley",
+                  "scale": "ApPct"
+                }
+              ],
+              "heal_pct_of_raw": 0.0
+            },
+            {
+              "op": "ApplyBuff",
               "target": "CurrentTarget",
-              "damage_type": "Magic",
-              "source_tag": "Spell",
-              "formula": [
-                {
-                  "var": "magicdamagecalc1_0",
-                  "scale": "ApPct"
-                }
-              ],
-              "speed_hex_per_sec": 20.0,
-              "homing": true
+              "effect_tag": "mel_blues",
+              "policy": {
+                "policy": "StackCount",
+                "max": 15,
+                "refresh": true
+              },
+              "kind": {
+                "kind": "Stat",
+                "stat": "VulnerablePct",
+                "value": 0.05
+              },
+              "duration_sec": 10.0
             },
             {
-              "op": "SpawnProjectile",
+              "op": "ApplyBuff",
               "target": "NearestEnemy",
-              "damage_type": "Magic",
-              "source_tag": "Spell",
-              "formula": [
-                {
-                  "var": "magicdamagecalc1_0",
-                  "scale": "ApPct"
-                }
-              ],
-              "speed_hex_per_sec": 20.0,
-              "homing": true
-            },
-            {
-              "op": "SpawnProjectile",
-              "target": "LowestHpEnemy",
-              "damage_type": "Magic",
-              "source_tag": "Spell",
-              "formula": [
-                {
-                  "var": "magicdamagecalc1_0",
-                  "scale": "ApPct"
-                }
-              ],
-              "speed_hex_per_sec": 20.0,
-              "homing": true
+              "effect_tag": "mel_blues",
+              "policy": {
+                "policy": "StackCount",
+                "max": 15,
+                "refresh": true
+              },
+              "kind": {
+                "kind": "Stat",
+                "stat": "VulnerablePct",
+                "value": 0.05
+              },
+              "duration_sec": 10.0
             }
           ]
         },
         {
-          "op": "ApplyBuff",
-          "target": "CurrentTarget",
-          "effect_tag": "mel_blues",
-          "policy": {
-            "policy": "StackCount",
-            "max": 4,
-            "refresh": true
-          },
-          "kind": {
-            "kind": "Stat",
-            "stat": "VulnerablePct",
-            "value": 0.06
-          },
-          "duration_sec": 6.0
+          "op": "Wait",
+          "duration_sec": 0.22
         }
       ]
     },
@@ -5751,23 +5884,23 @@
     },
     "spell": {
       "name": "Pinball Wizard",
-      "mana_lock_sec": 0.9,
+      "mana_lock_sec": 0.85,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          1.5882,
-          1.5882,
-          6.3332,
-          35.9964
+          1.8353,
+          1.8353,
+          7.3183,
+          41.5958
         ],
         "physicaldamagecalc1_1": [
-          13.5,
-          22.5,
-          817.2,
-          817.2
+          15.6,
+          26.0,
+          944.32,
+          944.32
         ]
       },
       "steps": [
@@ -5887,7 +6020,7 @@
       "attack_speed": 0.5,
       "attack_windup_ratio": 0.25,
       "range_hex": 1,
-      "aa_damage_type": "Magic",
+      "aa_damage_type": "Physical",
       "aa_projectile_speed_hex": null,
       "crit_rate": 0.25,
       "start_mana": 0.0,
@@ -5908,10 +6041,10 @@
           800.0
         ],
         "magicdamagecalc1_0": [
-          300.0,
-          480.0,
-          3000.0,
-          3000.0
+          354.0,
+          566.4,
+          3540.0,
+          3540.0
         ]
       },
       "steps": [
@@ -5939,9 +6072,13 @@
           "kind": {
             "kind": "Stat",
             "stat": "OmnivampFlat",
-            "value": 0.25
+            "value": 0.2
           },
           "duration_sec": 99.0
+        },
+        {
+          "op": "Wait",
+          "duration_sec": 0.3
         },
         {
           "op": "SpawnProjectile",
@@ -5959,11 +6096,13 @@
           "aoe_radius_hex": 1.8
         },
         {
-          "op": "DealDamage",
-          "target": "CurrentTarget",
-          "damage_type": "Magic",
-          "source_tag": "Spell",
-          "formula": [
+          "op": "EmpowerAttacks",
+          "duration_sec": 99.0,
+          "max_attacks": 0,
+          "extra_targets": 0,
+          "aa_mult": 0.0,
+          "bonus_damage_type": "Magic",
+          "bonus_formula": [
             {
               "var": "magicdamagecalc1_0",
               "scale": "ApPct"
@@ -5973,28 +6112,7 @@
       ]
     },
     "innate_modifiers": [],
-    "passives": [
-      {
-        "event": {
-          "event": "OnBasicAttackHit"
-        },
-        "actions": [
-          {
-            "action": "DealDamage",
-            "target": "EventOther",
-            "effect_tag": "morde_slam",
-            "damage_type": "Magic",
-            "source_tag": "ItemProc",
-            "base": 0.0,
-            "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
-            "max_hp_ratio": 0.0,
-            "can_crit": false,
-            "bypass_shields": false
-          }
-        ]
-      }
-    ]
+    "passives": []
   },
   {
     "id": "DA_Nasus19",
@@ -6065,9 +6183,9 @@
         },
         {
           "op": "SpawnZone",
-          "target": "CurrentTarget",
+          "target": "Self",
           "radius_hex": 2.0,
-          "duration_sec": 3.8,
+          "duration_sec": 5.0,
           "tick_interval_sec": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
@@ -6078,7 +6196,7 @@
             }
           ],
           "is_friendly": false,
-          "effect_tag": null
+          "effect_tag": "nasus_field"
         }
       ]
     },
@@ -6124,23 +6242,23 @@
     },
     "spell": {
       "name": "K/DA Fan Club",
-      "mana_lock_sec": 0.7,
+      "mana_lock_sec": 0.75,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc1_0": [
-          85.4,
-          128.1,
-          189.1,
-          335.5
+          89.6,
+          134.4,
+          198.4,
+          352.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.28
         },
         {
           "op": "RepeatSteps",
@@ -6165,7 +6283,12 @@
         }
       ]
     },
-    "innate_modifiers": [],
+    "innate_modifiers": [
+      {
+        "stat": "ApFlat",
+        "value": 14.0
+      }
+    ],
     "passives": []
   },
   {
@@ -6206,7 +6329,7 @@
     },
     "spell": {
       "name": "Pounce Party/Dance of Life",
-      "mana_lock_sec": 0.85,
+      "mana_lock_sec": 1.15,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -6219,16 +6342,16 @@
           1683.0
         ],
         "magicdamagecalc1_0": [
-          360.0,
-          540.0,
-          3000.0,
-          9999.0
+          306.0,
+          459.0,
+          2550.0,
+          8499.15
         ],
         "magicdamagecalc2_0": [
-          213.0,
-          319.5,
-          2840.0,
-          4828.0
+          360.0,
+          540.0,
+          4800.0,
+          8160.0
         ]
       },
       "steps": [
@@ -6243,7 +6366,7 @@
         },
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.7
         },
         {
           "op": "SpawnProjectile",
@@ -6260,8 +6383,12 @@
           "homing": true
         },
         {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToTarget",
+          "anchor": "CurrentTarget",
+          "max_targets": 2,
+          "radius_hex": 1.3,
+          "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -6270,9 +6397,7 @@
               "scale": "ApPct"
             }
           ],
-          "speed_hex_per_sec": 20.0,
-          "homing": true,
-          "aoe_radius_hex": 1.2
+          "heal_pct_of_raw": 0.0
         }
       ]
     },
@@ -6324,10 +6449,16 @@
       "can_spell_crit": false,
       "vars": {
         "nunu_zone_ap": [
+          88.0,
+          135.0,
+          1350.0,
+          1800.0
+        ],
+        "nunu_ball_ap": [
           85.0,
           130.0,
-          1200.0,
-          1600.0
+          1100.0,
+          1500.0
         ]
       },
       "steps": [
@@ -6363,8 +6494,8 @@
         },
         {
           "op": "SpawnZone",
-          "target": "CurrentTarget",
-          "radius_hex": 1.8,
+          "target": "Self",
+          "radius_hex": 2.6,
           "duration_sec": 6.0,
           "tick_interval_sec": 1.0,
           "damage_type": "Magic",
@@ -6376,7 +6507,7 @@
             }
           ],
           "is_friendly": false,
-          "effect_tag": null
+          "effect_tag": "nunu_zone"
         }
       ]
     },
@@ -6399,10 +6530,12 @@
             "target": "NearestEnemy",
             "effect_tag": "nunu_ball",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 80.0,
+            "ap_ratio": {
+              "var": "nunu_ball_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -6489,7 +6622,7 @@
             "action": "ApplyHeal",
             "target": "SelfUnit",
             "base": 0.0,
-            "max_hp_ratio": 0.42,
+            "max_hp_ratio": 0.8,
             "ap_ratio": 0.0
           },
           {
@@ -6502,9 +6635,9 @@
             "kind": {
               "kind": "Stat",
               "stat": "AsPct",
-              "value": 0.75
+              "value": 1.0
             },
-            "duration_sec": 2.5
+            "duration_sec": 4.0
           }
         ],
         "max_fires": 1
@@ -6555,23 +6688,23 @@
     },
     "spell": {
       "name": "Execute Gon' Give it to Ya",
-      "mana_lock_sec": 0.7,
+      "mana_lock_sec": 0.6,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          5.4857,
-          5.7295,
-          32.5079,
-          24.381
+          6.2571,
+          6.5352,
+          37.0794,
+          27.8095
         ],
         "physicaldamagecalc2_0": [
-          1.5429,
-          1.5429,
-          6.0952,
-          7.7714
+          1.7743,
+          1.7743,
+          7.0095,
+          8.9371
         ],
         "exec": [
           0.1,
@@ -6632,7 +6765,7 @@
           {
             "action": "GrantMana",
             "target": "SelfUnit",
-            "amount": 25.0,
+            "amount": 30.0,
             "apply_mana_amp": true
           }
         ]
@@ -6677,35 +6810,35 @@
     },
     "spell": {
       "name": "Shuffled Playlist",
-      "mana_lock_sec": 0.7,
+      "mana_lock_sec": 0.65,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          32.4,
-          48.6,
-          75.6,
-          124.2
+          35.4,
+          53.1,
+          82.6,
+          135.7
         ],
         "physicaldamagecalc1_1": [
-          5.04,
-          5.04,
-          5.0667,
-          6.48
+          5.5067,
+          5.5067,
+          5.5358,
+          7.08
         ],
         "physicaldamagecalc2_0_physicaldamagecalc1_0": [
-          15.0,
-          22.5,
-          35.0,
-          57.5
+          16.5,
+          24.75,
+          38.5,
+          63.25
         ],
         "physicaldamagecalc2_0_physicaldamagecalc1_1": [
-          2.3333,
-          2.3333,
-          2.3457,
-          3.0
+          2.5667,
+          2.5667,
+          2.5802,
+          3.3
         ]
       },
       "steps": [
@@ -6732,8 +6865,12 @@
           ]
         },
         {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "FarthestLineThrough",
+          "anchor": "CurrentTarget",
+          "max_targets": 3,
+          "radius_hex": 1.1,
+          "falloff_per_target": 1.0,
           "damage_type": "Physical",
           "source_tag": "Spell",
           "formula": [
@@ -6746,9 +6883,7 @@
               "scale": "AdRatio"
             }
           ],
-          "speed_hex_per_sec": 20.0,
-          "homing": true,
-          "aoe_radius_hex": 1.2
+          "heal_pct_of_raw": 0.0
         }
       ]
     },
@@ -6758,7 +6893,21 @@
         "value": 0.06
       }
     ],
-    "passives": []
+    "passives": [
+      {
+        "event": {
+          "event": "OnSpellCast"
+        },
+        "actions": [
+          {
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 3.5,
+            "apply_mana_amp": false
+          }
+        ]
+      }
+    ]
   },
   {
     "id": "DA_Rakan19",
@@ -6804,17 +6953,17 @@
     },
     "spell": {
       "name": "Fly like a Peacock",
-      "mana_lock_sec": 0.8,
+      "mana_lock_sec": 1.0,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
-        "magicdamagecalc1_0": [
-          118.75,
-          199.5,
-          2280.0,
-          5700.0
+        "rakan_feathers": [
+          275.0,
+          460.0,
+          19200.0,
+          48000.0
         ]
       },
       "steps": [
@@ -6825,19 +6974,25 @@
           "on_pass_enemy": []
         },
         {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "Wait",
+          "duration_sec": 0.35
+        },
+        {
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToCaster",
+          "anchor": "CurrentTarget",
+          "max_targets": 3,
+          "radius_hex": 2.0,
+          "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
             {
-              "var": "magicdamagecalc1_0",
+              "var": "rakan_feathers",
               "scale": "ApPct"
             }
           ],
-          "speed_hex_per_sec": 20.0,
-          "homing": true,
-          "aoe_radius_hex": 1.8
+          "heal_pct_of_raw": 0.0
         },
         {
           "op": "ApplyBuff",
@@ -6894,7 +7049,7 @@
     },
     "spell": {
       "name": "Rhythm Blaster / Metal Pony Club",
-      "mana_lock_sec": 1.4,
+      "mana_lock_sec": 1.8,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -6907,16 +7062,16 @@
           1300.0
         ],
         "magicdamagecalc1_0": [
-          0.68,
-          1.02,
-          12.75,
-          12.75
+          0.576,
+          0.864,
+          10.8,
+          10.8
         ],
         "magicdamagecalc1_1": [
-          0.68,
-          1.02,
-          12.75,
-          12.75
+          0.576,
+          0.864,
+          10.8,
+          10.8
         ]
       },
       "steps": [
@@ -6932,38 +7087,41 @@
           "effect_tag": "rell_shield"
         },
         {
-          "op": "DealDamageMulti",
-          "mode": "NearestEnemiesToCaster",
-          "anchor": "CurrentTarget",
-          "max_targets": 4,
-          "radius_hex": 2.0,
-          "falloff_per_target": 0.8,
-          "damage_type": "Magic",
-          "source_tag": "Spell",
-          "formula": [
-            {
-              "var": "magicdamagecalc1_0",
-              "scale": "ArmorRatio"
-            },
-            {
-              "var": "magicdamagecalc1_1",
-              "scale": "MrRatio"
-            }
-          ],
-          "heal_pct_of_raw": 0.0,
-          "apply_cc": {
+          "op": "ApplyBuff",
+          "target": "NearestEnemy",
+          "effect_tag": "rell_taunt",
+          "policy": {
+            "policy": "CrowdControlEnvelope"
+          },
+          "kind": {
             "kind": "Taunt"
           },
-          "cc_duration_sec": 1.5
+          "duration_sec": 1.5
+        },
+        {
+          "op": "ApplyBuff",
+          "target": "CurrentTarget",
+          "effect_tag": "rell_taunt",
+          "policy": {
+            "policy": "CrowdControlEnvelope"
+          },
+          "kind": {
+            "kind": "Taunt"
+          },
+          "duration_sec": 1.5
         },
         {
           "op": "RepeatSteps",
           "times": 3,
-          "interval_sec": 0.45,
+          "interval_sec": 0.55,
           "body": [
             {
-              "op": "SpawnProjectile",
-              "target": "CurrentTarget",
+              "op": "DealDamageMulti",
+              "mode": "NearestEnemiesToCaster",
+              "anchor": "CurrentTarget",
+              "max_targets": 4,
+              "radius_hex": 1.8,
+              "falloff_per_target": 0.85,
               "damage_type": "Magic",
               "source_tag": "Spell",
               "formula": [
@@ -6976,9 +7134,7 @@
                   "scale": "MrRatio"
                 }
               ],
-              "speed_hex_per_sec": 18.0,
-              "homing": true,
-              "aoe_radius_hex": 1.6
+              "heal_pct_of_raw": 0.0
             }
           ]
         }
@@ -7025,35 +7181,76 @@
     },
     "spell": {
       "name": "Hostile Measures",
-      "mana_lock_sec": 0.7,
+      "mana_lock_sec": 0.85,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc3_0": [
-          35.2,
-          52.8,
-          127.6,
-          216.7
+          88.0,
+          132.0,
+          319.0,
+          541.75
+        ],
+        "renata_sec": [
+          56.0,
+          84.0,
+          203.0,
+          345.0
+        ],
+        "renata_dot": [
+          18.0,
+          27.0,
+          64.0,
+          108.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.5
         },
         {
-          "op": "SpawnZone",
+          "op": "DealDamage",
           "target": "CurrentTarget",
-          "radius_hex": 1.5,
-          "duration_sec": 6.0,
-          "tick_interval_sec": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
             {
               "var": "magicdamagecalc3_0",
+              "scale": "ApPct"
+            }
+          ]
+        },
+        {
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToTarget",
+          "anchor": "CurrentTarget",
+          "max_targets": 3,
+          "radius_hex": 2.5,
+          "falloff_per_target": 1.0,
+          "damage_type": "Magic",
+          "source_tag": "Spell",
+          "formula": [
+            {
+              "var": "renata_sec",
+              "scale": "ApPct"
+            }
+          ],
+          "heal_pct_of_raw": 0.0
+        },
+        {
+          "op": "SpawnZone",
+          "target": "CurrentTarget",
+          "radius_hex": 2.0,
+          "duration_sec": 8.0,
+          "tick_interval_sec": 1.0,
+          "damage_type": "Magic",
+          "source_tag": "Spell",
+          "formula": [
+            {
+              "var": "renata_dot",
               "scale": "ApPct"
             }
           ],
@@ -7235,34 +7432,34 @@
     },
     "spell": {
       "name": "Bullets N' Roses",
-      "mana_lock_sec": 1.0,
+      "mana_lock_sec": 0.68,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          8.0,
-          12.0,
-          18.0,
-          30.0
+          8.88,
+          13.32,
+          19.98,
+          33.3
         ],
         "physicaldamagecalc1_1": [
-          1.4762,
-          1.4921,
-          1.4815,
-          1.8889
+          1.6386,
+          1.6562,
+          1.6444,
+          2.0967
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.2
+          "duration_sec": 0.18
         },
         {
           "op": "RepeatSteps",
           "times": 5,
-          "interval_sec": 0.14,
+          "interval_sec": 0.12,
           "body": [
             {
               "op": "SpawnProjectile",
@@ -7585,7 +7782,7 @@
     "innate_modifiers": [
       {
         "stat": "MaxHpPct",
-        "value": 0.1
+        "value": 0.25
       }
     ],
     "passives": []
@@ -7651,6 +7848,12 @@
           112.5,
           2250.0,
           1350.0
+        ],
+        "shyv_cleave_ap": [
+          35.0,
+          55.0,
+          300.0,
+          450.0
         ]
       },
       "steps": [
@@ -7716,7 +7919,7 @@
             "kind": {
               "kind": "Stat",
               "stat": "AsPct",
-              "value": 1.2
+              "value": 1.4
             },
             "duration_sec": 99.0
           }
@@ -7733,10 +7936,12 @@
             "target": "EventOther",
             "effect_tag": "shyv_cleave",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 40.0,
+            "ap_ratio": {
+              "var": "shyv_cleave_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -7946,6 +8151,12 @@
           650.0,
           9999.0,
           9999.0
+        ],
+        "sona_pas_ap": [
+          150.0,
+          225.0,
+          1000.0,
+          1000.0
         ]
       },
       "steps": [
@@ -8013,10 +8224,12 @@
             "target": "NearestEnemy",
             "effect_tag": "sona_passive_dmg",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -8026,10 +8239,12 @@
             "target": "CurrentTarget",
             "effect_tag": "sona_passive_dmg2",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -8105,10 +8320,10 @@
           500.0
         ],
         "magicdamagecalc1_0": [
-          24.0,
-          36.0,
-          57.6,
-          96.0
+          35.0,
+          52.5,
+          84.0,
+          140.0
         ]
       },
       "steps": [
@@ -8138,10 +8353,27 @@
           "duration_sec": 99.0
         },
         {
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToCaster",
+          "anchor": "CurrentTarget",
+          "max_targets": 4,
+          "radius_hex": 2.0,
+          "falloff_per_target": 1.0,
+          "damage_type": "Magic",
+          "source_tag": "Spell",
+          "formula": [
+            {
+              "var": "magicdamagecalc1_0",
+              "scale": "ApPct"
+            }
+          ],
+          "heal_pct_of_raw": 0.0
+        },
+        {
           "op": "SpawnZone",
-          "target": "CurrentTarget",
-          "radius_hex": 1.8,
-          "duration_sec": 18.0,
+          "target": "Self",
+          "radius_hex": 2.0,
+          "duration_sec": 99.0,
           "tick_interval_sec": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
@@ -8152,7 +8384,7 @@
             }
           ],
           "is_friendly": false,
-          "effect_tag": null
+          "effect_tag": "swain_demon_zone"
         }
       ]
     },
@@ -8197,7 +8429,7 @@
     },
     "spell": {
       "name": "Serve's Up",
-      "mana_lock_sec": 0.7,
+      "mana_lock_sec": 0.9,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -8219,7 +8451,7 @@
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.6
         },
         {
           "op": "SpawnProjectile",
@@ -8298,7 +8530,7 @@
     },
     "spell": {
       "name": "Crowd Surfing",
-      "mana_lock_sec": 0.75,
+      "mana_lock_sec": 0.95,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -8326,7 +8558,7 @@
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.2
+          "duration_sec": 0.4
         },
         {
           "op": "RepeatSteps",
@@ -8512,7 +8744,7 @@
     },
     "spell": {
       "name": "Going Viral",
-      "mana_lock_sec": 0.9,
+      "mana_lock_sec": 0.95,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -8523,12 +8755,18 @@
           616.25,
           11336.45,
           28336.45
+        ],
+        "teemo_viral_ap": [
+          35.0,
+          55.0,
+          500.0,
+          1500.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.3
+          "duration_sec": 0.35
         },
         {
           "op": "SpawnProjectile",
@@ -8559,10 +8797,12 @@
             "target": "EventOther",
             "effect_tag": "teemo_viral",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 40.0,
+            "ap_ratio": {
+              "var": "teemo_viral_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -8898,35 +9138,35 @@
     },
     "spell": {
       "name": "Head Banger",
-      "mana_lock_sec": 0.85,
+      "mana_lock_sec": 0.8,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          3.0,
-          3.037,
-          3.0617,
-          3.9259
+          3.36,
+          3.4015,
+          3.4291,
+          4.397
         ],
         "physicaldamagecalc1_1": [
-          15.0,
-          20.0,
-          30.0,
-          50.0
+          16.8,
+          22.4,
+          33.6,
+          56.0
         ],
         "physicaldamagecalc2_0_physicaldamagecalc1_0": [
-          6.0,
-          6.0741,
-          6.1235,
-          7.8519
+          6.72,
+          6.803,
+          6.8583,
+          8.7941
         ],
         "physicaldamagecalc2_0_physicaldamagecalc1_1": [
-          30.0,
-          40.0,
-          60.0,
-          100.0
+          33.6,
+          44.8,
+          67.2,
+          112.0
         ]
       },
       "steps": [
@@ -9031,23 +9271,23 @@
     },
     "spell": {
       "name": "Wildcard Cortado",
-      "mana_lock_sec": 1.9,
+      "mana_lock_sec": 1.85,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc2_0": [
-          110.0,
-          165.0,
-          2000.0,
-          5000.0
+          104.5,
+          156.75,
+          1900.0,
+          4750.0
         ],
         "magicdamagecalc1_0": [
-          30.0,
-          45.0,
-          1000.0,
-          2500.0
+          25.5,
+          38.25,
+          850.0,
+          2125.0
         ]
       },
       "steps": [
@@ -9066,12 +9306,16 @@
           "duration_sec": 3.0
         },
         {
+          "op": "Wait",
+          "duration_sec": 0.22
+        },
+        {
           "op": "RepeatSteps",
           "times": 5,
           "interval_sec": 0.35,
           "body": [
             {
-              "op": "SpawnProjectile",
+              "op": "DealDamage",
               "target": "CurrentTarget",
               "damage_type": "Magic",
               "source_tag": "Spell",
@@ -9080,13 +9324,15 @@
                   "var": "magicdamagecalc2_0",
                   "scale": "ApPct"
                 }
-              ],
-              "speed_hex_per_sec": 20.0,
-              "homing": true
+              ]
             },
             {
-              "op": "SpawnProjectile",
-              "target": "CurrentTarget",
+              "op": "DealDamageMulti",
+              "mode": "NearestEnemiesToTarget",
+              "anchor": "CurrentTarget",
+              "max_targets": 3,
+              "radius_hex": 2.6,
+              "falloff_per_target": 1.0,
               "damage_type": "Magic",
               "source_tag": "Spell",
               "formula": [
@@ -9095,9 +9341,7 @@
                   "scale": "ApPct"
                 }
               ],
-              "speed_hex_per_sec": 20.0,
-              "homing": true,
-              "aoe_radius_hex": 1.3
+              "heal_pct_of_raw": 0.0
             }
           ]
         }
@@ -9280,23 +9524,23 @@
     },
     "spell": {
       "name": "Darkest Hour",
-      "mana_lock_sec": 1.2,
+      "mana_lock_sec": 0.6,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
-        "physicaldamagecalc1_0": [
-          2.8226,
-          2.8495,
-          17.2043,
-          16.2162
+        "vayne_ad_mult": [
+          3.15,
+          3.2,
+          17.5,
+          16.5
         ],
         "vayne_true": [
-          0.015,
-          0.025,
+          0.0155,
+          0.026,
           0.2,
-          0.25
+          0.3
         ]
       },
       "steps": [
@@ -9315,35 +9559,22 @@
           "duration_sec": 2.0
         },
         {
-          "op": "RepeatSteps",
-          "times": 3,
-          "interval_sec": 0.35,
-          "body": [
+          "op": "Wait",
+          "duration_sec": 0.15
+        },
+        {
+          "op": "EmpowerAttacks",
+          "duration_sec": 4.5,
+          "max_attacks": 3,
+          "extra_targets": 0,
+          "aa_mult": {
+            "var": "vayne_ad_mult"
+          },
+          "bonus_damage_type": "True",
+          "bonus_formula": [
             {
-              "op": "SpawnProjectile",
-              "target": "CurrentTarget",
-              "damage_type": "Physical",
-              "source_tag": "Spell",
-              "formula": [
-                {
-                  "var": "physicaldamagecalc1_0",
-                  "scale": "AdRatio"
-                }
-              ],
-              "speed_hex_per_sec": 22.0,
-              "homing": true
-            },
-            {
-              "op": "DealDamage",
-              "target": "CurrentTarget",
-              "damage_type": "True",
-              "source_tag": "Spell",
-              "formula": [
-                {
-                  "var": "vayne_true",
-                  "scale": "TargetMaxHpRatio"
-                }
-              ]
+              "var": "vayne_true",
+              "scale": "TargetMaxHpRatio"
             }
           ]
         }
@@ -9390,7 +9621,7 @@
     },
     "spell": {
       "name": "Drop the Beatdown",
-      "mana_lock_sec": 1.2,
+      "mana_lock_sec": 1.25,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -9409,16 +9640,16 @@
           620.0
         ],
         "physicaldamagecalc1_0": [
-          1.3813,
-          1.4167,
-          7.0833,
-          3.5417
+          1.0562,
+          1.0833,
+          5.4167,
+          2.7083
         ],
         "physicaldamagecalc2_0": [
-          0.4375,
-          0.4583,
-          2.7778,
-          2.8333
+          0.2975,
+          0.3117,
+          1.8889,
+          1.9267
         ]
       },
       "steps": [
@@ -9446,8 +9677,8 @@
         },
         {
           "op": "RepeatSteps",
-          "times": 3,
-          "interval_sec": 0.25,
+          "times": 5,
+          "interval_sec": 0.2,
           "body": [
             {
               "op": "DealDamage",
@@ -9462,8 +9693,12 @@
               ]
             },
             {
-              "op": "SpawnProjectile",
-              "target": "CurrentTarget",
+              "op": "DealDamageMulti",
+              "mode": "NearestEnemiesToTarget",
+              "anchor": "CurrentTarget",
+              "max_targets": 4,
+              "radius_hex": 2.0,
+              "falloff_per_target": 1.0,
               "damage_type": "Physical",
               "source_tag": "Spell",
               "formula": [
@@ -9472,9 +9707,7 @@
                   "scale": "AdRatio"
                 }
               ],
-              "speed_hex_per_sec": 22.0,
-              "homing": true,
-              "aoe_radius_hex": 1.8
+              "heal_pct_of_raw": 0.06
             }
           ]
         }
@@ -9522,29 +9755,29 @@
     },
     "spell": {
       "name": "Singled Out",
-      "mana_lock_sec": 0.85,
+      "mana_lock_sec": 0.8,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          0.9455,
-          0.9697,
-          1.0182,
-          1.1529
+          1.0873,
+          1.1152,
+          1.1709,
+          1.3258
         ],
         "physicaldamagecalc1_1": [
-          6.0,
-          10.0,
-          14.0,
-          26.0
+          6.9,
+          11.5,
+          16.1,
+          29.9
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.3
+          "duration_sec": 0.28
         },
         {
           "op": "RepeatSteps",
@@ -9618,7 +9851,7 @@
     },
     "spell": {
       "name": "The Opera Phantom",
-      "mana_lock_sec": 0.7,
+      "mana_lock_sec": 0.85,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -9631,20 +9864,24 @@
           1248.75
         ],
         "magicdamagecalc2_0": [
-          88.0,
-          140.8,
-          2199.78,
-          2199.78
+          72.0,
+          115.2,
+          1799.82,
+          1799.82
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.55
         },
         {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToCaster",
+          "anchor": "CurrentTarget",
+          "max_targets": 3,
+          "radius_hex": 2.4,
+          "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -9653,13 +9890,15 @@
               "scale": "ApPct"
             }
           ],
-          "speed_hex_per_sec": 18.0,
-          "homing": true,
-          "aoe_radius_hex": 1.8
+          "heal_pct_of_raw": 0.0
         },
         {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToCaster",
+          "anchor": "CurrentTarget",
+          "max_targets": 8,
+          "radius_hex": 20.0,
+          "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -9668,9 +9907,7 @@
               "scale": "ApPct"
             }
           ],
-          "speed_hex_per_sec": 18.0,
-          "homing": true,
-          "aoe_radius_hex": 2.5
+          "heal_pct_of_raw": 0.0
         }
       ]
     },
@@ -9856,34 +10093,34 @@
     },
     "spell": {
       "name": "Feathers Flying Like Leaves on the Wind",
-      "mana_lock_sec": 1.1,
+      "mana_lock_sec": 1.0,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
-        "physicaldamagecalc1_0": [
-          2.0909,
-          2.1212,
-          6.0606,
-          7.7273
+        "xayah_f_ad": [
+          2.3,
+          2.34,
+          13.3,
+          17.0
         ],
-        "physicaldamagecalc1_1": [
-          15.0,
-          25.0,
-          80.0,
-          135.0
+        "xayah_f_ap": [
+          16.5,
+          27.5,
+          175.0,
+          295.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.22
         },
         {
           "op": "RepeatSteps",
           "times": 6,
-          "interval_sec": 0.14,
+          "interval_sec": 0.13,
           "body": [
             {
               "op": "SpawnProjectile",
@@ -9892,32 +10129,34 @@
               "source_tag": "Spell",
               "formula": [
                 {
-                  "var": "physicaldamagecalc1_0",
+                  "var": "xayah_f_ad",
                   "scale": "AdRatio"
                 },
                 {
-                  "var": "physicaldamagecalc1_1",
+                  "var": "xayah_f_ap",
                   "scale": "ApPct"
                 }
               ],
               "speed_hex_per_sec": 20.0,
               "homing": true
+            },
+            {
+              "op": "ApplyBuff",
+              "target": "CurrentTarget",
+              "effect_tag": "xayah_shred",
+              "policy": {
+                "policy": "StackCount",
+                "max": 6,
+                "refresh": true
+              },
+              "kind": {
+                "kind": "Stat",
+                "stat": "ArmorFlatShred",
+                "value": 5.0
+              },
+              "duration_sec": 6.0
             }
           ]
-        },
-        {
-          "op": "ApplyBuff",
-          "target": "CurrentTarget",
-          "effect_tag": "xayah_shred",
-          "policy": {
-            "policy": "RefreshDuration"
-          },
-          "kind": {
-            "kind": "Stat",
-            "stat": "ArmorFlatShred",
-            "value": 18.0
-          },
-          "duration_sec": 6.0
         }
       ]
     },
@@ -9975,10 +10214,10 @@
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          4.35,
-          4.35,
-          15.037,
-          19.1722
+          3.54,
+          3.54,
+          12.237,
+          15.6022
         ]
       },
       "steps": [
@@ -10058,17 +10297,23 @@
     },
     "spell": {
       "name": "Two Sides",
-      "mana_lock_sec": 1.0,
+      "mana_lock_sec": 1.1,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
-        "magicdamagecalc1_0": [
-          46.0,
-          69.0,
-          402.5,
-          684.25
+        "yone_sp_ad": [
+          1.0,
+          1.0,
+          11.5,
+          15.0
+        ],
+        "yone_sp_ap": [
+          100.0,
+          150.0,
+          2600.0,
+          4400.0
         ],
         "magicdamagecalc2_0": [
           185.0,
@@ -10080,27 +10325,53 @@
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.2
+          "duration_sec": 0.25
         },
         {
           "op": "RepeatSteps",
-          "times": 5,
+          "times": 2,
           "interval_sec": 0.14,
           "body": [
             {
-              "op": "SpawnProjectile",
-              "target": "CurrentTarget",
+              "op": "DealDamageMulti",
+              "mode": "NearestEnemiesToTarget",
+              "anchor": "CurrentTarget",
+              "max_targets": 2,
+              "radius_hex": 1.6,
+              "falloff_per_target": 1.0,
+              "damage_type": "Physical",
+              "source_tag": "Spell",
+              "formula": [
+                {
+                  "var": "yone_sp_ad",
+                  "scale": "AdRatio"
+                }
+              ],
+              "heal_pct_of_raw": 0.0
+            }
+          ]
+        },
+        {
+          "op": "RepeatSteps",
+          "times": 3,
+          "interval_sec": 0.14,
+          "body": [
+            {
+              "op": "DealDamageMulti",
+              "mode": "NearestEnemiesToTarget",
+              "anchor": "CurrentTarget",
+              "max_targets": 2,
+              "radius_hex": 1.6,
+              "falloff_per_target": 1.0,
               "damage_type": "Magic",
               "source_tag": "Spell",
               "formula": [
                 {
-                  "var": "magicdamagecalc1_0",
+                  "var": "yone_sp_ap",
                   "scale": "ApPct"
                 }
               ],
-              "speed_hex_per_sec": 22.0,
-              "homing": true,
-              "aoe_radius_hex": 1.4
+              "heal_pct_of_raw": 0.0
             }
           ]
         },
@@ -10164,7 +10435,7 @@
     },
     "spell": {
       "name": "Danse Macabre",
-      "mana_lock_sec": 1.0,
+      "mana_lock_sec": 1.25,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -10189,10 +10460,10 @@
           1000.0
         ],
         "magicdamagecalc1_0": [
-          90.0,
-          135.0,
-          2160.0,
-          2700.0
+          88.0,
+          132.0,
+          2112.0,
+          2640.0
         ]
       },
       "steps": [
@@ -10209,9 +10480,9 @@
         },
         {
           "op": "SpawnZone",
-          "target": "CurrentTarget",
-          "radius_hex": 1.5,
-          "duration_sec": 3.0,
+          "target": "Self",
+          "radius_hex": 2.0,
+          "duration_sec": 3.5,
           "tick_interval_sec": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
@@ -10222,27 +10493,18 @@
             }
           ],
           "is_friendly": false,
-          "effect_tag": null
-        },
-        {
-          "op": "SpawnSummon",
-          "champion_id": "DA_Pentakill19_Ghoul",
-          "count": 1,
-          "max_alive": 1,
-          "near_target": true,
-          "hp_ap_scale": 120.0,
-          "ad_ap_scale": 12.0
+          "effect_tag": "yorick_zone"
         },
         {
           "op": "Wait",
-          "duration_sec": 0.3
+          "duration_sec": 0.55
         },
         {
           "op": "DealDamageMulti",
           "mode": "NearestEnemiesToTarget",
           "anchor": "CurrentTarget",
-          "max_targets": 4,
-          "radius_hex": 1.6,
+          "max_targets": 5,
+          "radius_hex": 2.0,
           "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
@@ -10316,29 +10578,29 @@
     },
     "spell": {
       "name": "Cultivation of Teen Spirit",
-      "mana_lock_sec": 0.5,
+      "mana_lock_sec": 0.55,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          0.42,
-          0.42,
-          0.44,
-          0.56
+          0.728,
+          0.728,
+          0.7627,
+          0.9707
         ],
         "physicaldamagecalc1_1": [
-          4.5,
-          7.5,
-          10.5,
-          18.0
+          7.8,
+          13.0,
+          18.2,
+          31.2
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.2
+          "duration_sec": 0.22
         },
         {
           "op": "SpawnProjectile",
@@ -10364,13 +10626,13 @@
           "effect_tag": "yunara_orbs",
           "policy": {
             "policy": "StackCount",
-            "max": 4,
+            "max": 5,
             "refresh": false
           },
           "kind": {
             "kind": "Stat",
-            "stat": "AdPct",
-            "value": 0.3
+            "stat": "DmgAmpPct",
+            "value": 0.28
           },
           "duration_sec": 99.0
         }
@@ -10417,29 +10679,29 @@
     },
     "spell": {
       "name": "Girl, Put Your Records On (Your Head)",
-      "mana_lock_sec": 0.55,
+      "mana_lock_sec": 0.62,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc1_0": [
-          243.75,
-          368.75,
-          1875.0,
-          3187.5
+          226.2,
+          342.2,
+          1740.0,
+          2958.0
         ],
         "yuumi_splash": [
-          109.6875,
-          165.9375,
-          843.75,
-          1434.375
+          36.192,
+          54.752,
+          278.4,
+          473.28
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.2
+          "duration_sec": 0.45
         },
         {
           "op": "SpawnProjectile",
@@ -10460,7 +10722,7 @@
           "mode": "NearestEnemiesToTarget",
           "anchor": "CurrentTarget",
           "max_targets": 3,
-          "radius_hex": 2.0,
+          "radius_hex": 2.2,
           "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
@@ -10537,7 +10799,7 @@
     },
     "spell": {
       "name": "Cannonball!",
-      "mana_lock_sec": 1.1,
+      "mana_lock_sec": 2.0,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -10584,13 +10846,13 @@
           "kind": {
             "kind": "Stat",
             "stat": "DmgReductionPct",
-            "value": 0.2
+            "value": 0.15
           },
-          "duration_sec": 1.5
+          "duration_sec": 2.0
         },
         {
           "op": "Wait",
-          "duration_sec": 0.6
+          "duration_sec": 1.6
         },
         {
           "op": "SpawnProjectile",
@@ -10662,29 +10924,29 @@
     },
     "spell": {
       "name": "Lasers After Midnight",
-      "mana_lock_sec": 1.05,
+      "mana_lock_sec": 0.9,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "physicaldamagecalc1_0": [
-          24.6,
-          36.9,
-          410.0,
-          697.0
+          34.5,
+          51.75,
+          575.0,
+          977.5
         ],
         "physicaldamagecalc1_1": [
-          1.7083,
-          1.7311,
-          6.0741,
-          40.4898
+          2.3958,
+          2.4278,
+          8.5185,
+          56.7844
         ],
         "zeri_emp_ad": [
-          0.22,
-          0.25,
-          0.8,
-          1.2
+          0.35,
+          0.4,
+          1.05,
+          1.5
         ]
       },
       "steps": [
@@ -10702,8 +10964,8 @@
               "mode": "FarthestLineThrough",
               "anchor": "CurrentTarget",
               "max_targets": 4,
-              "radius_hex": 1.2,
-              "falloff_per_target": 0.82,
+              "radius_hex": 1.25,
+              "falloff_per_target": 0.84,
               "damage_type": "Physical",
               "source_tag": "Spell",
               "formula": [
@@ -10725,6 +10987,7 @@
           "duration_sec": 4.0,
           "max_attacks": 0,
           "extra_targets": 1,
+          "aa_mult": 1.0,
           "bonus_damage_type": "Physical",
           "bonus_formula": [
             {
@@ -10782,29 +11045,35 @@
     },
     "spell": {
       "name": "GlitterBOM3S",
-      "mana_lock_sec": 0.68,
+      "mana_lock_sec": 0.7,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc1_0": [
-          167.4,
-          253.8,
-          383.4,
-          648.0
+          170.5,
+          258.5,
+          390.5,
+          660.0
         ],
         "magicdamagecalc2_0": [
-          85.4,
-          128.1,
-          195.2,
-          335.5
+          87.5,
+          131.25,
+          200.0,
+          343.75
+        ],
+        "ziggs_aa_ap": [
+          37.0,
+          56.0,
+          84.0,
+          143.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.28
         },
         {
           "op": "SpawnProjectile",
@@ -10851,10 +11120,12 @@
             "target": "EventOther",
             "effect_tag": "ziggs_aa",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 55.0,
+            "ap_ratio": {
+              "var": "ziggs_aa_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -10901,29 +11172,29 @@
     },
     "spell": {
       "name": "Paddle Ball",
-      "mana_lock_sec": 0.6,
+      "mana_lock_sec": 0.8,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc1_0": [
-          526.4,
-          789.6,
-          1344.0,
-          2240.0
+          470.0,
+          705.0,
+          1200.0,
+          2000.0
         ],
         "zoe_ricochet": [
-          342.16,
-          513.24,
-          873.6,
-          1456.0
+          211.5,
+          317.25,
+          540.0,
+          900.0
         ]
       },
       "steps": [
         {
           "op": "Wait",
-          "duration_sec": 0.2
+          "duration_sec": 0.5
         },
         {
           "op": "SpawnProjectile",
@@ -11013,6 +11284,12 @@
           650.0,
           9999.0,
           9999.0
+        ],
+        "sona_pas_ap": [
+          150.0,
+          225.0,
+          1000.0,
+          1000.0
         ]
       },
       "steps": [
@@ -11085,10 +11362,12 @@
             "target": "NearestEnemy",
             "effect_tag": "sona_passive_dmg",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -11098,10 +11377,12 @@
             "target": "CurrentTarget",
             "effect_tag": "sona_passive_dmg2",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -11174,6 +11455,12 @@
           650.0,
           9999.0,
           9999.0
+        ],
+        "sona_pas_ap": [
+          150.0,
+          225.0,
+          1000.0,
+          1000.0
         ]
       },
       "steps": [
@@ -11246,10 +11533,12 @@
             "target": "NearestEnemy",
             "effect_tag": "sona_passive_dmg",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -11259,10 +11548,12 @@
             "target": "CurrentTarget",
             "effect_tag": "sona_passive_dmg2",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -11335,6 +11626,12 @@
           650.0,
           9999.0,
           9999.0
+        ],
+        "sona_pas_ap": [
+          150.0,
+          225.0,
+          1000.0,
+          1000.0
         ]
       },
       "steps": [
@@ -11407,10 +11704,12 @@
             "target": "NearestEnemy",
             "effect_tag": "sona_passive_dmg",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -11420,10 +11719,12 @@
             "target": "CurrentTarget",
             "effect_tag": "sona_passive_dmg2",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -11496,6 +11797,12 @@
           650.0,
           9999.0,
           9999.0
+        ],
+        "sona_pas_ap": [
+          150.0,
+          225.0,
+          1000.0,
+          1000.0
         ]
       },
       "steps": [
@@ -11572,10 +11879,12 @@
             "target": "NearestEnemy",
             "effect_tag": "sona_passive_dmg",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -11585,10 +11894,12 @@
             "target": "CurrentTarget",
             "effect_tag": "sona_passive_dmg2",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -11661,6 +11972,12 @@
           650.0,
           9999.0,
           9999.0
+        ],
+        "sona_pas_ap": [
+          150.0,
+          225.0,
+          1000.0,
+          1000.0
         ]
       },
       "steps": [
@@ -11733,10 +12050,12 @@
             "target": "NearestEnemy",
             "effect_tag": "sona_passive_dmg",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -11746,10 +12065,12 @@
             "target": "CurrentTarget",
             "effect_tag": "sona_passive_dmg2",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 210.0,
+            "ap_ratio": {
+              "var": "sona_pas_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false
@@ -11811,16 +12132,16 @@
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc1_0": [
-          110.0,
-          165.0,
-          248.0,
-          422.0
+          137.5,
+          206.25,
+          310.0,
+          527.5
         ],
         "magicdamagecalc2_0": [
-          24.0,
-          36.0,
-          54.0,
-          90.0
+          16.4,
+          24.6,
+          36.9,
+          61.5
         ]
       },
       "steps": [
@@ -11844,8 +12165,12 @@
               "homing": true
             },
             {
-              "op": "SpawnProjectile",
-              "target": "LowestHpEnemy",
+              "op": "DealDamageMulti",
+              "mode": "NearestEnemiesToTarget",
+              "anchor": "CurrentTarget",
+              "max_targets": 2,
+              "radius_hex": 3.0,
+              "falloff_per_target": 1.0,
               "damage_type": "Magic",
               "source_tag": "Spell",
               "formula": [
@@ -11854,8 +12179,7 @@
                   "scale": "ApPct"
                 }
               ],
-              "speed_hex_per_sec": 18.0,
-              "homing": true
+              "heal_pct_of_raw": 0.0
             }
           ]
         }
@@ -11908,19 +12232,42 @@
       "can_spell_crit": false,
       "vars": {
         "magicdamagecalc1_0": [
-          115.5,
-          173.25,
-          260.4,
-          443.1
+          110.0,
+          165.0,
+          248.0,
+          422.0
+        ],
+        "magicdamagecalc2_0": [
+          15.0,
+          22.5,
+          33.75,
+          56.25
         ],
         "magicdamagecalc3_0": [
-          47.25,
-          71.4,
-          105.0,
-          178.5
+          45.0,
+          68.0,
+          100.0,
+          170.0
         ]
       },
       "steps": [
+        {
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToCaster",
+          "anchor": "CurrentTarget",
+          "max_targets": 10,
+          "radius_hex": 20.0,
+          "falloff_per_target": 1.0,
+          "damage_type": "Magic",
+          "source_tag": "Spell",
+          "formula": [
+            {
+              "var": "magicdamagecalc3_0",
+              "scale": "ApPct"
+            }
+          ],
+          "heal_pct_of_raw": 0.0
+        },
         {
           "op": "RepeatSteps",
           "times": 5,
@@ -11941,30 +12288,44 @@
               "homing": true
             },
             {
-              "op": "SpawnProjectile",
-              "target": "CurrentTarget",
+              "op": "DealDamageMulti",
+              "mode": "NearestEnemiesToTarget",
+              "anchor": "CurrentTarget",
+              "max_targets": 2,
+              "radius_hex": 2.5,
+              "falloff_per_target": 1.0,
               "damage_type": "Magic",
               "source_tag": "Spell",
               "formula": [
                 {
-                  "var": "magicdamagecalc3_0",
+                  "var": "magicdamagecalc2_0",
                   "scale": "ApPct"
                 }
               ],
-              "speed_hex_per_sec": 18.0,
-              "homing": true,
-              "aoe_radius_hex": 2.5
+              "heal_pct_of_raw": 0.0
             }
           ]
+        },
+        {
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToCaster",
+          "anchor": "CurrentTarget",
+          "max_targets": 10,
+          "radius_hex": 20.0,
+          "falloff_per_target": 1.0,
+          "damage_type": "Magic",
+          "source_tag": "Spell",
+          "formula": [
+            {
+              "var": "magicdamagecalc3_0",
+              "scale": "ApPct"
+            }
+          ],
+          "heal_pct_of_raw": 0.0
         }
       ]
     },
-    "innate_modifiers": [
-      {
-        "stat": "BonusTrueDmgPct",
-        "value": 0.08
-      }
-    ],
+    "innate_modifiers": [],
     "passives": []
   },
   {
@@ -12023,7 +12384,7 @@
     "name": "The Tower",
     "cost": 0,
     "fidelity": "exact",
-    "role": "Tank",
+    "role": "Specialist",
     "traits": [],
     "unlock_condition": null,
     "stats": {
@@ -12048,57 +12409,62 @@
       "aa_damage_type": "Physical",
       "aa_projectile_speed_hex": null,
       "crit_rate": 0.25,
-      "start_mana": 0.0,
-      "max_mana": 0.0
+      "start_mana": 50.0,
+      "max_mana": 100.0
     },
     "spell": {
       "name": "Lightning Strike",
       "mana_lock_sec": 0.0,
-      "lock_move": true,
-      "lock_attack": true,
+      "lock_move": false,
+      "lock_attack": false,
       "cc_policy": "Continue",
       "can_spell_crit": false,
-      "vars": {},
+      "vars": {
+        "tower_thp": [
+          0.05,
+          0.05,
+          0.05,
+          0.05
+        ]
+      },
       "steps": [
         {
-          "op": "Wait",
-          "duration_sec": 0.1
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToCaster",
+          "anchor": "CurrentTarget",
+          "max_targets": 3,
+          "radius_hex": 20.0,
+          "falloff_per_target": 1.0,
+          "damage_type": "True",
+          "source_tag": "Spell",
+          "formula": [
+            {
+              "var": "tower_thp",
+              "scale": "TargetMaxHpRatio"
+            }
+          ],
+          "heal_pct_of_raw": 0.0
         }
       ]
     },
-    "innate_modifiers": [],
+    "innate_modifiers": [
+      {
+        "stat": "MaxHpFlat",
+        "value": 1400.0
+      }
+    ],
     "passives": [
       {
         "event": {
           "event": "OnPeriodic",
-          "interval_sec": 4.0
+          "interval_sec": 1.0
         },
         "actions": [
           {
-            "action": "DealDamage",
-            "target": "NearestEnemy",
-            "effect_tag": "tower_zap",
-            "damage_type": "True",
-            "source_tag": "ItemProc",
-            "base": 160.0,
-            "ad_ratio": 0.0,
-            "ap_ratio": 0.0,
-            "max_hp_ratio": 0.06,
-            "can_crit": false,
-            "bypass_shields": false
-          },
-          {
-            "action": "DealDamage",
-            "target": "CurrentTarget",
-            "effect_tag": "tower_zap2",
-            "damage_type": "True",
-            "source_tag": "ItemProc",
-            "base": 160.0,
-            "ad_ratio": 0.0,
-            "ap_ratio": 0.0,
-            "max_hp_ratio": 0.06,
-            "can_crit": false,
-            "bypass_shields": false
+            "action": "GrantMana",
+            "target": "SelfUnit",
+            "amount": 25.0,
+            "apply_mana_amp": false
           }
         ]
       }
@@ -12775,7 +13141,7 @@
     },
     "spell": {
       "name": "Pounce Party/Dance of Life",
-      "mana_lock_sec": 0.85,
+      "mana_lock_sec": 1.15,
       "lock_move": true,
       "lock_attack": true,
       "cc_policy": "Continue",
@@ -12788,16 +13154,16 @@
           1683.0
         ],
         "magicdamagecalc1_0": [
-          360.0,
-          540.0,
-          3000.0,
-          9999.0
+          306.0,
+          459.0,
+          2550.0,
+          8499.15
         ],
         "magicdamagecalc2_0": [
-          213.0,
-          319.5,
-          2840.0,
-          4828.0
+          360.0,
+          540.0,
+          4800.0,
+          8160.0
         ]
       },
       "steps": [
@@ -12812,7 +13178,7 @@
         },
         {
           "op": "Wait",
-          "duration_sec": 0.25
+          "duration_sec": 0.7
         },
         {
           "op": "SpawnProjectile",
@@ -12829,8 +13195,12 @@
           "homing": true
         },
         {
-          "op": "SpawnProjectile",
-          "target": "CurrentTarget",
+          "op": "DealDamageMulti",
+          "mode": "NearestEnemiesToTarget",
+          "anchor": "CurrentTarget",
+          "max_targets": 2,
+          "radius_hex": 1.3,
+          "falloff_per_target": 1.0,
           "damage_type": "Magic",
           "source_tag": "Spell",
           "formula": [
@@ -12839,9 +13209,7 @@
               "scale": "ApPct"
             }
           ],
-          "speed_hex_per_sec": 20.0,
-          "homing": true,
-          "aoe_radius_hex": 1.2
+          "heal_pct_of_raw": 0.0
         }
       ]
     },
@@ -12909,6 +13277,12 @@
           112.5,
           2250.0,
           1350.0
+        ],
+        "shyv_cleave_ap": [
+          35.0,
+          55.0,
+          300.0,
+          450.0
         ]
       },
       "steps": [
@@ -12974,7 +13348,7 @@
             "kind": {
               "kind": "Stat",
               "stat": "AsPct",
-              "value": 1.2
+              "value": 1.4
             },
             "duration_sec": 99.0
           }
@@ -12991,10 +13365,12 @@
             "target": "EventOther",
             "effect_tag": "shyv_cleave",
             "damage_type": "Magic",
-            "source_tag": "ItemProc",
+            "source_tag": "Spell",
             "base": 0.0,
             "ad_ratio": 0.0,
-            "ap_ratio": 40.0,
+            "ap_ratio": {
+              "var": "shyv_cleave_ap"
+            },
             "max_hp_ratio": 0.0,
             "can_crit": false,
             "bypass_shields": false

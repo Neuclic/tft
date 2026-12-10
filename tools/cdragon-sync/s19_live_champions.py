@@ -39,6 +39,10 @@ def _f_ad(var: str) -> dict[str, Any]:
     return {"var": var, "scale": "AdRatio"}
 
 
+def _f_adas(var: str) -> dict[str, Any]:
+    return {"var": var, "scale": "AdTimesAsRatio"}
+
+
 def _f_hp(var: str) -> dict[str, Any]:
     return {"var": var, "scale": "CasterMaxHpRatio"}
 
@@ -286,6 +290,7 @@ def _empower_aa(
     *,
     max_attacks: int = 0,
     extra_targets: int = 1,
+    aa_mult: Any = 1.0,
     bonus_damage_type: str = "Physical",
     bonus_formula: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
@@ -294,6 +299,7 @@ def _empower_aa(
         "duration_sec": duration_sec,
         "max_attacks": int(max_attacks),
         "extra_targets": int(extra_targets),
+        "aa_mult": aa_mult,
         "bonus_damage_type": bonus_damage_type,
         "bonus_formula": bonus_formula or [],
     }
@@ -600,43 +606,54 @@ def _build_spell_and_passives(
         mana_lock = 1.0
 
     elif cid == "DA_Alune19":
-        # Spotlight: primary MagicDamageCalc1 + 2-hex multi-target AoE + overkill splash
+        # Spotlight: primary MagicDamageCalc1 + 2-hex AoE hitting ALL enemies within 2 hexes (split Calc3 + Burn spread!)
         f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.10)
-        f3 = add_dmg_calc("MagicDamageCalc3", "Magic", mult=0.68)
+        f3 = add_dmg_calc("MagicDamageCalc3", "Magic", mult=0.56)
         steps = [
-            _wait(0.35),
+            _wait(0.65),
             _dmg("Magic", f1),
-            _dmg_multi("Magic", f3, mode="NearestEnemiesToTarget", max_targets=4, radius_hex=2.1),
+            _dmg_multi("Magic", f3, mode="NearestEnemiesToTarget", max_targets=8, radius_hex=2.2),
         ]
-        mana_lock = 0.8
+        mana_lock = 0.95
 
     elif cid == "DA_Amumu19":
-        # Heal (450/575/725 AP) + bandage 4 nearest (Magic 100/150/240 AP) + stun up to 4 targets 1.25/1.5/1.75s
+        # Official: Heal (450/575/725 AP) + bandage 4 nearest enemies (Magic 100/150/240 AP) + stun 1.25/1.5/1.75s
         add_heal_step("HealthCalc1")
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.22)
         svars["stun"] = [1.25, 1.5, 1.75, 2.0]
         steps.extend([
-            _wait(0.3),
-            _proj("Magic", f1, speed=18.0, aoe_radius_hex=2.5),
-            _cc({"var": "stun"}, target="CurrentTarget"),
-            _cc({"var": "stun"}, target="NearestEnemy", effect_tag="amumu_stun2"),
-            _cc({"var": "stun"}, target="LowestHpEnemy", effect_tag="amumu_stun3"),
+            _wait(0.30),
+            _dmg_multi(
+                "Magic",
+                f1,
+                mode="NearestEnemiesToCaster",
+                max_targets=4,
+                radius_hex=4.5,
+                apply_cc={"kind": "CrowdControl"},
+                cc_duration_sec={"var": "stun"},
+            ),
         ])
         mana_lock = 0.8
 
     elif cid == "DA_Annie19":
-        # Shield (325/375/525 AP, 4s) + cone Magic multi-target + multi-target 1.5% Burn & 33% Wound 4.5s
+        # Official: Shield (325/375/525 AP, 4s) + cone Magic (80/120/180 AP) hitting up to 3 enemies + 1% Burn & 33% Wound 4s on cone!
         add_sh_step("ShieldCalc1", dur=4.0, tag="annie_shield")
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.15)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
         steps.extend([
-            _wait(0.25),
-            _dmg_multi("Magic", f1, mode="NearestEnemiesToTarget", max_targets=3, radius_hex=1.7),
-            _burn("CurrentTarget", 4.5, 0.015),
-            _burn("NearestEnemy", 4.5, 0.015),
-            _wound("CurrentTarget", 4.5),
-            _wound("NearestEnemy", 4.5),
+            _wait(0.28),
+            _dmg_multi(
+                "Magic",
+                f1,
+                mode="NearestEnemiesToTarget",
+                max_targets=3,
+                radius_hex=1.8,
+                apply_cc={"kind": "Burn", "dps_pct_max_hp": 0.01},
+                cc_duration_sec=4.0,
+            ),
+            _wound("CurrentTarget", 4.0),
+            _wound("NearestEnemy", 4.0),
         ])
-        mana_lock = 0.8
+        mana_lock = 0.80
 
     elif cid == "DA_Aphelios19":
         # Passive: chakram stacks on attack (+AD dmg); Active: bolts to 3 enemies + split + 75% AS 4s
@@ -666,22 +683,21 @@ def _build_spell_and_passives(
         mana_lock = 1.9
 
     elif cid == "DA_Aurora19":
-        # Line blast: 320/480 AP to 2 highest HP + 95/145 AP to rest
-        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=1.22)
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.25)
+        # Official: 320/480/2000 AP to 2 highest-HP enemies + 95/145/1500 AP best-line blast (spreads Burn/Wound!)
+        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=1.10)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.95)
         steps = [
-            _wait(0.3),
-            _proj("Magic", f2, speed=20.0),
-            _proj("Magic", f2, speed=20.0, target="FarthestEnemy"),
-            _proj("Magic", f1, speed=20.0, aoe_radius_hex=1.6),
+            _wait(0.75),
+            _dmg_multi("Magic", f2, mode="HighestHpEnemies", max_targets=2, radius_hex=20.0),
+            _dmg_multi("Magic", f1, mode="FarthestLineThrough", max_targets=6, radius_hex=1.85),
         ]
-        mana_lock = 0.8
+        mana_lock = 0.95
 
     elif cid == "DA_Bard19":
-        # Horn of the Traveler passive (+4 bonus Mana/attack) + piercing meep wave with per-target falloff
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.16)
+        # Official: +4 bonus Mana/attack + piercing meep wave (265/400/690 AP) with 30% falloff & 25% minimum floor
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.08)
         steps = [
-            _wait(0.3),
+            _wait(0.42),
             _dmg_multi(
                 "Magic",
                 f1,
@@ -689,11 +705,11 @@ def _build_spell_and_passives(
                 anchor="CurrentTarget",
                 max_targets=5,
                 radius_hex=1.35,
-                falloff_per_target=0.84,
+                falloff_per_target=0.76,
             ),
         ]
         passives.append(_trig("OnBasicAttackHit", [_act_mana(4.0)]))
-        mana_lock = 0.7
+        mana_lock = 0.75
 
     elif cid == "DA_BaronNashor19":
         # Knockup 1s + 550/825 AD physical + 650/1000 AP magic AoE + orchestra attacks
@@ -708,10 +724,14 @@ def _build_spell_and_passives(
         mana_lock = 1.2
 
     elif cid == "DA_Braum19":
-        # Shield (275/325/375 AP + 10% MaxHP, 4s) + adjacent Magic (120/180/300 AP) + Stun 1.5s
+        # Official: Shield (275/325/375 AP + 10% MaxHP, 4s) + adjacent Magic (120/180/300 AP) + Stun 1.5s
         add_sh_step("ShieldCalc1", dur=4.0, tag="braum_shield")
         f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
-        steps.extend([_wait(0.3), _proj("Magic", f1, speed=20.0, aoe_radius_hex=1.5), _cc(1.5)])
+        steps.extend([
+            _wait(0.30),
+            _dmg_multi("Magic", f1, mode="NearestEnemiesToCaster", max_targets=3, radius_hex=1.35),
+            _cc(1.5),
+        ])
         mana_lock = 1.0
 
     elif cid == "DA_Briar19":
@@ -728,53 +748,58 @@ def _build_spell_and_passives(
         mana_lock = 1.35
 
     elif cid == "DA_Camille19":
-        # Sweeping kick cone (180/270/450 AD + 60/90/135 AP physical) + passive on kill hookshot
+        # Sweeping kick cone (180/270/450 AD + 60/90/135 AP physical) + star-scaled passive hookshot on kill
         f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical")
+        svars["camille_hook_ad"] = [2.0, 2.0, 2.074, 2.337]
         steps = [_wait(0.25), _proj("Physical", f1, speed=20.0, aoe_radius_hex=1.2)]
-        passives.append(_trig("OnKill", [_act_dmg("Physical", ad_ratio=2.0, target="NearestEnemy", effect_tag="camille_hook")]))
+        passives.append(
+            _trig(
+                "OnKill",
+                [_act_dmg("Physical", ad_ratio={"var": "camille_hook_ad"}, target="NearestEnemy", source_tag="Spell", effect_tag="camille_hook")],
+            )
+        )
         mana_lock = 0.7
 
     elif cid == "DA_Draven19":
         # Massive axe (155/235/370 AD) + 3s vortex zone (140/215/335/s split -> 0.5s tick)
         f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical")
-        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical", mult=0.35)
+        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical", mult=0.44)
         steps = [_wait(0.3), _proj("Physical", f1, speed=16.0), _zone("Physical", f2, radius_hex=1.2, duration_sec=3.0, tick_interval_sec=0.5)]
         mana_lock = 0.8
 
     elif cid == "DA_DrMundo19":
-        # Active: HoT heal over 4.5s (often cut short/wounded -> ~0.65x effective) + 1.6-hex magic zone
+        # Active: HoT heal over 4.5s + caster-following 1.8-hex magic zone; Passive: star-scaled PumpedUp slam
         add_heal_step("GenericCalc1", mult=0.65)
         f2 = add_dmg_calc("MagicDamageCalc2", "Magic")
-        steps.append(_zone("Magic", f2, radius_hex=1.6, duration_sec=4.5, tick_interval_sec=1.0))
-        passives.append(_trig("OnBasicAttackHit", [_act_dmg("Magic", base=35.0, max_hp_ratio=0.025, effect_tag="mundo_pumped")]))
-        mana_lock = 1.2
+        svars["mundo_flat"] = [50.0, 75.0, 1000.0, 2000.0]
+        svars["mundo_hp"] = [0.03, 0.03, 0.50, 0.50]
+        steps.append(_zone("Magic", f2, radius_hex=1.8, duration_sec=4.5, tick_interval_sec=1.0, target="Self", effect_tag="mundo_zone"))
+        passives.append(
+            _trig(
+                "OnBasicAttackHit",
+                [_act_dmg("Magic", base={"var": "mundo_flat"}, max_hp_ratio={"var": "mundo_hp"}, source_tag="Spell", effect_tag="mundo_pumped")],
+                icd_sec=1.2,
+            )
+        )
+        mana_lock = 1.1
 
     elif cid == "DA_Ekko19":
-        # Passive: rewind 30% dmg taken -> modeled as heal + active heal + chrono-whack with ManaReave
+        # Official: Passive rewind heal + active heal + single-target chrono-whack (230/345/675 AP)
         add_heal_step("HealthCalc1")
         svars["rewind_hp"] = [0.25, 0.24, 0.26, 0.28]
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.22)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.40)
         steps.extend([
             _heal(max_hp_ratio={"var": "rewind_hp"}),
             _wait(0.25),
-            _dmg_multi(
-                "Magic",
-                f1,
-                mode="NearestEnemiesToTarget",
-                max_targets=2,
-                radius_hex=1.5,
-                falloff_per_target=0.65,
-                apply_cc={"kind": "ManaReave", "pct": 0.25},
-                cc_duration_sec=4.0,
-            ),
+            _dmg("Magic", f1),
         ])
-        mana_lock = 0.8
+        mana_lock = 0.65
 
     elif cid == "DA_Elise19":
         # 1st cast: +280/330/400 Bonus MaxHP (not heal!); subsequent casts heal 230/300 -> avg ~0.45x heal + MaxHP buff
         add_heal_step("HealthCalc2", mult=0.45)
         svars["elise_hp"] = [280.0, 330.0, 400.0, 470.0]
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.35)
         steps.extend([
             _buff("MaxHpFlat", {"var": "elise_hp"}, 99.0, effect_tag="elise_spider_hp"),
             _wait(0.3),
@@ -813,43 +838,49 @@ def _build_spell_and_passives(
         mana_lock = 0.7
 
     elif cid == "DA_Ezreal19":
-        # Missile + detonation: 200/300/460 AD + 30/45/70 AP primary + 33% splash to adjacent (avoid primary double-hit)
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=0.80)
-        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical", mult=0.80)
-        steps = [_wait(0.4), _proj("Physical", f1, speed=18.0), _proj("Physical", f2, speed=18.0, aoe_radius_hex=1.2)]
-        mana_lock = 0.95
+        # Missile + detonation: 200/300/460 AD + 30/45/70 AP primary + 33% splash to adjacent
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=0.92)
+        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical", mult=0.90)
+        steps = [_wait(0.4), _proj("Physical", f1, speed=18.0), _proj("Physical", f2, speed=18.0, aoe_radius_hex=1.35)]
+        mana_lock = 0.85
 
     elif cid == "DA_Galio19":
-        # Shield (300/350/550 AP + 10% MaxHP, 4s) + nearby AoE Taunt 2.0s + Stun 1.25s & Magic nuke
+        # Official: Shield (300/350/550 AP + 10% MaxHP, 4s) + Taunt nearby 2s + FarthestEnemy nuke (120/180/300 AP) & Stun 1.25s
         add_sh_step("ShieldCalc1", dur=4.0, tag="galio_shield")
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.12)
-        svars["galio_pulse"] = [45.0, 70.0, 115.0, 180.0]
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
         steps.extend([
-            _wait(0.25),
-            _dmg_multi(
-                "Magic",
-                [_f_ap("galio_pulse")],
-                mode="NearestEnemiesToCaster",
-                max_targets=3,
-                radius_hex=1.8,
-                apply_cc={"kind": "Taunt"},
-                cc_duration_sec=2.0,
-            ),
+            _wait(0.30),
+            {
+                "op": "ApplyBuff",
+                "target": "NearestEnemy",
+                "effect_tag": "galio_taunt",
+                "policy": {"policy": "CrowdControlEnvelope"},
+                "kind": {"kind": "Taunt"},
+                "duration_sec": 2.0,
+            },
+            {
+                "op": "ApplyBuff",
+                "target": "CurrentTarget",
+                "effect_tag": "galio_taunt",
+                "policy": {"policy": "CrowdControlEnvelope"},
+                "kind": {"kind": "Taunt"},
+                "duration_sec": 2.0,
+            },
             _proj("Magic", f1, speed=18.0, target="FarthestEnemy"),
             _cc(1.25, target="FarthestEnemy"),
         ])
-        mana_lock = 0.9
+        mana_lock = 0.95
 
     elif cid == "DA_Garen19":
-        # Heal (375/435/2400 AP + 12% MaxHP) + Physical wave (70/105/2800 AD) + 10% Weaken 4s
+        # Official: Heal (375/435/2400 AP + 12% MaxHP) + Physical wave towards target hitting enemies in line + 10% Weaken 4s
         add_heal_step("HealthCalc1")
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical")
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.25)
         steps.extend([
-            _wait(0.3),
-            _proj("Physical", f1, speed=18.0, aoe_radius_hex=1.5),
+            _wait(0.28),
+            _dmg_multi("Physical", f1, mode="FarthestLineThrough", max_targets=4, radius_hex=1.5),
             _buff("WeaknessPct", 0.10, 4.0, target="CurrentTarget", effect_tag="garen_weaken"),
         ])
-        mana_lock = 0.9
+        mana_lock = 0.80
 
     elif cid == "DA_Gnar19":
         # Ammo Specialist (0/75, 25 mana/attack -> exact 3-attack cadence, immune to Prodigy +1 Mana/s)
@@ -863,25 +894,31 @@ def _build_spell_and_passives(
         mana_lock = 0.25
 
     elif cid == "DA_Gragas19":
-        # 5s boisterous: heal 79/85/93/s (4x effective) + bonus magic on attack
+        # Official: 5s boisterous: heal 79/85/93/s (4x effective) + empowered attacks deal bonus 6% MaxHP + 60/80/100 AP magic
         add_heal_step("HealthCalc1", mult=4.0)
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.85)
-        steps.extend([_wait(0.3), _dmg("Magic", f1)])
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.90)
+        steps.extend([
+            _wait(0.30),
+            _empower_aa(5.0, max_attacks=0, extra_targets=0, aa_mult=1.0, bonus_damage_type="Magic", bonus_formula=f1),
+        ])
         mana_lock = 1.2
 
     elif cid == "DA_Graves19":
-        # Next 2 attacks: +125% AS, dash, cone of 5 bullets (47/70/360 physical each -> ~2.6 bullets hit avg)
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=2.6)
+        # Official: +125% AS, next 2 attacks fire 5-bullet point-blank cone (triggers OnBasicAttackHit / Swiftstriker Emblem!) + OnKill refund
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=3.0)
         steps = [
-            _buff("AsPct", 1.25, 2.5, effect_tag="graves_as"),
-            _repeat(2, 0.4, [_proj("Physical", f1, speed=20.0, aoe_radius_hex=1.2)]),
+            _buff("AsPct", 1.25, 3.0, effect_tag="graves_as"),
+            _wait(0.18),
+            _empower_aa(3.5, max_attacks=2, extra_targets=1, aa_mult=0.0, bonus_damage_type="Physical", bonus_formula=f1),
         ]
-        mana_lock = 1.0
+        passives.append(_trig("OnKill", [_act_mana(15.0)]))
+        mana_lock = 0.85
 
     elif cid == "DA_Gwen19":
-        # Passive: bonus magic on attack + cone; Active: horizontal snip line multi-target + snip vamp heal + solo refund
+        # Official: star-scaled bonus magic on attack (60+22 / 90+35 / 1000+500 AP); Active: snip line + split
         f3 = add_dmg_calc("MagicDamageCalc3", "Magic", mult=1.32)
         f_sp = add_dmg_calc("GenericCalc1", "Magic", mult=0.88)
+        svars["gwen_aa_ap"] = [82.0, 125.0, 1500.0, 19998.0]
         steps = [
             _wait(0.30),
             _dmg_multi(
@@ -894,46 +931,57 @@ def _build_spell_and_passives(
             ),
             _dmg("Magic", f_sp),
         ]
-        passives.append(_trig("OnBasicAttackHit", [_act_dmg("Magic", ap_ratio=115.0, effect_tag="gwen_aa_snip")]))
+        passives.append(
+            _trig(
+                "OnBasicAttackHit",
+                [_act_dmg("Magic", ap_ratio={"var": "gwen_aa_ap"}, source_tag="Spell", effect_tag="gwen_aa_snip")],
+            )
+        )
         mana_lock = 0.85
 
     elif cid == "DA_Illaoi19":
-        # Heal (300/350/550 AP) + Magic 2-hex line (120/180/270 AP)
+        # Official: Heal (300/350/550 AP) + Magic 2-hex line (120/180/270 AP)
         add_heal_step("HealthCalc1")
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.60)
-        steps.extend([_wait(0.3), _proj("Magic", f1, speed=18.0, aoe_radius_hex=1.3)])
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.62)
+        steps.extend([
+            _wait(0.30),
+            _dmg_multi("Magic", f1, mode="FarthestLineThrough", max_targets=2, radius_hex=0.95),
+        ])
         mana_lock = 0.9
 
     elif cid == "DA_Janna19":
         # 3 dragons (155/250 AP each) + after 4 casts storm AoE
-        f2 = add_dmg_calc("MagicDamageCalc2", "Magic")
+        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=1.12)
         steps = [
-            _wait(0.25),
-            _proj("Magic", f2, speed=18.0, aoe_radius_hex=1.5),
+            _wait(0.75),
+            _proj("Magic", f2, speed=18.0, aoe_radius_hex=1.6),
             _proj("Magic", f2, speed=18.0, target="NearestEnemy"),
             _proj("Magic", f2, speed=18.0, target="LowestHpEnemy"),
         ]
-        mana_lock = 0.8
+        mana_lock = 0.90
 
     elif cid == "DA_Jax19":
-        # Magic bash (200/300/480 AP) + 20% heal + stacking +15/20/25% AS
+        # Official: Magic bash (200/300/480 AP) + EDM Upgrade 2 beams (50/75/115 AP) + 20% heal + stacking AS
         f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
+        f2 = add_dmg_calc("MagicDamageCalc2", "Magic")
         svars["jax_heal"] = [40.0, 60.0, 96.0, 160.0]
         svars["jax_as"] = [0.15, 0.20, 0.25, 0.30]
         steps = [
             _wait(0.25),
             _dmg("Magic", f1),
+            _dmg_multi("Magic", f2, mode="NearestEnemiesToCaster", max_targets=2, radius_hex=3.5),
             _heal(ap_ratio={"var": "jax_heal"}),
             _buff("AsPct", {"var": "jax_as"}, 99.0, policy={"policy": "StackCount", "max": 8, "refresh": False}, effect_tag="jax_as"),
         ]
-        mana_lock = 0.6
+        mana_lock = 0.65
 
     elif cid == "DA_Jhin19":
         # Ammo Specialist (100/100, 25 mana/attack -> exact 4-attack cadence, immune to Prodigy +1 Mana/s)
-        # 1% bonus AS -> 0.8% AD; attacks summon 1..4 violins (~2.8 avg x 0.833 AD = 2.35 AD/attack); 4th shot empowers + pierces
+        # 1% bonus AS -> 0.8% AD; star-scaled violins (25/38/124/210 AD x ~2.8 violins = 2.33/2.36/5.14/6.53 AD)
         innate.append(_mod("BonusAsToAdRatio", 0.80))
         f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical", mult=1.35)
         svars["jhin_pierce_ad"] = [round(v * 0.5, 4) for v in svars["physicaldamagecalc2_0"]]
+        svars["jhin_violin_ad"] = [2.02, 2.05, 4.60, 6.00]
         steps = [
             _wait(0.2),
             _proj("Physical", f2, speed=22.0),
@@ -942,16 +990,37 @@ def _build_spell_and_passives(
         passives.append(
             _trig(
                 "OnBasicAttackHit",
-                [_act_mana(25.0, apply_mana_amp=False), _act_dmg("Physical", ad_ratio=2.75, effect_tag="jhin_violin")],
+                [
+                    _act_mana(25.0, apply_mana_amp=False),
+                    _act_dmg("Physical", ad_ratio={"var": "jhin_violin_ad"}, source_tag="Spell", effect_tag="jhin_violin"),
+                ],
             )
         )
         mana_lock = 0.3
 
     elif cid == "DA_Jinx19":
-        # Fire ~14 missiles (single-target, scales with AS), each 49/74/380 phys
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.85)
-        steps = [_wait(0.2), _repeat(8, 0.12, [_proj("Physical", f1, speed=20.0)])]
-        mana_lock = 1.1
+        # Official AS-scaled missile barrage: 16 + bonus_AS/0.35 = (13.14 + 3.57*AS) missiles of (43/65/350 AD + 6/9/30 AP)
+        # Split across 4 volleys: 78% to CurrentTarget + 22% across up to 3 nearby enemies (spreads RedBuff/LW!)
+        svars["jinx_pri_ad"] = [2.10, 2.10, 7.45, 10.20]
+        svars["jinx_pri_adas"] = [0.57, 0.57, 2.02, 2.78]
+        svars["jinx_pri_ap"] = [16.0, 24.0, 80.0, 132.0]
+        svars["jinx_aoe_ad"] = [0.23, 0.23, 0.83, 1.14]
+        svars["jinx_aoe_adas"] = [0.064, 0.064, 0.226, 0.310]
+        svars["jinx_aoe_ap"] = [1.80, 2.70, 9.00, 15.00]
+        f_pri = [_f_ad("jinx_pri_ad"), _f_adas("jinx_pri_adas"), _f_ap("jinx_pri_ap")]
+        f_aoe = [_f_ad("jinx_aoe_ad"), _f_adas("jinx_aoe_adas"), _f_ap("jinx_aoe_ap")]
+        steps = [
+            _wait(0.20),
+            _repeat(
+                4,
+                0.20,
+                [
+                    _proj("Physical", f_pri, speed=20.0),
+                    _dmg_multi("Physical", f_aoe, mode="NearestEnemiesToTarget", max_targets=3, radius_hex=2.2),
+                ],
+            ),
+        ]
+        mana_lock = 1.00
 
     elif cid == "DA_KSante19":
         # Shield (550/650/800 AP, 4.5s) + multi-target knockback Stun 1.25s + Physical slam (150/225/360 AD)
@@ -966,41 +1035,37 @@ def _build_spell_and_passives(
         mana_lock = 0.8
 
     elif cid == "DA_Kaisa19":
-        # Passive: every 3 attacks fire 3 missiles (39/59/95 phys each + Encore/Trickshot scaling); Active: +15% stacking AS
+        # Official: star-scaled missiles (33/50/80/135 AD + 6/9/15/25 AP as Spell -> enables SpellCrit & Trickshot ricochet!)
+        svars["kaisa_m_ad"] = [1.44, 1.47, 1.64, 2.00]
+        svars["kaisa_m_ap"] = [8.0, 12.0, 20.0, 34.0]
         steps = [
             _wait(0.2),
             _buff("AsPct", 0.15, 99.0, policy={"policy": "StackCount", "max": 8, "refresh": False}, effect_tag="kaisa_as"),
         ]
-        passives.append(_trig("OnBasicAttackHit", [_act_dmg("Physical", ad_ratio=1.65, ap_ratio=10.0, effect_tag="kaisa_missiles")]))
+        passives.append(
+            _trig(
+                "OnBasicAttackHit",
+                [_act_dmg("Physical", ad_ratio={"var": "kaisa_m_ad"}, ap_ratio={"var": "kaisa_m_ap"}, source_tag="Spell", effect_tag="kaisa_missiles")],
+            )
+        )
         mana_lock = 0.5
 
     elif cid == "DA_Karthus19":
-        # Delayed nuke on CurrentTarget (440/660/1000 AP) + lowest-HP echo; on kill refunds 35 mana
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.98)
-        svars["karthus_recast"] = [round(v * 0.12, 4) for v in svars["magicdamagecalc1_0"]]
-        svars["karthus_refund"] = [35.0, 35.0, 35.0, 35.0]
+        # Official: Delayed nuke on CurrentTarget (440/660/1000 AP); if target dies, recasts at 70% effectiveness (NO fake 35 mana refund!)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
+        svars["karthus_recast"] = [round(v * 0.14, 4) for v in svars["magicdamagecalc1_0"]]
         steps = [
-            _wait(0.42),
-            {"op": "SetNumReg", "reg": 0, "value": 0.0},
-            {
-                "op": "DealDamage",
-                "target": "CurrentTarget",
-                "damage_type": "Magic",
-                "source_tag": "Spell",
-                "formula": f1,
-                "on_kill_inc_reg": 0,
-            },
+            _wait(0.80),
+            _dmg("Magic", f1),
             _dmg_multi(
                 "Magic",
                 [_f_ap("karthus_recast")],
                 mode="LowestHpEnemies",
                 max_targets=2,
                 radius_hex=20.0,
-                on_kill_inc_reg=0,
             ),
-            {"op": "GrantManaFromReg", "target": "Self", "reg": 0, "multiply_var": "karthus_refund", "apply_mana_amp": False},
         ]
-        mana_lock = 0.85
+        mana_lock = 1.05
 
     elif cid == "DA_Katarina19":
         # Twirl adjacent (120/180/285 AP) + eviscerate target (240/360/610 AP)
@@ -1010,16 +1075,22 @@ def _build_spell_and_passives(
         mana_lock = 0.7
 
     elif cid == "DA_Kayle19":
-        # Passive: +45/67/500 AP magic on attack; Active: 4s +80% AS + rain swords (180/270 AP AoE + ~4 swords x 42/63 AP)
+        # Passive: star-scaled +45/67/500 AP magic on attack (Spell); Active: 4s +80% AS + rain swords
         f2 = add_dmg_calc("MagicDamageCalc2", "Magic")
         f3 = add_dmg_calc("MagicDamageCalc3", "Magic", mult=4.0)
+        svars["kayle_aa_ap"] = [45.0, 67.0, 500.0, 600.0]
         steps = [
             _buff("AsPct", 0.80, 4.0, effect_tag="kayle_as"),
             _wait(1.2),
             _proj("Magic", f2, speed=20.0, aoe_radius_hex=2.0),
             _dmg("Magic", f3),
         ]
-        passives.append(_trig("OnBasicAttackHit", [_act_dmg("Magic", ap_ratio=55.0, effect_tag="kayle_aa")]))
+        passives.append(
+            _trig(
+                "OnBasicAttackHit",
+                [_act_dmg("Magic", ap_ratio={"var": "kayle_aa_ap"}, source_tag="Spell", effect_tag="kayle_aa")],
+            )
+        )
         mana_lock = 2.0
 
     elif cid == "DA_Kayn19":
@@ -1030,9 +1101,9 @@ def _build_spell_and_passives(
 
     elif cid == "DA_Kennen19":
         # Non-locking star-scaled 4s pulse spell (50/100 mana, +25/s -> avoids spamming TrueDamage OnSpellCast procs while scaling 3*!)
-        # FlatDR (13/16/21/24 by star!) + every 4s zap adjacent enemies for 3.6 * [12/18/30/50] AP magic
+        # FlatDR (13/16/21/24 by star!) + every 4s zap adjacent enemies
         svars["kennen_fdr"] = [13.0, 16.0, 21.0, 24.0]
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=3.6)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=3.1)
         steps = [
             _buff("FlatDr", {"var": "kennen_fdr"}, 5.0, effect_tag="kennen_fdr"),
             _proj("Magic", f1, speed=22.0, aoe_radius_hex=1.5),
@@ -1050,29 +1121,32 @@ def _build_spell_and_passives(
         mana_lock = 1.5
 
     elif cid == "DA_LeeSin19":
-        # 3-part combo: Dragon Slam (2-hex AoE) -> Tempest Spin (Knockback + 1s Stun) -> Celestial Punch (bonus True core strike)
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.05)
-        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical", mult=1.05)
-        svars["leesin_true_ad"] = [0.95, 1.05, 12.0, 15.0]
+        # Official 3-part combo: Dragon Slam (2-hex AoE) -> Tempest Spin (AoE + Knockback + 1s Stun) -> Celestial Punch (2.5x Slam + 400% True core)
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical")
+        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical")
+        f3 = add_dmg_calc("PhysicalDamageCalc3", "Physical", mult=0.45)
+        svars["leesin_true_ad"] = [1.50, 1.75, 18.0, 22.0]
         steps = [
             _wait(0.22),
-            _dmg_multi("Physical", f1, mode="NearestEnemiesToTarget", max_targets=4, radius_hex=1.9, falloff_per_target=0.65),
+            _dmg_multi("Physical", f1, mode="NearestEnemiesToTarget", max_targets=4, radius_hex=1.9, falloff_per_target=0.55),
             _wait(0.20),
-            _dmg("Physical", f2),
+            _dmg_multi("Physical", f2, mode="NearestEnemiesToTarget", max_targets=3, radius_hex=1.4, falloff_per_target=0.50),
             _knockback(target="CurrentTarget", distance_hex=1, stun_sec=1.0),
+            _dmg("Physical", f3),
             _dmg("True", [_f_ad("leesin_true_ad")]),
         ]
-        mana_lock = 0.95
+        mana_lock = 1.0
 
     elif cid == "DA_Leona19":
-        # Shield (625/775/2000 AP, 4s) + 7 single-target beams (50/75/1500 AP each) + 4 flat MR shred
+        # Official: Shield (625/775/2000 AP, 4s) + 7 beams (50/75/1500 AP) split across nearby enemies + flat MR shred
         add_sh_step("ShieldCalc1", dur=4.0, tag="leona_shield")
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.4)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.17)
         steps.extend([
-            _repeat(5, 0.12, [_proj("Magic", f1, speed=20.0)]),
+            _wait(0.28),
+            _repeat(3, 0.20, [_dmg_multi("Magic", f1, mode="NearestEnemiesToCaster", max_targets=2, radius_hex=2.0)]),
             _buff("MrFlatShred", 12.0, 5.0, target="CurrentTarget", effect_tag="leona_shred"),
         ])
-        mana_lock = 1.0
+        mana_lock = 1.05
 
     elif cid == "DA_Lillia19":
         # Heal (305/375/575 AP) + 1-hex multi-target Magic + 10% Weaken 5s
@@ -1086,71 +1160,109 @@ def _build_spell_and_passives(
         mana_lock = 0.8
 
     elif cid == "DA_Locke19":
-        # Passive: +50/75/500 AP magic on attack + bonus dmg per Soul Nail mark; Active: 3 nails + teleport + 125/185/2500 AP
+        # Official: star-scaled +50/75/500/850 AP magic on attack (Spell) + 3 Soul Nails EACH marking (+15% per nail); teleport + 125/185/2500 AP
         innate.append(_mod("DmgAmpPct", 0.08))
         f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=3.0)
         f3 = add_dmg_calc("MagicDamageCalc3", "Magic")
+        svars["locke_aa_ap"] = [50.0, 75.0, 500.0, 850.0]
         steps = [
-            _wait(0.25),
+            _wait(0.35),
             _proj("Magic", f1, speed=20.0, target="FarthestEnemy"),
             _dash(18.0, target="FarthestEnemy"),
             _dmg("Magic", f3, target="FarthestEnemy"),
-            _buff("VulnerablePct", 0.08, 8.0, target="FarthestEnemy", policy={"policy": "StackCount", "max": 4, "refresh": True}, effect_tag="locke_mark"),
+            _buff("VulnerablePct", 0.25, 8.0, target="FarthestEnemy", policy={"policy": "StackCount", "max": 4, "refresh": True}, effect_tag="locke_mark"),
         ]
-        passives.append(_trig("OnBasicAttackHit", [_act_dmg("Magic", ap_ratio=55.0, effect_tag="locke_aa")]))
-        mana_lock = 0.85
+        passives.append(
+            _trig(
+                "OnBasicAttackHit",
+                [_act_dmg("Magic", ap_ratio={"var": "locke_aa_ap"}, source_tag="Spell", effect_tag="locke_aa")],
+            )
+        )
+        mana_lock = 0.80
 
     elif cid == "DA_Lucian19":
-        # Dash (~0.55s animation) + 2 physical skillshots (98/147/223 each)
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=0.92)
-        steps = [_wait(0.55), _repeat(2, 0.15, [_proj("Physical", f1, speed=22.0)])]
-        mana_lock = 1.15
+        # Official: Dash + 2 physical skillshots (98/147/223 each at full 1.0x)
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical")
+        steps = [_wait(0.45), _repeat(2, 0.14, [_proj("Physical", f1, speed=22.0)])]
+        mana_lock = 0.95
 
     elif cid == "DA_Lulu19":
-        # Rotates Whimsy (+80% AS to ALLY!) & Wild Growth (+175/260/395 heal/HP to ALLY on 50% of casts -> 0.58x avg)
+        # Official: rotates Whimsy (+AS & MagicDamageCalc3 on-hit 5s) & Wild Growth (+HP & 5s adjacent MagicDamageCalc2/s)
         add_heal_step("HealthCalc1", target="LowestHpAlly", mult=0.58)
-        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=3.0)
+        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=3.9)
         steps.extend([
+            _wait(0.50),
             _buff("AsPct", 0.50, 5.0, target="LowestHpAlly", effect_tag="lulu_whimsy"),
-            _proj("Magic", f2, speed=18.0, aoe_radius_hex=1.4),
+            _proj("Magic", f2, speed=18.0, aoe_radius_hex=1.5),
         ])
-        mana_lock = 0.7
+        mana_lock = 0.85
 
     elif cid == "DA_Lux19":
-        # Split beam: 300/450/675 AP primary + 160/240/360 AP to NEARBY enemy (NOT backline LowestHpEnemy snipe!) + 8 mana on kill
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
+        # Official split beam: 300/450/675 AP primary + 160/240/360 AP to a DISTINCT nearby enemy + 8 mana on kill
+        svars["lux_pri_net"] = [170.0, 255.0, 380.0, 640.0]
         f2 = add_dmg_calc("MagicDamageCalc2", "Magic")
-        steps = [_wait(0.3), _proj("Magic", f1, speed=22.0), _proj("Magic", f2, speed=22.0, target="NearestEnemy")]
+        steps = [
+            _wait(0.75),
+            _dmg("Magic", [_f_ap("lux_pri_net")]),
+            _dmg_multi("Magic", f2, mode="NearestEnemiesToTarget", max_targets=2, radius_hex=4.0),
+        ]
         passives.append(_trig("OnKill", [_act_mana(8.0)]))
-        mana_lock = 0.90
+        mana_lock = 0.85
 
     elif cid == "DA_Malzahar19":
-        # 2s beam (275/415/660 AP) + 4 explosions (36/54/86 AP 1-hex AoE) + 30% MR Shred 4s
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.25)
-        f2 = add_dmg_calc("MagicDamageCalc2", "Magic")
+        # Official: 2s beam (275/415/660 AP) + 4 explosions (36/54/86 AP 1-hex AoE up to 4 enemies) + 30% MR Shred 4s
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.29)
+        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=1.10)
         steps = [
             _buff("MrPctShred", 0.30, 4.0, target="CurrentTarget", policy={"policy": "ExclusiveStrongestActive", "group": 2}, effect_tag="shred_30"),
-            _repeat(4, 0.45, [_dmg("Magic", f1), _proj("Magic", f2, speed=22.0, aoe_radius_hex=1.2)]),
+            _buff("MrPctShred", 0.30, 4.0, target="NearestEnemy", policy={"policy": "ExclusiveStrongestActive", "group": 2}, effect_tag="shred_30"),
+            _repeat(
+                4,
+                0.42,
+                [
+                    _dmg("Magic", f1),
+                    _dmg_multi("Magic", f2, mode="NearestEnemiesToTarget", max_targets=4, radius_hex=1.8),
+                ],
+            ),
+            _wait(0.15),
         ]
-        mana_lock = 1.9
+        mana_lock = 1.45
 
     elif cid == "DA_Mel19":
-        # 30/45/60 missiles SPLIT across 3 closest enemies (19/29/200 AP each = 570/870 total, NOT AoE-multiplied!)
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=5.0)
+        # Official: 30 (60 at 3*) missiles split across 3 closest distinct enemies + +5% Vulnerable per 3 missiles DURING cast!
+        svars["mel_volley"] = [43.0, 65.0, 850.0, 1450.0]
         steps = [
-            _wait(0.25),
-            _repeat(2, 0.18, [
-                _proj("Magic", f1, speed=20.0, target="CurrentTarget"),
-                _proj("Magic", f1, speed=20.0, target="NearestEnemy"),
-                _proj("Magic", f1, speed=20.0, target="LowestHpEnemy"),
-            ]),
-            _buff("VulnerablePct", 0.06, 6.0, target="CurrentTarget", policy={"policy": "StackCount", "max": 4, "refresh": True}, effect_tag="mel_blues"),
+            _wait(0.22),
+            _repeat(
+                5,
+                0.22,
+                [
+                    _dmg_multi("Magic", [_f_ap("mel_volley")], mode="NearestEnemiesToTarget", max_targets=3, radius_hex=8.0),
+                    _buff(
+                        "VulnerablePct",
+                        0.05,
+                        10.0,
+                        target="CurrentTarget",
+                        policy={"policy": "StackCount", "max": 15, "refresh": True},
+                        effect_tag="mel_blues",
+                    ),
+                    _buff(
+                        "VulnerablePct",
+                        0.05,
+                        10.0,
+                        target="NearestEnemy",
+                        policy={"policy": "StackCount", "max": 15, "refresh": True},
+                        effect_tag="mel_blues",
+                    ),
+                ],
+            ),
+            _wait(0.22),
         ]
-        mana_lock = 1.0
+        mana_lock = 1.30
 
     elif cid == "DA_MissFortune19":
-        # Pinball bounces up to 12 times (165/250 phys, -30% per bounce, min 20% -> ~3.6x total split across enemies)
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=0.90)
+        # Official: 12 pinball bounces (-30%/hit, min 20% floor -> exact geometric sum 4.173x split across 4 enemies = 1.04x each!)
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.04)
         steps = [
             _wait(0.25),
             _proj("Physical", f1, speed=20.0, target="CurrentTarget"),
@@ -1158,122 +1270,153 @@ def _build_spell_and_passives(
             _proj("Physical", f1, speed=20.0, target="LowestHpEnemy"),
             _proj("Physical", f1, speed=20.0, target="FarthestEnemy"),
         ]
-        mana_lock = 0.9
+        mana_lock = 0.85
 
     elif cid == "DA_Mordekaiser19":
-        # 40% DR briefly + claw line (100/150 AP) + permanent +25% Omnivamp & empowered magic slams (300/480 AP + AoE; AA is Magic!)
+        # Official: Physical AA pre-cast; cast grants 40% DR (2s), 20% Omnivamp, claws (100/150 AP), & replaces AAs with Magic slams (300/480 AP + AoE)
         f3 = add_dmg_calc("MagicDamageCalc3", "Magic")
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.18)
         steps = [
             _buff("DmgReductionPct", 0.40, 2.0, effect_tag="morde_dr"),
-            _buff("OmnivampFlat", 0.25, 99.0, effect_tag="morde_vamp"),
+            _buff("OmnivampFlat", 0.20, 99.0, effect_tag="morde_vamp"),
+            _wait(0.30),
             _proj("Magic", f3, speed=18.0, aoe_radius_hex=1.8),
-            _dmg("Magic", f1),
+            _empower_aa(99.0, max_attacks=0, extra_targets=0, aa_mult=0.0, bonus_damage_type="Magic", bonus_formula=f1),
         ]
-        passives.append(_trig("OnBasicAttackHit", [_act_dmg("Magic", ap_ratio=210.0, effect_tag="morde_slam")]))
         mana_lock = 1.0
 
     elif cid == "DA_Nasus19":
-        # 5s 2-hex field: self heal 100/130/225 AP/s + enemy 30/45/70 AP/s
+        # Official: 5s self-centered 2-hex caster-following field (no extra immediate burst on recast)
         add_heal_step("GenericCalc1", mult=4.0)
         f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
-        steps.append(_zone("Magic", f1, radius_hex=2.0, duration_sec=3.8, tick_interval_sec=1.0))
+        steps.append(
+            _zone("Magic", f1, radius_hex=2.0, duration_sec=5.0, tick_interval_sec=1.0, target="Self", effect_tag="nasus_field")
+        )
         mana_lock = 1.0
 
     elif cid == "DA_Neeko19":
-        # 3 confetti streams (70/105/155 AP each)
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.22)
-        steps = [_wait(0.25), _repeat(3, 0.12, [_proj("Magic", f1, speed=18.0)])]
-        mana_lock = 0.7
+        # Official: 3 confetti streams (70/105/155 AP each) + permanent +1% AP per kill across match (~+14 AP avg!)
+        innate.append(_mod("ApFlat", 14.0))
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.28)
+        steps = [_wait(0.28), _repeat(3, 0.12, [_proj("Magic", f1, speed=18.0)])]
+        mana_lock = 0.75
 
     elif cid in ("DA_Nidalee19", "DA_Nidalee19_Cougar"):
-        # Alternates Cougar pounces & Human heal (~33% of casts heal damaged ally/self) + spear + flowers
+        # Official: alternates Human (Spear + Heal) & Cougar (4 ramping pounces = 6.4x PounceDamageAP)
         add_heal_step("HealthCalc1", target="LowestHpAlly", mult=0.33)
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
-        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=1.42)
-        steps.extend([_wait(0.25), _proj("Magic", f1, speed=20.0), _proj("Magic", f2, speed=20.0, aoe_radius_hex=1.2)])
-        mana_lock = 0.85
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.85)
+        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=2.40)
+        steps.extend([_wait(0.70), _proj("Magic", f1, speed=20.0), _dmg_multi("Magic", f2, mode="NearestEnemiesToTarget", max_targets=2, radius_hex=1.3)])
+        mana_lock = 1.15
 
     elif cid == "DA_Nunu19":
-        # Specialist: +10 Mana/sec + periodic disco ball magic AoE (star-scaled zone + rolling trigger); Active: +45 AP & speed
-        svars["nunu_zone_ap"] = [85.0, 130.0, 1200.0, 1600.0]
+        # Official: +10 Mana/sec + disco ball grows +30% (+200% at 3*) size & rolls across board
+        svars["nunu_zone_ap"] = [88.0, 135.0, 1350.0, 1800.0]
+        svars["nunu_ball_ap"] = [85.0, 130.0, 1100.0, 1500.0]
         steps = [
             _buff("ApFlat", 45.0, 99.0, policy={"policy": "StackCount", "max": 8, "refresh": False}, effect_tag="nunu_disco_ap"),
             _buff("MoveSpeedPct", 0.25, 99.0, effect_tag="nunu_speed"),
-            _zone("Magic", [_f_ap("nunu_zone_ap")], radius_hex=1.8, duration_sec=6.0, tick_interval_sec=1.0),
+            _zone("Magic", [_f_ap("nunu_zone_ap")], radius_hex=2.6, duration_sec=6.0, tick_interval_sec=1.0, target="Self", effect_tag="nunu_zone"),
         ]
         passives.append(
             _trig(
                 {"event": "OnPeriodic", "interval_sec": 1.0},
-                [_act_mana(10.0), _act_dmg("Magic", ap_ratio=80.0, target="NearestEnemy", effect_tag="nunu_ball")],
+                [_act_mana(10.0), _act_dmg("Magic", ap_ratio={"var": "nunu_ball_ap"}, target="NearestEnemy", source_tag="Spell", effect_tag="nunu_ball")],
             )
         )
         mana_lock = 0.5
 
     elif cid == "DA_Olaf19":
-        # Manaless Tank (0/0): On attack heal (12/16/25 AP + 1% MaxHP); On low HP (ONCE!) revive-heal net of 22%/s drain + 75% AS for 2.5s
+        # Manaless Tank (0/0): On attack heal (12/16/25 AP + 1% MaxHP); Ragnarok at 15% HP heals 80% MaxHP + 100% AS for 4s
         steps = [_wait(0.1)]
         passives.append(_trig("OnBasicAttackHit", [_act_heal(ap_ratio=18.0, max_hp_ratio=0.01)]))
         passives.append(
             _trig(
                 {"event": "OnHpBelowRatio", "ratio": 0.15},
-                [_act_heal(max_hp_ratio=0.42), _act_buff("AsPct", 0.75, 2.5, effect_tag="olaf_ragnarok")],
+                [_act_heal(max_hp_ratio=0.80), _act_buff("AsPct", 1.00, 4.0, effect_tag="olaf_ragnarok")],
                 max_triggers=1,
             )
         )
         mana_lock = 0.0
 
     elif cid == "DA_Pyke19":
-        # Physical burst (300/470/4000 AD) + X-shape AoE (90/135/800 AD) + 10% Execute + passive execute-reset mana grant!
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.28)
-        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical", mult=1.20)
+        # Official: Physical burst (300/470/4000 AD) + X-shape AoE (90/135/800 AD) + 10% Execute + passive instant recast on <10% enemies!
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.46)
+        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical", mult=1.38)
         svars["exec"] = [0.10, 0.10, 0.90, 0.90]
         steps = [
             _dash(16.0),
             _dmg("Physical", f1, execute_threshold={"var": "exec"}),
             _proj("Physical", f2, speed=22.0, aoe_radius_hex=1.5, execute_threshold={"var": "exec"}),
         ]
-        passives.append(_trig("OnKill", [_act_mana(25.0)]))
-        mana_lock = 0.7
+        passives.append(_trig("OnKill", [_act_mana(30.0)]))
+        mana_lock = 0.60
 
     elif cid == "DA_Qiyana19":
-        # Dash line physical (210/315/475 AD + 30/45/70 AP) + 50% secondary + avg playlist bonuses (+5% dmg, 5% heal)
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.08)
-        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical")
-        steps = [_dash(15.0), _dmg("Physical", f1), _proj("Physical", f2, speed=20.0, aoe_radius_hex=1.2)]
+        # Official: Dash line (210/315/475 AD + 30/45/70 AP primary + secondary line) + Red(+20% dmg)/Green(20% heal)/Blue(+10 mana)!
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.18)
+        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical", mult=1.10)
+        steps = [
+            _dash(15.0),
+            _dmg("Physical", f1),
+            _dmg_multi("Physical", f2, mode="FarthestLineThrough", max_targets=3, radius_hex=1.1),
+        ]
         innate.append(_mod("OmnivampFlat", 0.06))
-        mana_lock = 0.7
+        passives.append(_trig("OnSpellCast", [_act_mana(3.5, apply_mana_amp=False)]))
+        mana_lock = 0.65
 
     elif cid == "DA_Rakan19":
-        # Dash + feathers SPLIT amongst enemies within 2 hexes (125/210/2400 AP) + brief knockup
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.95)
-        steps = [_dash(16.0), _proj("Magic", f1, speed=20.0, aoe_radius_hex=1.8), _cc(0.75)]
-        mana_lock = 0.8
+        # Official: dash + 8 feathers (32 at 3*) split among enemies within 2 hexes (~2.2x per enemy x up to 3 enemies) + knockup
+        svars["rakan_feathers"] = [275.0, 460.0, 19200.0, 48000.0]
+        steps = [
+            _dash(16.0),
+            _wait(0.35),
+            _dmg_multi("Magic", [_f_ap("rakan_feathers")], mode="NearestEnemiesToCaster", max_targets=3, radius_hex=2.0),
+            _cc(0.75),
+        ]
+        mana_lock = 1.0
 
     elif cid == "DA_Rell19":
-        # Shield (unmounted Rhythm Blaster) + Metal Pony Club crowd slam with Taunt + 3 Armor/MR-scaled speaker waves
+        # Official: Shield + Taunt + 3 Armor/MR-scaled speaker waves (removed redundant 4th-wave double-dip!)
         add_sh_step("ShieldCalc1", dur=4.0, mult=0.65, tag="rell_shield")
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.85)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.72)
         steps.extend([
-            _dmg_multi(
-                "Magic",
-                f1,
-                mode="NearestEnemiesToCaster",
-                max_targets=4,
-                radius_hex=2.0,
-                falloff_per_target=0.80,
-                apply_cc={"kind": "Taunt"},
-                cc_duration_sec=1.5,
+            {
+                "op": "ApplyBuff",
+                "target": "NearestEnemy",
+                "effect_tag": "rell_taunt",
+                "policy": {"policy": "CrowdControlEnvelope"},
+                "kind": {"kind": "Taunt"},
+                "duration_sec": 1.5,
+            },
+            {
+                "op": "ApplyBuff",
+                "target": "CurrentTarget",
+                "effect_tag": "rell_taunt",
+                "policy": {"policy": "CrowdControlEnvelope"},
+                "kind": {"kind": "Taunt"},
+                "duration_sec": 1.5,
+            },
+            _repeat(
+                3,
+                0.55,
+                [_dmg_multi("Magic", f1, mode="NearestEnemiesToCaster", max_targets=4, radius_hex=1.8, falloff_per_target=0.85)],
             ),
-            _repeat(3, 0.45, [_proj("Magic", f1, speed=18.0, aoe_radius_hex=1.6)]),
         ])
-        mana_lock = 1.4
+        mana_lock = 1.8
 
     elif cid == "DA_RenataGlasc19":
-        # 2 toxin stacks on target (160/240/580 AP over 15s) + 1 stack on 2 nearby -> zone DoT
-        f3 = add_dmg_calc("MagicDamageCalc3", "Magic", mult=0.22)
-        steps = [_wait(0.25), _zone("Magic", f3, radius_hex=1.5, duration_sec=6.0, tick_interval_sec=1.0)]
-        mana_lock = 0.7
+        # Official: 2 toxin stacks on target + 1 on 2 nearby enemies over 15s (sticks to moving targets -> immediate toxin burst + DoT zone!)
+        f3_pri = add_dmg_calc("MagicDamageCalc3", "Magic", mult=0.55)
+        svars["renata_sec"] = [56.0, 84.0, 203.0, 345.0]
+        svars["renata_dot"] = [18.0, 27.0, 64.0, 108.0]
+        steps = [
+            _wait(0.50),
+            _dmg("Magic", f3_pri),
+            _dmg_multi("Magic", [_f_ap("renata_sec")], mode="NearestEnemiesToTarget", max_targets=3, radius_hex=2.5),
+            _zone("Magic", [_f_ap("renata_dot")], radius_hex=2.0, duration_sec=8.0, tick_interval_sec=1.0),
+        ]
+        mana_lock = 0.85
 
     elif cid == "DA_Renekton19":
         # Gain 180/230/325 AP max HP (not raw heal -> ~0.45x effective heal) + adjacent Physical spin (8% MaxHP + 2.0x AD)
@@ -1288,10 +1431,10 @@ def _build_spell_and_passives(
         mana_lock = 0.8
 
     elif cid == "DA_Samira19":
-        # 10 bullets at target (31/47/70 AD + 4/6/9 AP each -> 5x2 burst)
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=2.0)
-        steps = [_wait(0.2), _repeat(5, 0.14, [_proj("Physical", f1, speed=22.0)])]
-        mana_lock = 1.0
+        # Official: 10 bullets at target (31/47/70 AD + 4/6/9 AP each -> 5x2 burst while moving!)
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=2.22)
+        steps = [_wait(0.18), _repeat(5, 0.12, [_proj("Physical", f1, speed=22.0)])]
+        mana_lock = 0.68
 
     elif cid == "DA_Senna19":
         # Mark/Detonate blast: avg 1.10x (175/265/450 AD + 25/35/60 AP) + +4% avg DmgAmp per cast (detonates every 2nd cast)
@@ -1310,44 +1453,71 @@ def _build_spell_and_passives(
         mana_lock = 2.4
 
     elif cid == "DA_SeraphineRisingStar19":
-        # Stream (550/825/1240 AP) + 6 bonus notes (20/30/45 AP each)
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.20)
-        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=1.2)
-        steps = [_repeat(5, 0.45, [_proj("Magic", f1, speed=18.0), _proj("Magic", f2, speed=18.0, target="LowestHpEnemy")])]
+        # Stream (550/825/1240 AP) + 6 bonus notes at nearby enemies (20/30/45 AP each)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.25)
+        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=0.82)
+        steps = [
+            _repeat(
+                5,
+                0.45,
+                [
+                    _proj("Magic", f1, speed=18.0),
+                    _dmg_multi("Magic", f2, mode="NearestEnemiesToTarget", max_targets=2, radius_hex=3.0),
+                ],
+            )
+        ]
         mana_lock = 2.4
 
     elif cid == "DA_SeraphineSuperstar19":
-        # Stream + bonus notes + high notes AoE + True Damage Superstar overtone
-        innate.append(_mod("BonusTrueDmgPct", 0.08))
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.21)
-        f3 = add_dmg_calc("MagicDamageCalc3", "Magic", mult=1.05)
-        steps = [_repeat(5, 0.45, [_proj("Magic", f1, speed=18.0), _proj("Magic", f3, speed=18.0, aoe_radius_hex=2.5)])]
+        # Official: Indie stream (550/825/1240 AP) + 6 Rising Star notes + Superstar high notes (45/68/100 AP) at EVERY enemy (no fake BonusTrueDmg!)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.20)
+        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=0.75)
+        f3 = add_dmg_calc("MagicDamageCalc3", "Magic", mult=1.0)
+        steps = [
+            _dmg_multi("Magic", f3, mode="NearestEnemiesToCaster", max_targets=10, radius_hex=20.0),
+            _repeat(
+                5,
+                0.45,
+                [
+                    _proj("Magic", f1, speed=18.0),
+                    _dmg_multi("Magic", f2, mode="NearestEnemiesToTarget", max_targets=2, radius_hex=2.5),
+                ],
+            ),
+            _dmg_multi("Magic", f3, mode="NearestEnemiesToCaster", max_targets=10, radius_hex=20.0),
+        ]
         mana_lock = 2.4
 
     elif cid == "DA_Sett19":
-        # Passive: +30% bonus HP from sources (~+10% effective total HP); Active: Heal (200/210/220 AP + 4% MaxHP) + 2x 7% MaxHP physical strikes
-        innate.append(_mod("MaxHpPct", 0.10))
+        # Official Passive: +30% bonus HP (~+25% effective MaxHP); Active: Heal + 2x 7% MaxHP physical strikes
+        innate.append(_mod("MaxHpPct", 0.25))
         add_heal_step("HealthCalc1")
         f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical")
         steps.extend([_wait(0.25), _dmg("Physical", f1), _wait(0.2), _dmg("Physical", f1)])
         mana_lock = 0.8
 
     elif cid in ("DA_Shyvana19", "DA_Shyvana19_Dragon"):
-        # Passive: at 70% HP transform (+350 MaxHP, +120% AS, magic cleave on hit; NO fake heal!); Active: Shield
+        # Passive: at 70% HP transform (+350 MaxHP, +150% AS, star-scaled magic cleave on hit); Active: Shield
         add_sh_step("ShieldCalc1", dur=4.0, tag="shyvana_shield")
         f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.75)
+        svars["shyv_cleave_ap"] = [35.0, 55.0, 300.0, 450.0]
         steps.append(_proj("Magic", f1, speed=20.0, aoe_radius_hex=1.3))
         passives.append(
             _trig(
                 {"event": "OnHpBelowRatio", "ratio": 0.70},
                 [
                     _act_buff("MaxHpFlat", 350.0, 99.0, effect_tag="shyv_dragon_hp"),
-                    _act_buff("AsPct", 1.20, 99.0, effect_tag="shyv_dragon_as"),
+                    _act_buff("AsPct", 1.40, 99.0, effect_tag="shyv_dragon_as"),
                 ],
                 max_triggers=1,
             )
         )
-        passives.append(_trig("OnBasicAttackHit", [_act_dmg("Magic", ap_ratio=40.0, effect_tag="shyv_cleave")], icd_sec=1.5))
+        passives.append(
+            _trig(
+                "OnBasicAttackHit",
+                [_act_dmg("Magic", ap_ratio={"var": "shyv_cleave_ap"}, source_tag="Spell", effect_tag="shyv_cleave")],
+                icd_sec=1.5,
+            )
+        )
         mana_lock = 0.8
 
     elif cid == "DA_Smeech19":
@@ -1384,13 +1554,14 @@ def _build_spell_and_passives(
             innate.append(_mod("ApFlat", 18.0))
         elif cid == "DA_Sona19_TrueDamage":
             innate.append(_mod("ApFlat", 18.0))
+        svars["sona_pas_ap"] = [150.0, 225.0, 1000.0, 1000.0]
         passives.append(
             _trig(
                 {"event": "OnPeriodic", "interval_sec": 2.0},
                 [
                     _act_mana(35.0),
-                    _act_dmg("Magic", ap_ratio=210.0, target="NearestEnemy", effect_tag="sona_passive_dmg"),
-                    _act_dmg("Magic", ap_ratio=210.0, target="CurrentTarget", effect_tag="sona_passive_dmg2"),
+                    _act_dmg("Magic", ap_ratio={"var": "sona_pas_ap"}, target="NearestEnemy", source_tag="Spell", effect_tag="sona_passive_dmg"),
+                    _act_dmg("Magic", ap_ratio={"var": "sona_pas_ap"}, target="CurrentTarget", source_tag="Spell", effect_tag="sona_passive_dmg2"),
                     _act_shield(ap_ratio=140.0, duration_sec=3.0, target="LowestHpAlly", effect_tag="sona_passive_sh"),
                 ],
             )
@@ -1398,13 +1569,14 @@ def _build_spell_and_passives(
         mana_lock = 1.2
 
     elif cid == "DA_Swain19":
-        # 1st cast: Demon Form (+220/275/400 MaxHP + permanent 1.8-hex Magic DoT zone); subsequent casts heal (~0.30x avg)
+        # Official: Demon Form (+220/275/400 MaxHP + immediate pulse + permanent caster-following 2-hex aura, scaling +5/8/12 per recast!)
         add_heal_step("HealthCalc2", mult=0.30)
         svars["swain_hp"] = [220.0, 275.0, 400.0, 500.0]
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.2)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.75)
         steps.extend([
             _buff("MaxHpFlat", {"var": "swain_hp"}, 99.0, effect_tag="swain_demon_hp"),
-            _zone("Magic", f1, radius_hex=1.8, duration_sec=18.0, tick_interval_sec=1.0),
+            _dmg_multi("Magic", f1, mode="NearestEnemiesToCaster", max_targets=4, radius_hex=2.0),
+            _zone("Magic", f1, radius_hex=2.0, duration_sec=99.0, tick_interval_sec=1.0, target="Self", effect_tag="swain_demon_zone"),
         ])
         mana_lock = 0.8
 
@@ -1412,8 +1584,8 @@ def _build_spell_and_passives(
         # Volleyball: 350/525/850 AP target + bounce 110/165/265 AP to backline
         f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
         f2 = add_dmg_calc("MagicDamageCalc2", "Magic")
-        steps = [_wait(0.25), _proj("Magic", f1, speed=18.0), _proj("Magic", f2, speed=18.0, target="FarthestEnemy")]
-        mana_lock = 0.7
+        steps = [_wait(0.60), _proj("Magic", f1, speed=18.0), _proj("Magic", f2, speed=18.0, target="FarthestEnemy")]
+        mana_lock = 0.90
 
     elif cid == "DA_Taliyah19":
         # 3 rocks (200/300 AP each) + amortized 3rd-cast surf wave (1/3 x [160/240 AP + 3%/4% TargetMaxHp] 2-hex AoE + brief knockup)
@@ -1421,12 +1593,12 @@ def _build_spell_and_passives(
         f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.38)
         svars["taliyah_thp"] = [0.012, 0.016, 0.16, 0.16]
         steps = [
-            _wait(0.2),
+            _wait(0.40),
             _repeat(3, 0.14, [_proj("Magic", f2, speed=18.0)]),
             _proj("Magic", f1 + [_f_thp("taliyah_thp")], speed=18.0, aoe_radius_hex=2.0),
             _cc(0.35),
         ]
-        mana_lock = 0.75
+        mana_lock = 0.95
 
     elif cid == "DA_Taric19":
         # Shield (275/350/500 AP, 4s) to self AND nearby damaged ally (LowestHpAlly); 100% Physical AA!
@@ -1436,11 +1608,17 @@ def _build_spell_and_passives(
         mana_lock = 0.8
 
     elif cid == "DA_Teemo19":
-        # Passive: Viral Magic DoT on attack; Active: 3-hex mushroom (460/725 AP Magic AoE)
+        # Passive: star-scaled Viral Magic DoT on attack (Spell); Active: 3-hex mushroom (460/725 AP Magic AoE)
         f3 = add_dmg_calc("MagicDamageCalc3", "Magic", mult=0.85)
-        steps = [_wait(0.3), _proj("Magic", f3, speed=16.0, aoe_radius_hex=2.5)]
-        passives.append(_trig("OnBasicAttackHit", [_act_dmg("Magic", ap_ratio=40.0, effect_tag="teemo_viral")]))
-        mana_lock = 0.9
+        svars["teemo_viral_ap"] = [35.0, 55.0, 500.0, 1500.0]
+        steps = [_wait(0.35), _proj("Magic", f3, speed=16.0, aoe_radius_hex=2.5)]
+        passives.append(
+            _trig(
+                "OnBasicAttackHit",
+                [_act_dmg("Magic", ap_ratio={"var": "teemo_viral_ap"}, source_tag="Spell", effect_tag="teemo_viral")],
+            )
+        )
+        mana_lock = 0.95
 
     elif cid == "DA_Thresh19":
         # Active: Heal (320/440/2000 AP) + drain 50/75/1000 AP TOTAL max HP as TRUE damage over 3 ticks (0.34x/tick!) + heal & gain drained HP + 15% DR
@@ -1481,25 +1659,33 @@ def _build_spell_and_passives(
 
     elif cid == "DA_Tristana19":
         # Bombs at 3 enemies: 2x 150/225/340 phys + final 300/450/680 phys
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical")
-        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical")
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.12)
+        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical", mult=1.12)
         steps = [
             _wait(0.25),
             _proj("Physical", f1, speed=18.0),
             _proj("Physical", f1, speed=18.0, target="NearestEnemy"),
             _proj("Physical", f2, speed=18.0, target="CurrentTarget"),
         ]
-        mana_lock = 0.85
+        mana_lock = 0.80
 
     elif cid == "DA_TwistedFate19":
-        # Next 5 attacks: +100% AS & cards deal 110/165 AP primary + 30/45 AP to 2 nearby
-        f2 = add_dmg_calc("MagicDamageCalc2", "Magic")
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
+        # Official: +100% AS, 5 cards deal 110/165 AP primary + 30/45 AP to 2 nearby enemies (spreads Tango Burn!)
+        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=0.95)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.85)
         steps = [
             _buff("AsPct", 1.00, 3.0, effect_tag="tf_as"),
-            _repeat(5, 0.35, [_proj("Magic", f2, speed=20.0), _proj("Magic", f1, speed=20.0, aoe_radius_hex=1.3)]),
+            _wait(0.22),
+            _repeat(
+                5,
+                0.35,
+                [
+                    _dmg("Magic", f2),
+                    _dmg_multi("Magic", f1, mode="NearestEnemiesToTarget", max_targets=3, radius_hex=2.6),
+                ],
+            ),
         ]
-        mana_lock = 1.9
+        mana_lock = 1.85
 
     elif cid == "DA_Varus19":
         # Hail of arrows: 245/370/590 AD + 30/45/70 AP physical + 50% adjacent AoE + 20% Slow 4s
@@ -1514,44 +1700,59 @@ def _build_spell_and_passives(
         mana_lock = 0.8
 
     elif cid == "DA_Vayne19":
-        # 3 empowered shots: Physical (175/265/2400 AD) + True (1.5/2.5/20% TargetMaxHp) + tumble 25% DR
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical")
-        svars["vayne_true"] = [0.015, 0.025, 0.20, 0.25]
+        # Official: Tumble (25% DR 2s) + next 3 real empowered attacks deal 2.82/2.85/17.2x AD Physical + 1.5/2.5/20% MaxHP True!
+        svars["vayne_ad_mult"] = [3.15, 3.20, 17.50, 16.50]
+        svars["vayne_true"] = [0.0155, 0.026, 0.20, 0.30]
         steps = [
             _buff("DmgReductionPct", 0.25, 2.0, effect_tag="vayne_tumble"),
-            _repeat(3, 0.35, [_proj("Physical", f1, speed=22.0), _dmg("True", [_f_thp("vayne_true")])]),
+            _wait(0.15),
+            _empower_aa(
+                4.5,
+                max_attacks=3,
+                extra_targets=0,
+                aa_mult={"var": "vayne_ad_mult"},
+                bonus_damage_type="True",
+                bonus_formula=[_f_thp("vayne_true")],
+            ),
         ]
-        mana_lock = 1.2
+        mana_lock = 0.60
 
     elif cid == "DA_Vi19":
-        # Shield (300/400/2500 AP, 2.5s) + Ally Shield (2 nearby allies -> 260/350 to LowestHpAlly) + 3 slams (official BoardSlamsTotal=3)
+        # Official: Shield (300/400/2500 AP, 2.5s) + Ally Shield + 5 slams (official BoardSlamsTotal=5, +1 w/ EDM!) + EDM heal
         add_sh_step("ShieldCalc1", dur=2.5, tag="vi_shield")
         svars["vi_ally_sh"] = [260.0, 350.0, 450.0, 620.0]
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=0.85)
-        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical")
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=0.65)
+        f2 = add_dmg_calc("PhysicalDamageCalc2", "Physical", mult=0.68)
         steps.extend([
             _shield(ap_ratio={"var": "vi_ally_sh"}, duration_sec=2.5, target="LowestHpAlly", effect_tag="vi_ally_shield"),
-            _repeat(3, 0.25, [_dmg("Physical", f1), _proj("Physical", f2, speed=22.0, aoe_radius_hex=1.8)]),
+            _repeat(
+                5,
+                0.20,
+                [
+                    _dmg("Physical", f1),
+                    _dmg_multi("Physical", f2, mode="NearestEnemiesToTarget", max_targets=4, radius_hex=2.0, heal_pct_of_raw=0.06),
+                ],
+            ),
         ])
-        mana_lock = 1.2
+        mana_lock = 1.25
 
     elif cid == "DA_Viego19":
-        # 10 swords around target (26/40/63 AD + 3/5/7 AP each -> 5x2 physical burst)
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=2.0)
-        steps = [_wait(0.3), _repeat(5, 0.10, [_dmg("Physical", f1)])]
-        mana_lock = 0.85
+        # Official: 10+ swords around target (+1 permanent sword every 8 takedowns -> ~11.5 swords avg across Stage 3-5!)
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=2.30)
+        steps = [_wait(0.28), _repeat(5, 0.10, [_dmg("Physical", f1)])]
+        mana_lock = 0.80
 
     elif cid == "DA_Vladimir19":
-        # Passive: 30% Omnivamp; Active: 110/165 AP to 3 nearest enemies + amortized 3rd-cast board-wide Chandelier (400/640 AP)
+        # Official: 30% Omnivamp; Active: 110/165 AP to 3 nearest enemies + amortized Chandelier board-wide (spreads Burn/Wound!)
         innate.append(_mod("OmnivampFlat", 0.30))
         f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.25)
-        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=0.22)
+        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=0.18)
         steps = [
-            _wait(0.25),
-            _proj("Magic", f1, speed=18.0, aoe_radius_hex=1.8),
-            _proj("Magic", f2, speed=18.0, aoe_radius_hex=2.5),
+            _wait(0.55),
+            _dmg_multi("Magic", f1, mode="NearestEnemiesToCaster", max_targets=3, radius_hex=2.4),
+            _dmg_multi("Magic", f2, mode="NearestEnemiesToCaster", max_targets=8, radius_hex=20.0),
         ]
-        mana_lock = 0.7
+        mana_lock = 0.85
 
     elif cid == "DA_Wukong19":
         # Heal (375/450/2000 AP + 8% MaxHP) + 6 clones steal Ar/MR & deal 30/45/2500 AD physical AoE (avoid over-multiplying with AoE!)
@@ -1566,94 +1767,110 @@ def _build_spell_and_passives(
         mana_lock = 0.9
 
     elif cid == "DA_Xayah19":
-        # 30/45/60 feathers (23/35/150 AD + 3/5/16 AP each) + armor shred
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=5.0)
+        # Official: 30 (60 at 3*) feathers (23/35/150 AD + 3/5/16 AP each) + stacking flat Armor Shred DURING barrage
+        svars["xayah_f_ad"] = [2.30, 2.34, 13.30, 17.00]
+        svars["xayah_f_ap"] = [16.5, 27.5, 175.0, 295.0]
+        f1 = [_f_ad("xayah_f_ad"), _f_ap("xayah_f_ap")]
         steps = [
-            _wait(0.25),
-            _repeat(6, 0.14, [_proj("Physical", f1, speed=20.0)]),
-            _buff("ArmorFlatShred", 18.0, 6.0, target="CurrentTarget", effect_tag="xayah_shred"),
+            _wait(0.22),
+            _repeat(
+                6,
+                0.13,
+                [
+                    _proj("Physical", f1, speed=20.0),
+                    _buff(
+                        "ArmorFlatShred",
+                        5.0,
+                        6.0,
+                        target="CurrentTarget",
+                        policy={"policy": "StackCount", "max": 6, "refresh": True},
+                        effect_tag="xayah_shred",
+                    ),
+                ],
+            ),
         ]
-        mana_lock = 1.1
+        mana_lock = 1.00
 
     elif cid == "DA_Yasuo19":
         # Dash thrust (180/270/1400 AD line) + every 3rd cast knockup ult (averaged into spell)
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.45)
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.18)
         steps = [_dash(16.0), _proj("Physical", f1, speed=22.0, aoe_radius_hex=1.3), _cc(0.5)]
         mana_lock = 0.75
 
     elif cid == "DA_Yone19":
-        # Hybrid AD/AP carry (real battle_stats 37% phy / 62% mag + Heartsteel omnivamp): 5 spirit strikes + Magic final slash
+        # Official hybrid carry (10 spirits, 30 at 3*, 40/60/350 each + 185/280/1500 final slash; real 37% Phys / 62% Mag split)
         innate.append(_mod("OmnivampFlat", 0.05))
-        f_mag = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.15)
+        svars["yone_sp_ad"] = [1.00, 1.00, 11.50, 15.00]
+        svars["yone_sp_ap"] = [100.0, 150.0, 2600.0, 4400.0]
         f_fin = add_dmg_calc("MagicDamageCalc2", "Magic")
         steps = [
-            _wait(0.2),
-            _repeat(5, 0.14, [_proj("Magic", f_mag, speed=22.0, aoe_radius_hex=1.4)]),
+            _wait(0.25),
+            _repeat(2, 0.14, [_dmg_multi("Physical", [_f_ad("yone_sp_ad")], mode="NearestEnemiesToTarget", max_targets=2, radius_hex=1.6)]),
+            _repeat(3, 0.14, [_dmg_multi("Magic", [_f_ap("yone_sp_ap")], mode="NearestEnemiesToTarget", max_targets=2, radius_hex=1.6)]),
             _dmg("Magic", f_fin),
         ]
-        mana_lock = 1.0
+        mana_lock = 1.1
 
     elif cid == "DA_Yorick19":
-        # Heal + Magic zone + multi-target finale + 20% Slow & ManaReave + Ghoul summon
+        # Official: Heal + caster-following 2-hex zone (HexRange=2!) + finale + 20% Slow & ManaReave
         add_heal_step("HealthCalc1")
         f2 = add_dmg_calc("MagicDamageCalc2", "Magic")
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.90)
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=0.88)
         steps.extend([
-            _zone("Magic", f2, radius_hex=1.5, duration_sec=3.0, tick_interval_sec=1.0),
-            _summon_step("DA_Pentakill19_Ghoul", count=1, max_alive=1, near_target=True, hp_ap_scale=120.0, ad_ap_scale=12.0),
-            _wait(0.3),
+            _zone("Magic", f2, radius_hex=2.0, duration_sec=3.5, tick_interval_sec=1.0, target="Self", effect_tag="yorick_zone"),
+            _wait(0.55),
             _dmg_multi(
                 "Magic",
                 f1,
                 mode="NearestEnemiesToTarget",
-                max_targets=4,
-                radius_hex=1.6,
+                max_targets=5,
+                radius_hex=2.0,
                 apply_cc={"kind": "ManaReave", "pct": 0.20},
                 cc_duration_sec=4.0,
             ),
             _buff("AsPct", -0.20, 4.0, target="CurrentTarget", effect_tag="yorick_slow"),
         ])
-        mana_lock = 1.0
+        mana_lock = 1.25
 
     elif cid == "DA_Yunara19":
-        # Rest of combat: attacks fire additional orb dealing 14/21/33 AD + 3/5/7 AP physical (stacks per cast!)
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.5)
+        # Official: rest of combat attacks fire extra orb (14/21/33 AD + 3/5/7 AP physical, stacks multiplicatively via DmgAmp!)
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=2.6)
         steps = [
-            _wait(0.2),
+            _wait(0.22),
             _proj("Physical", f1, speed=20.0),
-            _buff("AdPct", 0.30, 99.0, policy={"policy": "StackCount", "max": 4, "refresh": False}, effect_tag="yunara_orbs"),
-        ]
-        mana_lock = 0.5
-
-    elif cid == "DA_Yuumi19":
-        # Spinning disc + stacking MR shred + multi-target disc topple splash
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.25)
-        svars["yuumi_splash"] = [round(v * 0.45, 4) for v in svars["magicdamagecalc1_0"]]
-        steps = [
-            _wait(0.2),
-            _proj("Magic", f1, speed=18.0),
-            _dmg_multi("Magic", [_f_ap("yuumi_splash")], mode="NearestEnemiesToTarget", max_targets=3, radius_hex=2.0),
-            _buff("MrFlatShred", 5.0, 8.0, target="CurrentTarget", policy={"policy": "StackCount", "max": 8, "refresh": True}, effect_tag="yuumi_shred"),
+            _buff("DmgAmpPct", 0.28, 99.0, policy={"policy": "StackCount", "max": 5, "refresh": False}, effect_tag="yunara_orbs"),
         ]
         mana_lock = 0.55
 
+    elif cid == "DA_Yuumi19":
+        # Official: Spinning disc (195/295/1500 AP) + MR shred; every 4 discs topples for +40% main & +40% split to 4 nearby!
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.16)
+        svars["yuumi_splash"] = [round(v * 0.16, 4) for v in svars["magicdamagecalc1_0"]]
+        steps = [
+            _wait(0.45),
+            _proj("Magic", f1, speed=18.0),
+            _dmg_multi("Magic", [_f_ap("yuumi_splash")], mode="NearestEnemiesToTarget", max_targets=3, radius_hex=2.2),
+            _buff("MrFlatShred", 5.0, 8.0, target="CurrentTarget", policy={"policy": "StackCount", "max": 8, "refresh": True}, effect_tag="yuumi_shred"),
+        ]
+        mana_lock = 0.62
+
     elif cid == "DA_Zac19":
-        # Charge (15/32/50% DR) + Heal (475/525/2500 AP + 12% MaxHP) + adjacent Magic crash (250/375/3500 AP) + knockup
+        # Official: 2s Charge (15% DR) + Heal (475/525/2500 AP + 12% MaxHP) + adjacent Magic crash (250/375/3500 AP) + knockup
         add_heal_step("HealthCalc1")
         f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
         steps.extend([
-            _buff("DmgReductionPct", 0.20, 1.5, effect_tag="zac_dr"),
-            _wait(0.6),
+            _buff("DmgReductionPct", 0.15, 2.0, effect_tag="zac_dr"),
+            _wait(1.6),
             _proj("Magic", f1, speed=22.0, aoe_radius_hex=1.3),
             _cc(0.75),
         ])
-        mana_lock = 1.1
+        mana_lock = 2.0
 
     elif cid == "DA_Zeri19":
         # Piercing multi-target lasers ignoring 40% Armor + 4s empowered split-bolt lightning attacks
         innate.append(_mod("ArmorIgnoreRatio", 0.40))
-        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=0.82)
-        svars["zeri_emp_ad"] = [0.22, 0.25, 0.80, 1.20]
+        f1 = add_dmg_calc("PhysicalDamageCalc1", "Physical", mult=1.15)
+        svars["zeri_emp_ad"] = [0.35, 0.40, 1.05, 1.50]
         steps = [
             _wait(0.20),
             _repeat(
@@ -1666,8 +1883,8 @@ def _build_spell_and_passives(
                         mode="FarthestLineThrough",
                         anchor="CurrentTarget",
                         max_targets=4,
-                        radius_hex=1.2,
-                        falloff_per_target=0.82,
+                        radius_hex=1.25,
+                        falloff_per_target=0.84,
                     )
                 ],
             ),
@@ -1678,45 +1895,49 @@ def _build_spell_and_passives(
                 bonus_formula=[_f_ad("zeri_emp_ad")],
             ),
         ]
-        mana_lock = 1.05
+        mana_lock = 0.90
 
     elif cid == "DA_Ziggs19":
-        # Passive: bonus magic on attack; Active: primary bomb + multi-target cluster splash
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.08)
-        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=1.22)
+        # Official: star-scaled bonus magic on attack (37/56/84/143 AP as Spell); Active: primary bomb + cluster splash
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.10)
+        f2 = add_dmg_calc("MagicDamageCalc2", "Magic", mult=1.25)
+        svars["ziggs_aa_ap"] = [37.0, 56.0, 84.0, 143.0]
         steps = [
-            _wait(0.25),
+            _wait(0.28),
             _proj("Magic", f1, speed=16.0),
             _dmg_multi("Magic", f2, mode="NearestEnemiesToTarget", max_targets=4, radius_hex=1.6),
         ]
-        passives.append(_trig("OnBasicAttackHit", [_act_dmg("Magic", ap_ratio=55.0, effect_tag="ziggs_aa")]))
-        mana_lock = 0.68
+        passives.append(
+            _trig(
+                "OnBasicAttackHit",
+                [_act_dmg("Magic", ap_ratio={"var": "ziggs_aa_ap"}, source_tag="Spell", effect_tag="ziggs_aa")],
+            )
+        )
+        mana_lock = 0.70
 
     elif cid == "DA_Zoe19":
         # Paddle ball hits first enemy in path + ricochets excess damage to next enemy on kill
-        f1 = add_dmg_calc("MagicDamageCalc1", "Magic", mult=1.12)
-        svars["zoe_ricochet"] = [round(v * 0.65, 4) for v in svars["magicdamagecalc1_0"]]
+        f1 = add_dmg_calc("MagicDamageCalc1", "Magic")
+        svars["zoe_ricochet"] = [round(v * 0.45, 4) for v in svars["magicdamagecalc1_0"]]
         steps = [
-            _wait(0.20),
+            _wait(0.50),
             _proj("Magic", f1, speed=16.0, target="CurrentTarget"),
             _proj("Magic", [_f_ap("zoe_ricochet")], speed=16.0, target="LowestHpEnemy"),
         ]
-        mana_lock = 0.60
+        mana_lock = 0.80
 
     # ==================== SUMMONS, DUMMIES & PROPS ====================
 
     elif cid == "DA_TheTower_TrainingDummy":
-        # Every 4s deal 5% max HP true damage to 3 nearest enemies
-        steps = [_wait(0.1)]
-        passives.append(
-            _trig(
-                {"event": "OnPeriodic", "interval_sec": 4.0},
-                [
-                    _act_dmg("True", base=160.0, max_hp_ratio=0.06, target="NearestEnemy", effect_tag="tower_zap"),
-                    _act_dmg("True", base=160.0, max_hp_ratio=0.06, target="CurrentTarget", effect_tag="tower_zap2"),
-                ],
-            )
-        )
+        # Official: giant Training Dummy; every 4s deal 5% TargetMaxHp true damage to the 3 nearest enemies
+        innate.append(_mod("MaxHpFlat", 1400.0))
+        svars["tower_thp"] = [0.05, 0.05, 0.05, 0.05]
+        steps = [
+            _dmg_multi("True", [_f_thp("tower_thp")], mode="NearestEnemiesToCaster", max_targets=3, radius_hex=20.0),
+        ]
+        passives.append(_trig({"event": "OnPeriodic", "interval_sec": 1.0}, [_act_mana(25.0, apply_mana_amp=False)]))
+        lock_move = False
+        lock_attack = False
         mana_lock = 0.0
 
     elif cid == "DA_TrainingDummy":
@@ -1886,8 +2107,8 @@ def build_s19_champions(lookup: dict[str, Any], valid_traits: set[str]) -> list[
             # 25x scaled 4s cadence (0/100 mana, +25/s -> immune to Prodigy +1/s)
             emit_unit(cid, raw, start_mana_override=0.0, max_mana_override=100.0)
         elif cid == "DA_Mordekaiser19":
-            # Mordekaiser replaces attacks with Magic slams after first cast
-            emit_unit(cid, raw, aa_dtype_override="Magic")
+            # Mordekaiser basic attacks are Physical until first cast enables EmpowerAttacks Magic slams
+            emit_unit(cid, raw)
         else:
             emit_unit(cid, raw)
 
@@ -1940,10 +2161,11 @@ def build_s19_champions(lookup: dict[str, Any], valid_traits: set[str]) -> list[
         by_api["DA_TheTower_TrainingDummy"],
         cost_override=0,
         traits_override=[],
+        role_override="Specialist",
         ad_override=[0.01, 0.01, 0.01, 0.01],
         as_override=0.01,
-        max_mana_override=0.0,
-        start_mana_override=0.0,
+        max_mana_override=100.0,
+        start_mana_override=50.0,
     )
     emit_unit(
         "DA_Golem",

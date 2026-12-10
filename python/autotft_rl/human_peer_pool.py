@@ -22,6 +22,7 @@ from typing import Any, Mapping, Optional, Sequence
 DIAMOND_PLUS_TIERS: frozenset[str] = frozenset({"DIAMOND", "MASTER", "GRANDMASTER", "CHALLENGER"})
 
 TIER_WEIGHTS: dict[str, float] = {
+    "EMERALD": 0.85,
     "EMERALD_DPLUS": 0.85,
     "DIAMOND": 1.0,
     "MASTER": 1.5,
@@ -260,10 +261,12 @@ def discover_eligible_replay_files(
     *,
     state_dir: Optional[str | Path] = None,
     include_emerald_from_dplus_players: bool = True,
+    use_corpus_keep_manifest: bool = True,
     num_workers: int = 12,
     max_files: Optional[int] = None,
 ) -> tuple[list[tuple[str, str, str]], dict[str, int]]:
-    """Selects eligible S19 replays: all direct Diamond+ matches PLUS (when enabled)
+    """Selects eligible S19 replays: honors `corpus_keep_manifest.jsonl` (`corpus_keep == True`)
+    when present alongside `raw_dir`, plus all direct Diamond+ matches and (when enabled)
     `EMERALD` matches whose source player is currently Diamond+ (union of `state/players.json`
     and latest raw match tier by `puuid` or `(region, summoner_name, tagline)`).
 
@@ -277,6 +280,28 @@ def discover_eligible_replay_files(
     else:
         cand = raw_path.parent / "state"
         st_path = cand if cand.is_dir() else None
+
+    manifest_keep: dict[str, str] = {}
+    manifest_reject: set[str] = set()
+    manifest_path = raw_path.parent / "corpus_keep_manifest.jsonl"
+    if use_corpus_keep_manifest and manifest_path.is_file():
+        with open(manifest_path, "r", encoding="utf-8") as mfh:
+            for line in mfh:
+                line_s = line.strip()
+                if not line_s:
+                    continue
+                try:
+                    mrow = json.loads(line_s)
+                except Exception:
+                    continue
+                fname = str(mrow.get("file") or "")
+                if not fname:
+                    continue
+                if bool(mrow.get("corpus_keep")) and bool(mrow.get("has_boards", True)):
+                    mtier = str(mrow.get("summoner_tier") or mrow.get("recording_tier") or "DIAMOND").upper()
+                    manifest_keep[fname] = mtier
+                else:
+                    manifest_reject.add(fname)
 
     all_files = sorted(
         os.path.join(raw_path, f) for f in os.listdir(raw_path) if f.endswith(".json")
@@ -321,9 +346,29 @@ def discover_eligible_replay_files(
     dstats: Counter = Counter()
     dstats["total_raw_files_scanned"] = len(all_files)
     dstats["total_s19_files"] = len(meta_rows)
+    if manifest_keep or manifest_reject:
+        dstats["corpus_keep_manifest_entries"] = len(manifest_keep)
 
     for fp, tier, nm, tg, reg, _dt, puuid in meta_rows:
+        fname = os.path.basename(fp)
         split_key = puuid or (f"{reg}|{nm}#{tg}" if (nm and tg) else Path(fp).stem)
+        if fname in manifest_keep:
+            eff_tier = tier if tier in DIAMOND_PLUS_TIERS else manifest_keep[fname]
+            if eff_tier == "EMERALD":
+                eff_tier = "EMERALD_DPLUS"
+                if not include_emerald_from_dplus_players:
+                    dstats["emerald_non_dplus_skipped"] += 1
+                    continue
+                dstats["emerald_dplus_files"] += 1
+            else:
+                dstats["direct_dplus_files"] += 1
+            eligible.append((fp, eff_tier, split_key))
+            dstats["manifest_kept_files"] += 1
+            dstats[f"tier_{eff_tier}"] += 1
+            continue
+        if fname in manifest_reject:
+            dstats["manifest_rejected_files"] += 1
+            continue
         if tier in DIAMOND_PLUS_TIERS:
             eligible.append((fp, tier, split_key))
             dstats["direct_dplus_files"] += 1

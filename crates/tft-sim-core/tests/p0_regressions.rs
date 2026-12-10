@@ -1465,6 +1465,25 @@ fn p0_11_damage_metering_dpost_true_burn_ticks_sunfire_oncrit_ricochet_execute_e
                 },
             })
             .unwrap();
+        s.units[atk.index()]
+            .push_trigger(TriggerDef {
+                id: TriggerId(2),
+                effect_id: EffectId(43),
+                event: TriggerEventKind::OnDamageDealt,
+                icd_sec: 0.5,
+                icd_periodic_only: false,
+                max_fires: 0,
+                source_filter: Some(DamageSourceTag::BasicAttack),
+                damage_type_filter: None,
+                action: TriggerAction::ApplyBuff {
+                    target: TriggerTarget::EventOther,
+                    effect_id: EffectId(44),
+                    policy: StackingPolicy::ExclusiveStrongestActive { group: 3 },
+                    kind: BuffKind::Burn { dps_pct_max_hp: 0.01 },
+                    duration_sec: 5.0,
+                },
+            })
+            .unwrap();
         let mut e_b = clean_base(Role::Fighter, 1000.0, 10.0, 0.5, 1);
         e_b.armor = 0.0;
         let e1 = s.add_unit(2, Team::Red, Role::Fighter, TileId::new(3, 3).unwrap(), e_b).unwrap();
@@ -1514,9 +1533,16 @@ fn p0_11_damage_metering_dpost_true_burn_ticks_sunfire_oncrit_ricochet_execute_e
             s.unit(e2).unwrap().current_hp
         );
         assert!(
-            s.unit(atk).unwrap().computed.dmg_amp >= 0.05 - 1e-4,
-            "OnCrit must grant Striker's Flail DmgAmp, got {}",
+            (s.unit(atk).unwrap().computed.dmg_amp - 0.05).abs() < 1e-4,
+            "OnCrit must grant exactly 1 stack of Striker's Flail DmgAmp per chain, got {}",
             s.unit(atk).unwrap().computed.dmg_amp
+        );
+        assert!(
+            s.buffs
+                .as_slice()
+                .iter()
+                .any(|b| b.target == e2 && matches!(b.kind, BuffKind::Burn { .. })),
+            "Trickshot ricochet must propagate EventOther Burn debuffs to bounce target e2"
         );
         assert_eq!(s.team_execute_budget[Team::Blue.index()], 0);
     }

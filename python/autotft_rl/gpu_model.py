@@ -293,6 +293,7 @@ class GpuEntityTransformerConfig:
     use_relational_features: bool = True
     use_recipe_lookahead: bool = True
     use_scout_positioning: bool = True
+    use_macro_synergy_module: bool = False
     scout_attn_dim: int = 256
     seed: int = 2026
     lr: float = 3e-4
@@ -371,6 +372,7 @@ class GpuEntityTransformerConfig:
             use_relational_features=bool(data.get("use_relational_features", True)),
             use_recipe_lookahead=bool(data.get("use_recipe_lookahead", True)),
             use_scout_positioning=bool(data.get("use_scout_positioning", True)),
+            use_macro_synergy_module=bool(data.get("use_macro_synergy_module", False)),
             scout_attn_dim=int(data.get("scout_attn_dim", 256)),
             seed=int(data.get("seed", 2026)),
             lr=float(data.get("lr", 3e-4)),
@@ -1768,6 +1770,8 @@ if TORCH_AVAILABLE:
 
             role_oh, _ = _build_role_lookup_tables()
             self.register_buffer("dst_zone_static", _build_dst_zone_static_table(), persistent=False)
+            _, role_fit_w = _build_role_lookup_tables()
+            self.register_buffer("role_fit_weights_table", role_fit_w, persistent=False)
             self.register_buffer("role_onehot_table", role_oh, persistent=False)
 
         def forward(
@@ -1957,6 +1961,930 @@ if TORCH_AVAILABLE:
             )  # [B, 37, 37]
             return move_unit_slots, scout_pos_bias
 
+    class MacroSynergyModule(nn.Module):
+        """Season-agnostic relational macro synergy, upgrade, item-craft & deployment module (G2 `[B, 75, 32]`).
+
+        Provides low-dimensional, invariant relational residual linear + nonlinear MLP pathways into
+        `type_logits`, `shop_logits`, `sell_logits`, `move_src_logits`, `move_dst_logits`, and
+        `item_dst_logits`, preserving 100% key-padding mask invariance, season transfers, and
+        CUDA Graph capture compatibility. All parameters are end-to-end differentiable and trained
+        by full-game terminal-placement RL.
+        """
+
+        def __init__(self, hidden_dim: int = 64, pair_dim: int = 32) -> None:
+            super().__init__()
+            self.hidden_dim = int(hidden_dim)
+            self.pair_dim = int(pair_dim)
+
+            self.shop_skip = nn.Linear(20, 1)
+            self.shop_fc1 = nn.Linear(20, self.hidden_dim)
+            self.shop_norm1 = RMSNorm(self.hidden_dim)
+            self.shop_fc2 = nn.Linear(self.hidden_dim, 1)
+
+            self.sell_skip = nn.Linear(18, 1)
+            self.sell_fc1 = nn.Linear(18, self.hidden_dim)
+            self.sell_norm1 = RMSNorm(self.hidden_dim)
+            self.sell_fc2 = nn.Linear(self.hidden_dim, 1)
+
+            self.move_src_skip = nn.Linear(20, 1)
+            self.move_src_fc1 = nn.Linear(20, self.pair_dim)
+            self.move_src_norm = RMSNorm(self.pair_dim)
+            self.move_src_fc2 = nn.Linear(self.pair_dim, self.pair_dim)
+            self.move_src_head = nn.Linear(self.pair_dim, 1)
+
+            self.move_dst_fc1 = nn.Linear(12, self.pair_dim)
+            self.move_dst_norm = RMSNorm(self.pair_dim)
+            self.move_dst_fc2 = nn.Linear(self.pair_dim, self.pair_dim, bias=False)
+            self.move_pair_skip = nn.Linear(8, 1, bias=False)
+
+            self.item_skip = nn.Linear(8, 1)
+            self.item_fc1 = nn.Linear(8, self.pair_dim)
+            self.item_norm1 = RMSNorm(self.pair_dim)
+            self.item_fc2 = nn.Linear(self.pair_dim, 1)
+
+            self.modal_skip = nn.Linear(8, 1)
+            self.modal_fc1 = nn.Linear(8, self.pair_dim)
+            self.modal_norm1 = RMSNorm(self.pair_dim)
+            self.modal_fc2 = nn.Linear(self.pair_dim, 1)
+
+            self.type_skip = nn.Linear(24, NUM_ACTION_TYPES)
+            self.type_fc1 = nn.Linear(24, self.hidden_dim)
+            self.type_norm1 = RMSNorm(self.hidden_dim)
+            self.type_fc2 = nn.Linear(self.hidden_dim, NUM_ACTION_TYPES)
+
+            self.register_buffer("dst_zone_static", _build_dst_zone_static_table(), persistent=False)
+            _, role_fit_w = _build_role_lookup_tables()
+            self.register_buffer("role_fit_weights_table", role_fit_w, persistent=False)
+
+        def init_relational_priors(self) -> None:
+            """Initializes the differentiable residual skip weights to balanced season-agnostic TFT priors."""
+            with torch.no_grad():
+                for lin in (
+                    self.shop_skip,
+                    self.sell_skip,
+                    self.move_src_skip,
+                    self.item_skip,
+                    self.modal_skip,
+                    self.type_skip,
+                ):
+                    lin.weight.zero_()
+                    if lin.bias is not None:
+                        lin.bias.zero_()
+                self.move_pair_skip.weight.zero_()
+
+                # 1. Shop relational skip [20]:
+                # [cost, owned_n, comp_2s, comp_3s, board_1s, makes_pair, board_2s, act_tier_sum,
+                #  act_tr_cnt, max_tr_cnt, hits_bp, ext_vert, trait_45, off_hi, off_low_late, ...]
+                sw = self.shop_skip.weight[0]
+                sw[0] = 0.85   # prefer higher-cost units when synergy/economy allows
+                sw[2] = 4.60   # sh_completes_2s_useful
+                sw[3] = 5.20   # sh_completes_3s
+                sw[4] = 3.10   # sh_board_1s (pairs/upgrades active board 1*)
+                sw[5] = 1.65   # sh_makes_pair (stage/cost gated)
+                sw[6] = -2.60  # sh_board_2s (avoid hoarding 4th copy of already-2* board unit)
+                sw[7] = 1.65   # sh_act_tier_sum
+                sw[8] = 2.15   # sh_act_tr_cnt (multi-trait bridge units -> higher active_breakpoints!)
+                sw[9] = 2.40   # sh_max_tr_cnt (deepen vertical trait!)
+                sw[10] = 3.65  # sh_hits_bp (activates next trait breakpoint!)
+                sw[11] = 2.10  # sh_ext_vert (extends >=3 vertical trait!)
+                sw[12] = 3.55  # sh_trait_45 (Stage 3-5+ focused 4/5-cost carry/tank & 4/5-cost pair completion!)
+                sw[13] = -3.80 # sh_off_hi (excess 5th+ unupgraded 4/5-cost bench jam!)
+                sw[14] = -4.10 # sh_off_low_late (Stage 2-6+ 0-owned 1/2-cost clutter!)
+
+                # 2. Sell relational skip [18]:
+                slw = self.sell_skip.weight[0]
+                slw[0] = -4.60  # protect active board units (except explicit 1-cost item-holder pivot at Stage 4!)
+                slw[1] = 0.70   # bench
+                slw[2] = -1.40  # strongly prefer selling cheap 1/2-cost units over 4/5-cost units
+                slw[3] = -1.40  # star_n
+                slw[4] = -3.60  # protect 2*+ units
+                slw[5] = -1.50  # protect itemized active carries
+                slw[6] = -1.00  # owned copies
+                slw[7] = -2.80  # protect 2-copy upgrade pairs!
+                slw[8] = 0.95   # dup
+                slw[9] = -1.50  # active trait tier contribution
+                slw[10] = -2.20 # vertical trait count contribution
+                slw[11] = 1.60  # orphan
+                slw[12] = 4.60  # low-cost / orphan bench clutter -> free bench & gold for 4-2 rolldown!
+                slw[13] = 11.50 # Stage-4 1-cost item-holder pivot OR 1* bench item pop -> transfer items to 2* 4-cost!
+
+                # 3. Move source skip [20] (strictly Lyapunov-monotonic deploy/upgrade + 1-step extreme row fix):
+                msw = self.move_src_skip.weight[0]
+                msw[0] = -8.00  # never pick up well-placed active board units
+                msw[1] = -3.50  # bench unit inactive by default unless deploying or strictly upgrading!
+                msw[16] = 15.00 # row-3 melee with open frontline hex -> move to row 0..1 in 1 step!
+                msw[17] = 15.50 # row-0 ranged with open backline hex -> move to row 2..3 in 1 step!
+                msw[18] = 9.50  # best bench unit when under team-size cap
+                msw[19] = 10.50 # bench unit with strict Lyapunov upgrade gain > +0.20 over weakest board unit
+
+                # 4. Move pairwise skip [8]:
+                mpw = self.move_pair_skip.weight[0]
+                mpw[0] = 8.50   # deploy_under_cap
+                mpw[1] = 9.50   # strict_bench_upgrade
+                mpw[2] = -14.00 # downgrade_or_cycle (strictly blocks non-improving bench->board & board->bench!)
+                mpw[3] = 8.50   # place/fix melee directly into frontline row 0..1!
+                mpw[4] = 8.50   # place/fix ranged directly into backline row 2..3!
+                mpw[5] = -4.20  # bad_melee_back
+                mpw[6] = -4.80  # bad_ranged_front
+                mpw[7] = -8.00  # idle_shuffle
+
+                # 5. Item destination skip [8]:
+                # [will_craft_board, role_fit_board, board_carry_prio, role_mismatch_pen,
+                #  bench_item_dump, lone_comp_dump, pair_comp_start_board, cons_target]
+                iw = self.item_skip.weight[0]
+                iw[0] = 3.50   # combine component with open board component -> completed item!
+                iw[1] = 3.20   # exact s19_live_v5 item-role compatibility on active board!
+                iw[2] = 2.20   # prioritize 2* high-cost active-trait board carry/tank
+                iw[3] = -3.40  # penalize obvious item-role mismatch (e.g. Deathblade on Tank / Warmogs on Mage)!
+                iw[4] = -4.50  # NEVER dump non-consumable items onto bench units!
+                iw[5] = -2.80  # avoid dumping single uncombinable raw component onto 0-comp unit
+                iw[6] = 1.15   # start 2-comp craft on 2* board carry when >=2 comps in INV
+                iw[7] = 1.90   # use duplicator/consumable on high-value pair/carry
+
+                # 6. Modal choice skip [8]:
+                # [slot, modal_kind, code, tier, is_combat_aug, is_early_econ_aug, is_rulebreaker_aug, stage_n]
+                mw = self.modal_skip.weight[0]
+                mw[4] = 1.35   # combat augments scale multiplicatively into Stage 4/5 PvP
+                mw[5] = 1.05   # Stage 2-1 economy augments accelerate Level 8 4-cost 2* rolldown
+                mw[6] = -2.20  # avoid blind RuleBreaker self-sabotage (e.g. randomizing itemized carries)
+
+                # 7. Action-Type relational skip [24 -> 10]:
+                tw = self.type_skip.weight
+                # under_cap (10): deploy immediately before ending prep
+                tw[ACTION_MOVE_OR_SWAP_UNIT, 10] = 3.40
+                tw[ACTION_END_PREP_PHASE, 10] = -2.80
+                # inv_done_any (11) & can_craft_now (12) & inv_cons (14): ALWAYS equip/craft items before combat!
+                tw[ACTION_APPLY_ITEM_OR_CONSUMABLE, 11] = 4.60
+                tw[ACTION_END_PREP_PHASE, 11] = -3.80
+                tw[ACTION_APPLY_ITEM_OR_CONSUMABLE, 12] = 3.50
+                tw[ACTION_END_PREP_PHASE, 12] = -2.40
+                tw[ACTION_APPLY_ITEM_OR_CONSUMABLE, 13] = -2.40  # hold lone uncombinable odd component in INV
+                tw[ACTION_APPLY_ITEM_OR_CONSUMABLE, 14] = 2.20
+                tw[ACTION_COLLECT_LOOT_ORB, 14] = 2.50
+                # shop signals (15=any_upg, 16=any_good, 17=all_trash_late)
+                tw[ACTION_BUY_SHOP, 15] = 3.60
+                tw[ACTION_REFRESH_SHOP, 15] = -2.20
+                tw[ACTION_END_PREP_PHASE, 15] = -2.20
+                tw[ACTION_BUY_SHOP, 16] = 1.95
+                tw[ACTION_END_PREP_PHASE, 16] = -0.80
+                tw[ACTION_BUY_SHOP, 17] = -2.80
+                # move discipline (18=need_move, 19=no_move_needed) -> zero MoveOrSwap oscillation!
+                tw[ACTION_MOVE_OR_SWAP_UNIT, 18] = 1.85
+                tw[ACTION_MOVE_OR_SWAP_UNIT, 19] = -3.60
+                tw[ACTION_TOGGLE_SHOP_LOCK, 19] = -2.00
+                # sell discipline (20=need_sell_clutter, 21=no_sell_needed)
+                tw[ACTION_SELL_SLOT, 20] = 3.10
+                tw[ACTION_END_PREP_PHASE, 20] = -1.20
+                tw[ACTION_SELL_SLOT, 21] = -1.80
+                # tempo leveling (22) & Stage-3/4 rolldown stabilization (23)
+                tw[ACTION_BUY_XP, 22] = 2.80
+                tw[ACTION_END_PREP_PHASE, 22] = -1.80
+                tw[ACTION_REFRESH_SHOP, 23] = 2.65
+                tw[ACTION_END_PREP_PHASE, 23] = -1.85
+
+        def forward(
+            self,
+            obs: torch.Tensor,
+            unit_obs_37: torch.Tensor,
+            unit_present_37: torch.Tensor,
+            item_stat_table: torch.Tensor,
+            item_role_fit_table: torch.Tensor,
+            recipe_craft_table: torch.Tensor,
+            item_vocab_size: torch.Tensor,
+            work_dtype: torch.dtype,
+        ) -> tuple[
+            torch.Tensor,
+            torch.Tensor,
+            torch.Tensor,
+            torch.Tensor,
+            torch.Tensor,
+            torch.Tensor,
+            torch.Tensor,
+        ]:
+            b = obs.shape[0]
+            dt = work_dtype
+            obs_f = obs.float()
+
+            # 1. Global macro context
+            g = obs_f[:, TOK_GLOBAL, :]  # [B, 32]
+            stage_n = g[:, 3:4]
+            round_n = g[:, 4:5]
+            gold_n = g[:, 6:7]
+            interest_n = g[:, 7:8]
+            level_n = g[:, 8:9]
+            xp_n = g[:, 9:10]
+            hp_n = g[:, 11:12]
+            free_roll_n = g[:, 12:13]
+            board_cnt_n = g[:, 14:15]
+            bench_cnt_n = g[:, 15:16]
+            under_cap_raw = (g[:, 22:23] > 0.5) & (bench_cnt_n > 0.05)
+            under_cap_f = under_cap_raw.float()
+            stage_val = stage_n * 8.0 + round_n * 0.7
+            is_stage3_5p = (stage_val >= 3.35).float()
+            is_stage4p = (stage_n >= (3.9 / 8.0)).float()
+            low_hp_f = (hp_n < 0.44).float()
+
+            # 2. Active traits [B, 10]
+            act_obs = obs_f[:, TOK_TRAIT_START:TOK_TRAIT_END, :]
+            act_pres = (act_obs[:, :, 1] > 0.5) & (act_obs[:, :, 2] > 1e-6)
+            act_code = act_obs[:, :, 2]
+            act_cnt = act_obs[:, :, 3] * act_pres.float()
+            act_tier = act_obs[:, :, 4] * act_pres.float()
+            act_active = act_pres & (act_tier > 0.05)
+            act_one_away = act_pres & (act_obs[:, :, 5] > 0.05) & (act_obs[:, :, 5] < 0.15)
+            act_vertical = act_pres & (act_cnt >= (2.9 / 12.0))
+            has_established_comp = (act_cnt.amax(dim=-1, keepdim=True) >= (2.9 / 12.0)).float()
+
+            # 3. Unified 37-slot units (0..27 board hexes, 28..36 bench)
+            u_valid = unit_present_37 & (unit_obs_37[:, :, 2] > 1e-6) & (unit_obs_37[:, :, 27] < 0.5)
+            u_valid_f = u_valid.float()
+            u_code = unit_obs_37[:, :, 2] * u_valid_f
+            u_cost = unit_obs_37[:, :, 3] * u_valid_f
+            u_star_raw = (unit_obs_37[:, :, 4] * 3.0).round().clamp(1.0, 3.0)
+            u_star_n = (u_star_raw / 3.0) * u_valid_f
+            u_is_2s = ((u_star_raw >= 1.5) & u_valid).float()
+            u_is_3s = ((u_star_raw >= 2.5) & u_valid).float()
+            u_copies = torch.where(
+                u_star_raw >= 2.5,
+                torch.full_like(u_star_raw, 9.0),
+                torch.where(u_star_raw >= 1.5, torch.full_like(u_star_raw, 3.0), torch.ones_like(u_star_raw)),
+            ) * u_valid_f
+            u_items_n = unit_obs_37[:, :, 11] * u_valid_f
+            u_range_n = unit_obs_37[:, :, 23] * u_valid_f
+            u_is_melee = ((u_range_n < 0.22) & u_valid).float()
+            u_is_ranged = ((u_range_n > 0.42) & u_valid).float()
+
+            dst_static = self.dst_zone_static.unsqueeze(0).expand(b, -1, -1)  # [B, 37, 8]
+            is_bench_37 = dst_static[:, :, 7]  # [B, 37]
+            is_board_37 = 1.0 - is_bench_37
+            is_front2_37 = (dst_static[:, :, 0] + dst_static[:, :, 1]).clamp(0.0, 1.0)
+            is_back2_37 = dst_static[:, :, 2]
+            is_row0_37 = dst_static[:, :, 0]
+            is_row3_37 = (dst_static[:, :, 5] > 0.90).float() * is_board_37
+
+            u_board_valid = u_valid & (is_board_37 > 0.5)
+            u_bench_valid = u_valid & (is_bench_37 > 0.5)
+            has_empty_front2 = ((is_front2_37 > 0.5) & (~u_valid)).any(dim=-1, keepdim=True).float()
+            has_empty_back2 = ((is_back2_37 > 0.5) & (~u_valid)).any(dim=-1, keepdim=True).float()
+
+            # Pairwise unit code match across 37 slots [B, 37, 37]
+            eq_37_37 = (
+                ((u_code.unsqueeze(2) - u_code.unsqueeze(1)).abs() < ID_MATCH_EPS)
+                & u_valid.unsqueeze(2)
+                & u_valid.unsqueeze(1)
+            )
+            u_owned_tot = (eq_37_37.float() * u_copies.unsqueeze(1)).sum(dim=-1)  # [B, 37]
+            u_board_same_cnt = (eq_37_37 & u_board_valid.unsqueeze(1)).float().sum(dim=-1)  # [B, 37]
+            u_is_dup_board = torch.where(
+                is_board_37 > 0.5,
+                (u_board_same_cnt > 1.5).float(),
+                (u_board_same_cnt > 0.5).float(),
+            ) * u_valid_f
+            u_is_pair_up = (((u_owned_tot % 3.0) >= 1.5) & (u_owned_tot < 8.5) & u_valid).float()
+
+            # Unit trait overlap against Active Traits [B, 37, 3, 10] (for shop/sell)
+            u_tr = unit_obs_37[:, :, 14:17]
+            u_tr_valid = u_valid.unsqueeze(-1) & (u_tr > 1e-6)
+            u_tr_eq = (
+                ((u_tr.unsqueeze(-1) - act_code[:, None, None, :]).abs() < ID_MATCH_EPS)
+                & u_tr_valid.unsqueeze(-1)
+                & act_pres[:, None, None, :]
+            )  # [B, 37, 3, 10]
+            u_tr_any_per_act = u_tr_eq.any(dim=2)  # [B, 37, 10]
+            u_act_tier_sum = (u_tr_any_per_act.float() * act_tier.unsqueeze(1)).sum(dim=-1) * u_valid_f
+            u_max_tr_cnt = (u_tr_any_per_act.float() * act_cnt.unsqueeze(1)).amax(dim=-1) * u_valid_f
+
+            # Strict MoveOrSwap-INVARIANT owned-roster trait synergy [B, 37]:
+            # Counts how many DISTINCT owned champions across (board U bench) share each trait of unit u.
+            # Because MoveOrSwap never changes the set of owned units, `u_roster_max_tr` & `u_strength` are
+            # 100% constant under any bench<->board or board<->board swap -> strict Lyapunov potential (0 swap cycles!).
+            idx_37 = torch.arange(UNIT_SLOTS, device=obs.device).view(1, 1, UNIT_SLOTS)
+            earliest_idx = torch.where(eq_37_37, idx_37, torch.full_like(idx_37, UNIT_SLOTS)).amin(dim=-1)
+            is_unique_rep = u_valid & (earliest_idx == torch.arange(UNIT_SLOTS, device=obs.device).view(1, UNIT_SLOTS))
+            rep_tr_valid = is_unique_rep.unsqueeze(-1) & (u_tr > 1e-6)  # [B, 37, 3]
+            tr_match_roster = (
+                ((u_tr[:, :, :, None, None] - u_tr[:, None, None, :, :]).abs() < ID_MATCH_EPS)
+                & u_tr_valid[:, :, :, None, None]
+                & rep_tr_valid[:, None, None, :, :]
+            ).any(dim=-1)  # [B, 37, 3, 37]
+            per_tr_roster_cnt = tr_match_roster.float().sum(dim=-1) / 12.0  # [B, 37, 3]
+            u_roster_max_tr = per_tr_roster_cnt.amax(dim=-1) * u_valid_f  # [B, 37]
+            u_roster_sum_tr = (per_tr_roster_cnt * (per_tr_roster_cnt >= (1.9 / 12.0)).float()).sum(dim=-1) * u_valid_f
+            u_multi_tr_links = ((per_tr_roster_cnt >= (1.9 / 12.0)).float().sum(dim=-1) / 3.0) * u_valid_f
+
+            u_is_orphan = (
+                (u_roster_max_tr < (1.9 / 12.0)) & (u_act_tier_sum < 0.05) & u_valid
+            ).float()
+
+            u_misplaced_melee = u_is_melee * is_row3_37 * has_empty_front2
+            u_misplaced_ranged = u_is_ranged * is_row0_37 * has_empty_back2
+            is_low_cost_clutter_late = (
+                ((stage_val >= 2.65).float() * (u_cost <= 0.25).float() * (1.0 - u_is_2s))
+                + ((stage_val >= 3.20).float() * (u_cost <= 0.45).float() * (1.0 - u_is_2s))
+                + (is_stage4p * (u_cost <= 0.25).float() * (1.0 - u_is_3s) * (u_roster_max_tr < (3.9 / 12.0)).float())
+            )
+            is_mid_cost_clutter_s4 = is_stage4p * (u_cost <= 0.65).float() * (1.0 - u_is_2s) * (u_act_tier_sum < 0.05).float()
+            # In Stage 3-5+, 1-cost bench pairs (<5 copies, not on board) and Stage 4+ 2-cost 1* bench units
+            # (not on board) must not block bench/economy during the Level-8 4-cost rolldown!
+            dead_late_low_pair = (
+                ((is_stage3_5p > 0.5) & (u_cost <= 0.22) & (u_owned_tot < 4.5))
+                | ((is_stage4p > 0.5) & (u_cost <= 0.42) & (u_is_2s < 0.5) & (u_owned_tot < 4.5))
+            )
+            keep_bench_pair_mask = (u_is_pair_up > 0.5) & (~dead_late_low_pair)
+            is_s4_unused_1c_bench = (is_stage4p > 0.5) & (u_cost <= 0.22) & (u_owned_tot < 5.5)
+            u_bench_orphan_1s = (
+                is_bench_37
+                * (~keep_bench_pair_mask).float()
+                * (1.0 - u_is_dup_board)
+                * (
+                    (u_is_orphan > 0.5)
+                    | (is_low_cost_clutter_late > 0.5)
+                    | (is_mid_cost_clutter_s4 > 0.5)
+                    | is_s4_unused_1c_bench
+                ).float()
+                * u_valid_f
+            )
+            # Zone-matched Stage-4 item-holder transfer (frontline->frontline, backline->backline):
+            # Pops items off 1-cost holders into 2* 3/4/5-cost (or 5-cost), and off 2-cost holders into 2* 4/5-cost!
+            can_replace_slot = (bench_cnt_n >= (0.9 / 9.0)) | (gold_n >= 0.08)
+            u_is_back_b = u_is_melee < 0.5
+            u_is_front_b = u_is_melee >= 0.5
+            front_hi_needs_it = (
+                u_valid & u_is_front_b & (u_cost >= 0.58) & (u_is_2s > 0.5) & (u_items_n < 0.68)
+            ).any(dim=-1, keepdim=True)
+            front_45_2s_needs_it = (
+                u_valid & u_is_front_b & (u_cost >= 0.78) & (u_is_2s > 0.5) & (u_items_n < 0.68)
+            ).any(dim=-1, keepdim=True)
+            back_hi_needs_it = (
+                u_valid & u_is_back_b & (u_cost >= 0.58) & (u_is_2s > 0.5) & (u_items_n < 0.68)
+            ).any(dim=-1, keepdim=True)
+            back_45_2s_needs_it = (
+                u_valid & u_is_back_b & (u_cost >= 0.78) & (u_is_2s > 0.5) & (u_items_n < 0.68)
+            ).any(dim=-1, keepdim=True)
+
+            is_1c_holder_pivot = (
+                (is_stage4p > 0.5)
+                & can_replace_slot
+                & (u_cost <= 0.22)
+                & (u_is_3s < 0.5)
+                & (u_items_n >= 0.30)
+                & ((u_is_front_b & front_hi_needs_it) | (u_is_back_b & back_hi_needs_it))
+                & u_valid
+            )
+            is_2c_holder_pivot = (
+                (is_stage4p > 0.5)
+                & can_replace_slot
+                & (u_cost <= 0.42)
+                & (u_is_3s < 0.5)
+                & (u_items_n >= 0.60)
+                & ((u_is_front_b & front_45_2s_needs_it) | (u_is_back_b & back_45_2s_needs_it))
+                & u_valid
+            )
+            is_bench_1s_item_pop = (
+                (is_bench_37 > 0.5)
+                & (u_items_n > 0.1)
+                & (
+                    ((u_is_2s < 0.5) & (u_is_pair_up < 0.5) & (u_cost <= 0.65))
+                    | ((is_stage3_5p > 0.5) & (u_cost <= 0.42) & (u_is_3s < 0.5) & (u_owned_tot < 5.5) & (under_cap_f < 0.5))
+                )
+                & u_valid
+            )
+            u_bench_item_pop = (is_1c_holder_pivot | is_2c_holder_pivot | is_bench_1s_item_pop).float()
+
+            # Multiplicative MoveOrSwap-invariant Lyapunov unit value `u_strength` (`cost * star_mult` + items + multi-trait synergy):
+            # Ensures 2* 4/5-cost carries (12-15g) & multi-trait 3/4/5-costs smoothly replace 3g 1-cost 2* fillers in Stage 4!
+            u_cost_gold = (u_cost * 5.0).clamp(1.0, 5.0)
+            u_star_mult = torch.where(
+                u_is_3s > 0.5,
+                torch.full_like(u_cost_gold, 6.6),
+                torch.where(u_is_2s > 0.5, torch.full_like(u_cost_gold, 2.80), torch.full_like(u_cost_gold, 1.13)),
+            )
+            u_comb_base = (u_cost_gold * u_star_mult) / 5.0
+            u_strength = (
+                u_comb_base
+                + 1.65 * u_items_n
+                + 1.70 * u_roster_max_tr
+                + 0.70 * u_roster_sum_tr
+                + 1.15 * u_multi_tr_links
+            ) * u_valid_f
+            u_board_eff_str = u_strength - 1.10 * (u_is_dup_board * is_board_37)
+
+            board_str_masked = torch.where(u_board_valid, u_board_eff_str, torch.full_like(u_board_eff_str, 99.0))
+            weakest_board_str = board_str_masked.amin(dim=-1, keepdim=True)  # [B, 1]
+            any_board_u = u_board_valid.any(dim=-1, keepdim=True)
+            weakest_board_str = torch.where(any_board_u, weakest_board_str, torch.zeros_like(weakest_board_str))
+            u_bench_upgrade_gain = (
+                (u_strength - weakest_board_str - 0.20).clamp_min(0.0)
+                * u_bench_valid.float()
+                * (1.0 - u_is_dup_board)
+            )
+            has_any_upg_bench = (u_bench_upgrade_gain > 0.02).float()
+            u_bench_deploy_score = u_bench_valid.float() * under_cap_f * (0.4 + 0.6 * u_strength.clamp(0.0, 4.0) / 4.0)
+
+            sell_feats = (
+                torch.stack(
+                    [
+                        is_board_37,
+                        is_bench_37,
+                        u_cost,
+                        u_star_n,
+                        u_is_2s,
+                        u_items_n,
+                        (u_owned_tot.clamp(0.0, 9.0) / 9.0),
+                        u_is_pair_up,
+                        u_is_dup_board,
+                        u_act_tier_sum,
+                        u_max_tr_cnt,
+                        u_is_orphan,
+                        u_bench_orphan_1s,
+                        u_bench_item_pop,
+                        u_is_melee,
+                        u_is_ranged,
+                        u_misplaced_melee,
+                        u_misplaced_ranged,
+                    ],
+                    dim=-1,
+                )
+                * u_valid_f.unsqueeze(-1)
+            )  # [B, 37, 18]
+
+            sell_in = sell_feats.to(dtype=dt)
+            sell_h = F.silu(self.sell_norm1(self.sell_fc1(sell_in)))
+            sell_bias = (self.sell_skip(sell_in).float() + self.sell_fc2(sell_h).float()).squeeze(-1) * u_valid_f
+
+            move_src_feats = (
+                torch.cat(
+                    [
+                        sell_feats,
+                        torch.stack(
+                            [
+                                u_bench_deploy_score,
+                                has_any_upg_bench * (0.4 + 0.6 * u_bench_upgrade_gain.clamp(0.0, 3.0) / 3.0),
+                            ],
+                            dim=-1,
+                        ),
+                    ],
+                    dim=-1,
+                )
+                * u_valid_f.unsqueeze(-1)
+            )  # [B, 37, 20]
+            ms_in = move_src_feats.to(dtype=dt)
+            m_src_h = F.silu(self.move_src_norm(self.move_src_fc1(ms_in)))
+            move_src_bias = (
+                self.move_src_skip(ms_in).float() + self.move_src_head(m_src_h).float()
+            ).squeeze(-1) * u_valid_f  # [B, 37]
+
+            # Destination features & pairwise hysteresis relational skip [B, 37, 37, 8]
+            dst_feats = torch.cat(
+                [
+                    dst_static,
+                    torch.stack(
+                        [
+                            u_valid_f,
+                            u_is_2s * is_board_37,
+                            u_act_tier_sum * is_board_37,
+                            u_is_orphan * is_board_37,
+                        ],
+                        dim=-1,
+                    ),
+                ],
+                dim=-1,
+            )  # [B, 37, 12]
+            m_src = self.move_src_fc2(m_src_h)
+            m_dst = self.move_dst_fc2(F.silu(self.move_dst_norm(self.move_dst_fc1(dst_feats.to(dtype=dt)))))
+
+            src_b = is_bench_37.unsqueeze(2)
+            src_brd = is_board_37.unsqueeze(2)
+            dst_b = is_bench_37.unsqueeze(1)
+            dst_brd = is_board_37.unsqueeze(1)
+            dst_occ = u_valid_f.unsqueeze(1)
+            dst_empty_brd = dst_brd * (1.0 - dst_occ)
+            str_diff = u_strength.unsqueeze(2) - u_board_eff_str.unsqueeze(1)
+            src_not_dup = 1.0 - u_is_dup_board.unsqueeze(2)
+
+            deploy_under_cap = under_cap_f.unsqueeze(2) * src_b * dst_empty_brd
+            is_strict_upg_pair = (str_diff > 0.20).float() * src_not_dup
+            strict_bench_upg = (
+                src_b * (dst_brd * dst_occ) * is_strict_upg_pair * (0.4 + 0.6 * (str_diff - 0.20).clamp(0.0, 2.5) / 2.5)
+            )
+            downgrade_or_cycle = (
+                src_b * (dst_brd * dst_occ) * (1.0 - is_strict_upg_pair)
+                + (src_brd * dst_b)
+            )
+            fix_melee_front = (
+                u_is_melee.unsqueeze(2)
+                * (
+                    (u_misplaced_melee.unsqueeze(2) * (is_front2_37.unsqueeze(1) * dst_empty_brd))
+                    + (src_b * is_front2_37.unsqueeze(1) * (dst_empty_brd + is_strict_upg_pair * dst_brd * dst_occ * 0.35))
+                )
+            )
+            fix_ranged_back = (
+                u_is_ranged.unsqueeze(2)
+                * (
+                    (u_misplaced_ranged.unsqueeze(2) * (is_back2_37.unsqueeze(1) * dst_empty_brd))
+                    + (src_b * is_back2_37.unsqueeze(1) * (dst_empty_brd + is_strict_upg_pair * dst_brd * dst_occ * 0.35))
+                )
+            )
+            bad_melee_back = u_is_melee.unsqueeze(2) * (dst_brd * is_back2_37.unsqueeze(1))
+            bad_ranged_front = u_is_ranged.unsqueeze(2) * (dst_brd * is_front2_37.unsqueeze(1))
+            idle_shuffle = (src_b * dst_b) + (
+                src_brd
+                * dst_brd
+                * (1.0 - u_misplaced_melee.unsqueeze(2))
+                * (1.0 - u_misplaced_ranged.unsqueeze(2))
+            )
+            move_pair_feats = (
+                torch.stack(
+                    [
+                        deploy_under_cap,
+                        strict_bench_upg,
+                        downgrade_or_cycle,
+                        fix_melee_front,
+                        fix_ranged_back,
+                        bad_melee_back,
+                        bad_ranged_front,
+                        idle_shuffle,
+                    ],
+                    dim=-1,
+                )
+                * u_valid_f.unsqueeze(2).unsqueeze(3)
+            )  # [B, 37, 37, 8]
+            move_pair_b = self.move_pair_skip(move_pair_feats.to(dtype=dt)).float().squeeze(-1)
+            move_bias = (
+                torch.bmm(m_src, m_dst.transpose(1, 2)).float() * (1.0 / math.sqrt(float(self.pair_dim)))
+                + move_pair_b
+            ) * u_valid_f.unsqueeze(-1)  # [B, 37, 37]
+
+            # 4. Shop card features [B, 5, 20]
+            sh_obs = obs_f[:, TOK_SHOP_START:TOK_SHOP_END, :]
+            sh_pres = (sh_obs[:, :, 1] > 0.5) & (sh_obs[:, :, 3] > 1e-6)
+            sh_pres_f = sh_pres.float()
+            sh_code = sh_obs[:, :, 3] * sh_pres_f
+            sh_cost = sh_obs[:, :, 4] * sh_pres_f
+            sh_owned_n = sh_obs[:, :, 6] * sh_pres_f
+            sh_owned_c = (sh_owned_n * 9.0).round()
+
+            sh_eq_board = (
+                ((sh_code.unsqueeze(2) - u_code.unsqueeze(1)).abs() < ID_MATCH_EPS)
+                & sh_pres.unsqueeze(2)
+                & u_board_valid.unsqueeze(1)
+            )  # [B, 5, 37]
+            sh_on_board = sh_eq_board.any(dim=-1)
+            sh_board_2s = (sh_eq_board & (u_is_2s.unsqueeze(1) > 0.5)).any(dim=-1).float()
+            sh_owned_45_1s = (is_stage3_5p > 0.5) & (sh_cost >= 0.78) & (sh_owned_c >= 0.5) & (sh_owned_c < 2.5)
+            sh_board_1s = ((sh_on_board & (sh_board_2s < 0.5)) | sh_owned_45_1s).float()
+
+            sh_eq_self = (
+                ((sh_code.unsqueeze(2) - sh_code.unsqueeze(1)).abs() < ID_MATCH_EPS)
+                & sh_pres.unsqueeze(2)
+                & sh_pres.unsqueeze(1)
+            )  # [B, 5, 5]
+            sh_shop_copies = sh_eq_self.float().sum(dim=-1)
+            sh_completes_2s_raw = ((sh_owned_c + sh_shop_copies) >= 2.5) & (sh_owned_c < 2.5) & sh_pres
+            allow_2s_by_cost = sh_on_board | (sh_cost >= 0.58) | (stage_val < 3.48) | (sh_owned_c >= 5.5)
+            sh_completes_2s = (sh_completes_2s_raw & allow_2s_by_cost).float()
+            sh_completes_3s = (((sh_owned_c + sh_shop_copies) >= 8.5) & (sh_owned_c < 8.5) & sh_pres).float()
+            allow_pair_by_cost = (
+                sh_on_board
+                | (sh_cost >= 0.58)
+                | ((sh_cost >= 0.38) & (stage_val < 3.45))
+                | (stage_val < 3.05)
+            )
+            sh_makes_pair = (
+                (((sh_owned_c >= 0.5) & (sh_owned_c < 1.5)) | ((sh_owned_c >= 3.5) & (sh_owned_c < 4.5)) | (sh_shop_copies >= 1.5))
+                & allow_pair_by_cost
+                & sh_pres
+            ).float()
+
+            sh_tr = sh_obs[:, :, 8:11]
+            sh_tr_valid = sh_pres.unsqueeze(-1) & (sh_tr > 1e-6)
+            sh_tr_eq = (
+                ((sh_tr.unsqueeze(-1) - act_code[:, None, None, :]).abs() < ID_MATCH_EPS)
+                & sh_tr_valid.unsqueeze(-1)
+                & act_pres[:, None, None, :]
+            )  # [B, 5, 3, 10]
+            sh_tr_any = sh_tr_eq.any(dim=2)  # [B, 5, 10]
+            sh_act_tier_sum = (sh_tr_any.float() * act_tier.unsqueeze(1)).sum(dim=-1) * sh_pres_f
+            sh_act_tr_cnt = ((sh_tr_any & act_active.unsqueeze(1)).float().sum(dim=-1) / 3.0) * sh_pres_f
+            sh_max_tr_cnt = (sh_tr_any.float() * act_cnt.unsqueeze(1)).amax(dim=-1) * sh_pres_f
+            not_on_board = (~sh_on_board) & sh_pres
+            sh_hits_bp = ((sh_tr_any & act_one_away.unsqueeze(1)).any(dim=-1) & not_on_board).float()
+            sh_ext_vert = ((sh_tr_any & act_vertical.unsqueeze(1)).any(dim=-1) & not_on_board).float()
+            unupgraded_45_cnt = (u_valid & (u_cost >= 0.78) & (u_is_2s < 0.5)).float().sum(dim=-1, keepdim=True)
+            allow_syn_45 = (unupgraded_45_cnt < 4.5) & (bench_cnt_n < (7.9 / 9.0))
+            allow_anchor_45 = (is_stage3_5p > 0.5) & (unupgraded_45_cnt < 2.5) & (bench_cnt_n < (6.9 / 9.0))
+            sh_has_syn = ((sh_act_tier_sum > 0.05) | (sh_max_tr_cnt >= (1.9 / 12.0)) | (sh_hits_bp > 0.5))
+            sh_trait_45 = (
+                is_stage3_5p
+                * (sh_cost >= 0.78).float()
+                * ((sh_owned_c >= 0.5) | (sh_has_syn & allow_syn_45) | allow_anchor_45).float()
+                * (1.0 - sh_board_2s)
+                * sh_pres_f
+            )
+            sh_off_hi = (
+                is_stage3_5p
+                * (sh_cost >= 0.78).float()
+                * (sh_owned_c < 0.5).float()
+                * (~((sh_has_syn & allow_syn_45) | allow_anchor_45)).float()
+                * sh_pres_f
+            )
+            sh_off_low_late = (
+                (stage_val >= 2.65).float()
+                * (sh_cost <= 0.45).float()
+                * (sh_owned_c < 0.5).float()
+                * (1.0 - sh_hits_bp)
+                * (1.0 - sh_ext_vert)
+                * sh_pres_f
+            )
+
+            shop_feats = (
+                torch.stack(
+                    [
+                        sh_cost,
+                        sh_owned_n,
+                        sh_completes_2s,
+                        sh_completes_3s,
+                        sh_board_1s,
+                        sh_makes_pair,
+                        sh_board_2s,
+                        sh_act_tier_sum,
+                        sh_act_tr_cnt,
+                        sh_max_tr_cnt,
+                        sh_hits_bp,
+                        sh_ext_vert,
+                        sh_trait_45,
+                        sh_off_hi,
+                        sh_off_low_late,
+                        stage_n.expand(-1, SHOP_SLOTS),
+                        level_n.expand(-1, SHOP_SLOTS),
+                        gold_n.expand(-1, SHOP_SLOTS),
+                        hp_n.expand(-1, SHOP_SLOTS),
+                        bench_cnt_n.expand(-1, SHOP_SLOTS),
+                    ],
+                    dim=-1,
+                )
+                * sh_pres_f.unsqueeze(-1)
+            )  # [B, 5, 20]
+
+            shop_in = shop_feats.to(dtype=dt)
+            shop_h = F.silu(self.shop_norm1(self.shop_fc1(shop_in)))
+            shop_bias = (self.shop_skip(shop_in).float() + self.shop_fc2(shop_h).float()).squeeze(-1) * sh_pres_f
+
+            # 5. Item combination & board-carry targeting [B, 15, 37, 8]
+            it_obs = obs_f[:, TOK_ITEM_START:TOK_ITEM_END, :]
+            it_pres = (it_obs[:, :, 1] > 0.5) & (it_obs[:, :, 3] > 1e-6)
+            it_cons = (it_obs[:, :, 5] > 0.5) & it_pres
+            it_comp = (it_obs[:, :, 6] > 0.5) & (~it_cons) & it_pres
+            it_done = (~(it_obs[:, :, 6] > 0.5)) & (~it_cons) & it_pres
+
+            vocab_sz_f = item_vocab_size.to(dtype=torch.float32)
+            has_recipe_tbl = (vocab_sz_f > 0.5).view(1, 1)
+            inv_code = (
+                (it_obs[:, :, 3] * vocab_sz_f).round().long().clamp(0, MAX_ITEM_VOCAB - 1)
+                * (it_pres & has_recipe_tbl).long()
+            )  # [B, 15]
+            inv_comp_code = inv_code * it_comp.long()
+
+            u_item_norm = unit_obs_37[:, :, 8:11]
+            u_items_code = (
+                (u_item_norm * vocab_sz_f.view(1, 1, 1)).round().long().clamp(0, MAX_ITEM_VOCAB - 1)
+                * (u_valid.unsqueeze(-1) & (u_item_norm > 1e-6) & has_recipe_tbl.unsqueeze(-1)).long()
+            )  # [B, 37, 3]
+            u_it_is_comp = F.embedding(u_items_code, item_stat_table)[:, :, :, 11] > 0.5  # [B, 37, 3]
+            first_c_idx = u_it_is_comp.to(dtype=torch.int8).argmax(dim=-1, keepdim=True)
+            u_open_comp_code = u_items_code.gather(2, first_c_idx).squeeze(-1) * u_it_is_comp.any(dim=-1).long()
+
+            flat_recipe = recipe_craft_table.reshape(-1)
+            pair_r_idx = inv_comp_code.unsqueeze(2) * MAX_ITEM_VOCAB + u_open_comp_code.unsqueeze(1)  # [B, 15, 37]
+            crafted_code = flat_recipe.index_select(0, pair_r_idx.reshape(-1)).view(b, ITEM_SLOTS, UNIT_SLOTS)
+            crafted_on_u = crafted_code > 0
+            res_item_code = torch.where(
+                crafted_on_u,
+                crafted_code,
+                inv_code.unsqueeze(2).expand(-1, -1, UNIT_SLOTS),
+            )  # [B, 15, 37]
+            role_idx = (unit_obs_37[:, :, 13] * float(NUM_ROLES)).round().long().clamp(0, NUM_ROLES)
+            u_role_w = F.embedding(role_idx, self.role_fit_weights_table) * u_valid_f.unsqueeze(-1)  # [B, 37, 6]
+            res_role_fit_raw = (F.embedding(res_item_code, item_role_fit_table) * u_role_w.unsqueeze(1)).sum(dim=-1)
+
+            inv_comp_cnt = it_comp.float().sum(dim=-1, keepdim=True)  # [B, 1]
+            inv_done_cnt = it_done.float().sum(dim=-1, keepdim=True)
+            inv_done_n = torch.where(
+                inv_done_cnt > 0.5,
+                (0.65 + 0.35 * (inv_done_cnt / 3.0)).clamp(0.0, 1.0),
+                torch.zeros_like(inv_done_cnt),
+            )
+            inv_pair_f = (inv_comp_cnt >= 1.5).float()
+            inv_cons_f = it_cons.any(dim=-1, keepdim=True).float()
+
+            will_craft_board = crafted_on_u.float() * is_board_37.unsqueeze(1)
+            can_combine_board_comp = (will_craft_board > 0.5).any(dim=-1).any(dim=-1, keepdim=True).float()  # [B, 1]
+            can_craft_now_f = ((inv_pair_f > 0.5) | (can_combine_board_comp > 0.5)).float()
+            inv_lone_comp_f = ((inv_comp_cnt > 0.5) & (inv_comp_cnt < 1.5) & (can_combine_board_comp < 0.5)).float()
+
+            not_cons_f = (~it_cons).float().unsqueeze(2)  # [B, 15, 1]
+            role_fit_board = not_cons_f * is_board_37.unsqueeze(1) * res_role_fit_raw.clamp(0.0, 1.0)
+            role_mismatch_pen = (
+                not_cons_f
+                * (it_done.unsqueeze(2) | crafted_on_u).float()
+                * is_board_37.unsqueeze(1)
+                * (res_role_fit_raw < 0.18).float()
+                * has_recipe_tbl.float().unsqueeze(-1)
+            )
+            has_open_item_stack = ((u_items_n > 0.1) & (u_items_n < 0.85)).float() * (0.20 + 0.80 * u_is_2s)
+            front_it_tot = (u_items_n * (u_board_valid & u_is_front_b).float()).sum(dim=-1, keepdim=True)
+            back_it_tot = (u_items_n * (u_board_valid & u_is_back_b).float()).sum(dim=-1, keepdim=True)
+            need_back_carry_it = ((front_it_tot >= 0.95) & (back_it_tot < 0.65)).float() * u_is_back_b.float()
+            need_front_tank_it = ((back_it_tot >= 0.95) & (front_it_tot < 0.65)).float() * u_is_front_b.float()
+            zone_balance_bonus = 0.55 * (need_back_carry_it + need_front_tank_it)
+            s4_low_cost_item_pen = is_stage4p * (u_cost <= 0.42).float() * (1.0 - u_is_3s)
+            board_carry_prio = (
+                not_cons_f
+                * is_board_37.unsqueeze(1)
+                * (
+                    (
+                        1.40 * u_comb_base
+                        + 1.35 * has_open_item_stack
+                        + zone_balance_bonus
+                        + 0.55 * u_act_tier_sum
+                        - 0.65 * s4_low_cost_item_pen
+                        - 0.60 * u_is_orphan
+                    ).clamp(-1.0, 4.5)
+                    / 4.5
+                ).unsqueeze(1)
+            )
+            bench_item_dump = not_cons_f * is_bench_37.unsqueeze(1)
+            lone_comp_dump = (
+                it_comp.float().unsqueeze(2)
+                * (1.0 - crafted_on_u.float())
+                * inv_lone_comp_f.unsqueeze(2)
+            )
+            pair_comp_start_board = (
+                it_comp.float().unsqueeze(2)
+                * (1.0 - crafted_on_u.float())
+                * inv_pair_f.unsqueeze(2)
+                * is_board_37.unsqueeze(1)
+            )
+            cons_target = (
+                it_cons.float().unsqueeze(2)
+                * ((0.8 * u_cost + 1.2 * u_is_pair_up + 0.6 * u_act_tier_sum).clamp(0.0, 2.5) / 2.5).unsqueeze(1)
+            )
+            item_pair_valid = it_pres.unsqueeze(2) & u_valid.unsqueeze(1)  # [B, 15, 37]
+            item_pair_feats = (
+                torch.stack(
+                    [
+                        will_craft_board,
+                        role_fit_board,
+                        board_carry_prio,
+                        role_mismatch_pen,
+                        bench_item_dump,
+                        lone_comp_dump,
+                        pair_comp_start_board,
+                        cons_target,
+                    ],
+                    dim=-1,
+                )
+                * item_pair_valid.unsqueeze(-1).float()
+            )  # [B, 15, 37, 8]
+            ip_in = item_pair_feats.to(dtype=dt)
+            ip_h = F.silu(self.item_norm1(self.item_fc1(ip_in)))
+            item_dst_bias = (
+                self.item_skip(ip_in).float() + self.item_fc2(ip_h).float()
+            ).squeeze(-1) * item_pair_valid.float()  # [B, 15, 37]
+
+            # 6. Global Action-Type summary [B, 24] (protects Stage 2-4 .. 3-7 50g interest brackets!)
+            gold_raw = (gold_n * 100.0).round()
+            interest_floor = (torch.floor(gold_raw.clamp_max(50.0) / 10.0) * 10.0)
+            in_econ_build_phase = (stage_val >= 2.35) & (stage_val < 4.05) & (hp_n >= 0.42)
+            sh_cost_raw = (sh_cost * 5.0).round()
+            keeps_interest = (
+                (~in_econ_build_phase)
+                | (
+                    ((gold_raw - sh_cost_raw) >= interest_floor)
+                    & ((gold_raw >= 32.0) | (stage_val < 2.65) | (under_cap_f > 0.5))
+                )
+                | (gold_raw >= 52.0)
+            )
+
+            shop_afford = sh_pres & (sh_obs[:, :, 5] > 0.5)
+            shop_any_upg = (((sh_completes_2s + sh_completes_3s) > 0.5) & shop_afford).any(dim=-1, keepdim=True).float()
+            shop_any_good = (
+                (
+                    (
+                        (sh_board_1s > 0.5)
+                        | (((sh_hits_bp + sh_ext_vert + sh_trait_45) > 0.5) & keeps_interest)
+                    )
+                    & shop_afford
+                )
+                .any(dim=-1, keepdim=True)
+                .float()
+            )
+            shop_any_afford = shop_afford.any(dim=-1, keepdim=True).float()
+            shop_all_trash_late = (
+                ((stage_val >= 2.30).float()) * shop_any_afford * (1.0 - shop_any_upg) * (1.0 - shop_any_good)
+            )
+
+            has_strict_bench_upg = (u_bench_upgrade_gain > 0.02).any(dim=-1, keepdim=True).float()
+            any_misplaced = ((u_misplaced_melee + u_misplaced_ranged) > 0.5).any(dim=-1, keepdim=True).float()
+            need_move_f = ((under_cap_f > 0.5) | (has_strict_bench_upg > 0.5) | (any_misplaced > 0.5)).float()
+            no_move_needed_f = 1.0 - need_move_f
+
+            has_bench_orphan_1s = (u_bench_orphan_1s > 0.5).any(dim=-1, keepdim=True)
+            has_bench_item_pop = (u_bench_item_pop > 0.5).any(dim=-1, keepdim=True)
+            s4_sell_for_rolls = (is_stage4p > 0.5) & (gold_n < 0.25) & has_bench_orphan_1s
+            need_sell_clutter_f = (
+                ((bench_cnt_n >= (4.4 / 9.0)) & has_bench_orphan_1s) | s4_sell_for_rolls | has_bench_item_pop
+            ).float()
+            no_sell_needed_f = 1.0 - need_sell_clutter_f
+
+            # Tempo level targets (L6 at 3-2, L7 at 3-5, fast L8 at 4-1/4-2, L9 at 5-2 when rich)
+            want_l6 = (stage_val >= 3.12) & (level_n < 0.59) & (gold_n >= (xp_n + 0.20))
+            want_l7 = (stage_val >= 3.48) & (level_n < 0.69) & (gold_n >= (xp_n + 0.28))
+            want_l8 = (is_stage4p > 0.5) & (level_n < 0.79) & (
+                (gold_n >= (xp_n + 0.04)) | ((stage_val >= 4.10) & (xp_n <= 0.44) & (gold_n >= 0.04))
+            )
+            want_l9 = (stage_n >= (4.9 / 8.0)) & (level_n < 0.89) & (gold_n >= 0.52) & (hp_n >= 0.35)
+            should_level_tempo_f = (want_l6 | want_l7 | want_l8 | want_l9).float()
+
+            board_star_sum = (u_star_raw * u_board_valid.float()).sum(dim=-1, keepdim=True)
+            board_unit_cnt = u_board_valid.float().sum(dim=-1, keepdim=True).clamp_min(1.0)
+            board_mean_star = board_star_sum / board_unit_cnt
+            board_c45_2s = (u_board_valid & (u_cost >= 0.78) & (u_is_2s > 0.5)).float().sum(dim=-1, keepdim=True)
+            needs_s4_upg = (board_c45_2s < 1.85) | (board_mean_star < 1.78) | (hp_n < 0.38)
+            no_shop_buy_pending = (shop_any_upg < 0.5) & ((shop_any_good < 0.5) | (bench_cnt_n >= (7.9 / 9.0)))
+            should_roll_stabilize_f = (
+                (free_roll_n > 0.05)
+                | (
+                    (is_stage4p > 0.5)
+                    & ((level_n >= 0.78) | (hp_n < 0.36))
+                    & (should_level_tempo_f < 0.5)
+                    & (need_sell_clutter_f < 0.5)
+                    & (inv_done_cnt < 0.5)
+                    & needs_s4_upg
+                    & no_shop_buy_pending
+                    & ((gold_n >= 0.06) | ((hp_n < 0.60) & (gold_n >= 0.02)))
+                )
+            ).float()
+
+            type_feats = torch.cat(
+                [
+                    stage_n,
+                    round_n,
+                    gold_n,
+                    interest_n,
+                    level_n,
+                    xp_n,
+                    hp_n,
+                    free_roll_n,
+                    board_cnt_n,
+                    bench_cnt_n,
+                    under_cap_f,
+                    inv_done_n,
+                    can_craft_now_f,
+                    inv_lone_comp_f,
+                    inv_cons_f,
+                    shop_any_upg,
+                    shop_any_good,
+                    shop_all_trash_late,
+                    need_move_f,
+                    no_move_needed_f,
+                    need_sell_clutter_f,
+                    no_sell_needed_f,
+                    should_level_tempo_f,
+                    should_roll_stabilize_f,
+                ],
+                dim=-1,
+            )  # [B, 24]
+            tf_in = type_feats.to(dtype=dt)
+            type_h = F.silu(self.type_norm1(self.type_fc1(tf_in)))
+            type_bias = self.type_skip(tf_in).float() + self.type_fc2(type_h).float()  # [B, 10]
+
+            # 7. Modal choice relational pathway [B, 4] (learns combat/econ augment value from terminal placement)
+            mod_obs = obs_f[:, TOK_MODAL_START:TOK_MODAL_END, :]  # [B, 4, 32]
+            mod_pres = mod_obs[:, :, 1] > 0.5
+            mod_pres_f = mod_pres.float()
+            aug_kind_n = mod_obs[:, :, 6]
+            has_aug_k = mod_pres & (aug_kind_n > 0.05)
+            is_combat_aug = (has_aug_k & ((aug_kind_n - 0.25).abs() < 0.08)).float()
+            is_early_econ_aug = (has_aug_k & ((aug_kind_n - 0.50).abs() < 0.08)).float() * (stage_val < 2.50).float()
+            is_rulebreaker_aug = (has_aug_k & ((aug_kind_n - 1.00).abs() < 0.08)).float()
+            mod_feats = (
+                torch.cat(
+                    [
+                        mod_obs[:, :, 2:6],  # slot, modal_kind, code, tier
+                        torch.stack([is_combat_aug, is_early_econ_aug, is_rulebreaker_aug], dim=-1),
+                        stage_n.expand(-1, MODAL_SLOTS).unsqueeze(-1),
+                    ],
+                    dim=-1,
+                )
+                * mod_pres_f.unsqueeze(-1)
+            )  # [B, 4, 8]
+            md_in = mod_feats.to(dtype=dt)
+            md_h = F.silu(self.modal_norm1(self.modal_fc1(md_in)))
+            modal_bias = (self.modal_skip(md_in).float() + self.modal_fc2(md_h).float()).squeeze(-1) * mod_pres_f
+
+            return type_bias, shop_bias, modal_bias, sell_bias, move_src_bias, move_bias, item_dst_bias
+
     # -----------------------------------------------------------------------
     # Complete GPU Entity Transformer Network (`nn.Module`)
     # -----------------------------------------------------------------------
@@ -2050,6 +2978,11 @@ if TORCH_AVAILABLE:
                     dropout=config.dropout,
                 )
                 if config.use_scout_positioning
+                else None
+            )
+            self.macro_synergy: Optional[MacroSynergyModule] = (
+                MacroSynergyModule(hidden_dim=64, pair_dim=32)
+                if config.use_macro_synergy_module
                 else None
             )
 
@@ -2173,6 +3106,22 @@ if TORCH_AVAILABLE:
                     nn.init.normal_(self.scout_positioning.bias_src_fc2.weight, mean=0.0, std=0.02, generator=gen)
                     self.scout_positioning.bias_src_fc2.bias.zero_()
                     nn.init.normal_(self.scout_positioning.bias_dst_fc2.weight, mean=0.0, std=0.02, generator=gen)
+                if self.macro_synergy is not None:
+                    for fc_out in (
+                        self.macro_synergy.shop_fc2,
+                        self.macro_synergy.sell_fc2,
+                        self.macro_synergy.move_src_head,
+                        self.macro_synergy.item_fc2,
+                        self.macro_synergy.modal_fc2,
+                        self.macro_synergy.type_fc2,
+                    ):
+                        nn.init.normal_(fc_out.weight, mean=0.0, std=1e-3, generator=gen)
+                        if fc_out.bias is not None:
+                            fc_out.bias.zero_()
+                    nn.init.normal_(self.macro_synergy.move_src_fc2.weight, mean=0.0, std=0.01, generator=gen)
+                    self.macro_synergy.move_src_fc2.bias.zero_()
+                    nn.init.normal_(self.macro_synergy.move_dst_fc2.weight, mean=0.0, std=0.01, generator=gen)
+                    self.macro_synergy.init_relational_priors()
 
                 for param, std in (
                     (self.input_encoder.slot_emb, 0.02),
@@ -2230,6 +3179,7 @@ if TORCH_AVAILABLE:
             spatial_unit = _cnt([self.unit_slot_emb, self.unit_cross_attn])
             recipe_la = _cnt(self.recipe_lookahead)
             scout_pos = _cnt(self.scout_positioning)
+            macro_syn = _cnt(self.macro_synergy)
             action_heads = _cnt(
                 [
                     self.type_query_proj,
@@ -2268,6 +3218,7 @@ if TORCH_AVAILABLE:
                 "spatial_unit_cross_attn": spatial_unit,
                 "recipe_lookahead": recipe_la,
                 "scout_positioning": scout_pos,
+                "macro_synergy": macro_syn,
                 "action_heads": action_heads,
                 "critic_heads": critic_heads,
                 "total_trainable": total,
@@ -2340,7 +3291,11 @@ if TORCH_AVAILABLE:
             # Unified 37-slot clean raw unit features (strictly masked for key-padding invariance)
             unit_obs_37: Optional[torch.Tensor] = None
             unit_present_37: Optional[torch.Tensor] = None
-            if self.recipe_lookahead is not None or self.scout_positioning is not None:
+            if (
+                self.recipe_lookahead is not None
+                or self.scout_positioning is not None
+                or self.macro_synergy is not None
+            ):
                 board_obs_clean = (
                     obs[:, TOK_BOARD_START:TOK_BOARD_END, :].float() * board_present.float().unsqueeze(-1)
                 )  # [B, 12, 32]
@@ -2357,11 +3312,41 @@ if TORCH_AVAILABLE:
                 unit_obs_37 = torch.cat([board_obs_37, bench_obs_clean], dim=1)  # [B, 37, 32]
                 unit_present_37 = torch.cat([board_occ, bench_present], dim=1)  # [B, 37]
 
+            if self.macro_synergy is not None:
+                assert unit_obs_37 is not None and unit_present_37 is not None
+                (
+                    syn_type_bias,
+                    syn_shop_bias,
+                    syn_modal_bias,
+                    syn_sell_bias,
+                    syn_move_src_bias,
+                    syn_move_bias,
+                    syn_item_dst_bias,
+                ) = self.macro_synergy(
+                    obs,
+                    unit_obs_37,
+                    unit_present_37,
+                    self.item_stat_table,
+                    self.item_role_fit_table,
+                    self.recipe_craft_table,
+                    self.item_vocab_size,
+                    dt,
+                )
+                type_logits = type_logits + syn_type_bias
+            else:
+                syn_shop_bias = syn_modal_bias = syn_sell_bias = syn_move_src_bias = syn_move_bias = syn_item_dst_bias = None
+
             shop_logits = self.ptr_shop(q_cond_all[:, ACTION_BUY_SHOP], h_out[:, TOK_SHOP_START:TOK_SHOP_END]).float()
+            if syn_shop_bias is not None:
+                shop_logits = shop_logits + syn_shop_bias
             modal_logits = self.ptr_modal(
                 q_cond_all[:, ACTION_PICK_MODAL_CHOICE], h_out[:, TOK_MODAL_START:TOK_MODAL_END]
             ).float()
+            if syn_modal_bias is not None:
+                modal_logits = modal_logits + syn_modal_bias
             sell_logits = self.ptr_sell(q_cond_all[:, ACTION_SELL_SLOT], unit_slots).float()
+            if syn_sell_bias is not None:
+                sell_logits = sell_logits + syn_sell_bias
 
             if self.scout_positioning is not None:
                 assert unit_obs_37 is not None and unit_present_37 is not None
@@ -2373,6 +3358,8 @@ if TORCH_AVAILABLE:
                 scout_pos_bias = None
 
             move_src_logits = self.ptr_move_src(q_cond_all[:, ACTION_MOVE_OR_SWAP_UNIT], move_unit_slots).float()
+            if syn_move_src_bias is not None:
+                move_src_logits = move_src_logits + syn_move_src_bias
 
             move_rel_bias = self.move_rel_mlp(self.unit_pair_spatial.to(dtype=dt)).float().squeeze(-1)  # [37, 37]
             move_dst_logits = (
@@ -2381,6 +3368,8 @@ if TORCH_AVAILABLE:
             )  # [B, 37, 37]
             if scout_pos_bias is not None:
                 move_dst_logits = move_dst_logits + scout_pos_bias
+            if syn_move_bias is not None:
+                move_dst_logits = move_dst_logits + syn_move_bias
 
             item_tokens = h_out[:, TOK_ITEM_START:TOK_ITEM_END]  # [B, 15, D]
             if self.recipe_lookahead is not None:
@@ -2406,6 +3395,8 @@ if TORCH_AVAILABLE:
             ).float()  # [B, 15, 37]
             if recipe_dst_bias is not None:
                 item_dst_logits = item_dst_logits + recipe_dst_bias
+            if syn_item_dst_bias is not None:
+                item_dst_logits = item_dst_logits + syn_item_dst_bias
 
             orb_keys = h_out[:, TOK_ORB_START:TOK_ORB_END] + self.orb_slot_emb.to(dtype=dt).unsqueeze(0)
             orb_logits = self.ptr_orb(q_cond_all[:, ACTION_COLLECT_LOOT_ORB], orb_keys).float()
@@ -2829,6 +3820,8 @@ class GpuEntityTransformerPolicy:
         if cfg.enforce_min_params:
             validate_full_scale_param_count(self.param_count, cfg.min_param_count)
 
+        self._micro_head_lr_scale: float = 1.0
+        self._macro_synergy_lr_scale: float = 1.0
         self._optimizer: torch.optim.AdamW = self._build_optimizer()
         self._scaler: Optional[Any] = (
             torch.amp.GradScaler("cuda", enabled=(self._use_amp and self._amp_dtype == torch.float16))
@@ -2885,22 +3878,62 @@ class GpuEntityTransformerPolicy:
     # -----------------------------------------------------------------------
 
     def _build_optimizer(self) -> "torch.optim.AdamW":
-        decay_params: list[torch.nn.Parameter] = []
-        no_decay_params: list[torch.nn.Parameter] = []
+        micro_prefixes = (
+            "ptr_move_src.",
+            "ptr_move_dst.",
+            "move_rel_mlp.",
+            "scout_positioning.",
+            "ptr_item_src.",
+            "ptr_item_dst.",
+            "recipe_lookahead.",
+        )
+        macro_fast_prefixes = (
+            "macro_synergy.",
+            "ptr_shop.",
+            "ptr_sell.",
+            "ptr_modal.",
+            "type_query_proj.",
+            "act_type_emb",
+            "act_type_bias",
+        )
+        m_scale = float(getattr(self, "_micro_head_lr_scale", 1.0))
+        mac_scale = float(getattr(self, "_macro_synergy_lr_scale", 1.0))
+        decay_main: list[torch.nn.Parameter] = []
+        no_decay_main: list[torch.nn.Parameter] = []
+        decay_micro: list[torch.nn.Parameter] = []
+        no_decay_micro: list[torch.nn.Parameter] = []
+        decay_mac: list[torch.nn.Parameter] = []
+        no_decay_mac: list[torch.nn.Parameter] = []
         no_decay_keywords = ("emb", "bias", "norm", "_ln")
         for name, param in self._net.named_parameters():
             if not param.requires_grad:
                 continue
             lname = name.lower()
-            if param.ndim < 2 or any(k in lname for k in no_decay_keywords):
-                no_decay_params.append(param)
+            is_no_decay = param.ndim < 2 or any(k in lname for k in no_decay_keywords)
+            is_micro = (m_scale != 1.0) and name.startswith(micro_prefixes)
+            is_mac = (not is_micro) and (mac_scale != 1.0) and name.startswith(macro_fast_prefixes)
+            if is_micro:
+                (no_decay_micro if is_no_decay else decay_micro).append(param)
+            elif is_mac:
+                (no_decay_mac if is_no_decay else decay_mac).append(param)
             else:
-                decay_params.append(param)
+                (no_decay_main if is_no_decay else decay_main).append(param)
 
-        groups = [
-            {"params": decay_params, "weight_decay": float(self._config.weight_decay)},
-            {"params": no_decay_params, "weight_decay": 0.0},
-        ]
+        base_lr = float(self._config.lr)
+        wd = float(self._config.weight_decay)
+        groups: list[dict[str, Any]] = []
+        if decay_main:
+            groups.append({"params": decay_main, "weight_decay": wd, "lr": base_lr, "lr_scale": 1.0})
+        if no_decay_main:
+            groups.append({"params": no_decay_main, "weight_decay": 0.0, "lr": base_lr, "lr_scale": 1.0})
+        if decay_micro:
+            groups.append({"params": decay_micro, "weight_decay": wd, "lr": base_lr * m_scale, "lr_scale": m_scale})
+        if no_decay_micro:
+            groups.append({"params": no_decay_micro, "weight_decay": 0.0, "lr": base_lr * m_scale, "lr_scale": m_scale})
+        if decay_mac:
+            groups.append({"params": decay_mac, "weight_decay": wd, "lr": base_lr * mac_scale, "lr_scale": mac_scale})
+        if no_decay_mac:
+            groups.append({"params": no_decay_mac, "weight_decay": 0.0, "lr": base_lr * mac_scale, "lr_scale": mac_scale})
         kwargs: dict[str, Any] = {
             "lr": float(self._config.lr),
             "betas": tuple(float(x) for x in self._config.betas),
@@ -3117,13 +4150,125 @@ class GpuEntityTransformerPolicy:
     def reset_latency_stats(self) -> None:
         self._latency.reset()
 
+    def set_micro_head_lr_scale(self, scale: float) -> None:
+        val = float(scale)
+        if not math.isfinite(val) or val < 0.0:
+            raise ValueError(f"micro_head_lr_scale must be finite and >= 0, got {scale}")
+        self._micro_head_lr_scale = val
+        self._reset_optimizer()
+
+    def set_macro_synergy_lr_scale(self, scale: float) -> None:
+        val = float(scale)
+        if not math.isfinite(val) or val < 0.0:
+            raise ValueError(f"macro_synergy_lr_scale must be finite and >= 0, got {scale}")
+        self._macro_synergy_lr_scale = val
+        self._reset_optimizer()
+
+    def enable_macro_synergy_module(self, *, seed: int = 2026, init_priors: bool = True) -> int:
+        """Attaches `MacroSynergyModule` in-place to an existing policy if not already attached."""
+        if self._net.macro_synergy is None:
+            mod = MacroSynergyModule(hidden_dim=64, pair_dim=32)
+            gen = torch.Generator(device="cpu")
+            gen.manual_seed(int(seed) & 0xFFFFFFFFFFFFFFFF)
+            with torch.no_grad():
+                for m in mod.modules():
+                    if isinstance(m, nn.Linear):
+                        nn.init.trunc_normal_(m.weight, mean=0.0, std=0.02, a=-0.04, b=0.04, generator=gen)
+                        if m.bias is not None:
+                            m.bias.zero_()
+                    elif isinstance(m, RMSNorm):
+                        m.weight.fill_(1.0)
+                for fc_out in (
+                    mod.shop_fc2,
+                    mod.sell_fc2,
+                    mod.move_src_head,
+                    mod.item_fc2,
+                    mod.modal_fc2,
+                    mod.type_fc2,
+                ):
+                    nn.init.normal_(fc_out.weight, mean=0.0, std=0.015, generator=gen)
+                    if fc_out.bias is not None:
+                        fc_out.bias.zero_()
+                nn.init.normal_(mod.move_src_fc2.weight, mean=0.0, std=0.02, generator=gen)
+                mod.move_src_fc2.bias.zero_()
+                nn.init.normal_(mod.move_dst_fc2.weight, mean=0.0, std=0.02, generator=gen)
+                if init_priors:
+                    mod.init_relational_priors()
+                else:
+                    for lin in (
+                        mod.shop_skip,
+                        mod.sell_skip,
+                        mod.move_src_skip,
+                        mod.item_skip,
+                        mod.modal_skip,
+                        mod.type_skip,
+                    ):
+                        lin.weight.zero_()
+                        if lin.bias is not None:
+                            lin.bias.zero_()
+                    mod.move_pair_skip.weight.zero_()
+            self._net.macro_synergy = mod.to(self._device)
+        self._config.use_macro_synergy_module = True
+        self._net.config.use_macro_synergy_module = True
+        self._metadata["param_count"] = self.param_count
+        self._reset_optimizer()
+        self._reset_b1_graph()
+        return self.param_count
+
+    def calibrate_macro_exploration_scales(
+        self,
+        *,
+        shop_scale: float = 0.25,
+        sell_scale: float = 0.25,
+        modal_scale: float = 0.15,
+        macro_type_scale: float = 0.25,
+        move_scale: float = 0.22,
+        item_scale: float = 0.35,
+        fourier_scale: float = 0.05,
+    ) -> None:
+        """Calibrates legacy cross-vocab pointer/type/Fourier scales so MacroSynergy & Recipe heads operate cleanly."""
+        with torch.no_grad():
+            if 0.0 <= float(fourier_scale) != 1.0 and self._net.input_encoder.fourier_proj is not None:
+                fs = float(fourier_scale)
+                self._net.input_encoder.fourier_proj.weight.mul_(fs)
+                if self._net.input_encoder.fourier_proj.bias is not None:
+                    self._net.input_encoder.fourier_proj.bias.mul_(fs)
+                if self._net.input_encoder.fourier_norm is not None:
+                    self._net.input_encoder.fourier_norm.weight.mul_(fs)
+            if 0.0 < float(shop_scale) != 1.0:
+                self._net.ptr_shop.q_norm.weight.mul_(float(shop_scale))
+            if 0.0 < float(sell_scale) != 1.0:
+                self._net.ptr_sell.q_norm.weight.mul_(float(sell_scale))
+            if 0.0 < float(modal_scale) != 1.0:
+                self._net.ptr_modal.q_norm.weight.mul_(float(modal_scale))
+            if 0.0 < float(move_scale) != 1.0:
+                ms = float(move_scale)
+                self._net.ptr_move_src.q_norm.weight.mul_(ms)
+                self._net.ptr_move_dst.q_norm.weight.mul_(ms)
+                self._net.move_rel_mlp[2].weight.mul_(ms)
+                self._net.move_rel_mlp[2].bias.mul_(ms)
+                if self._net.scout_positioning is not None:
+                    self._net.scout_positioning.bias_dst_fc2.weight.mul_(ms)
+            if 0.0 < float(item_scale) != 1.0:
+                its = float(item_scale)
+                self._net.ptr_item_src.q_norm.weight.mul_(its)
+                self._net.ptr_item_dst.q_norm.weight.mul_(its)
+                if self._net.recipe_lookahead is not None:
+                    self._net.recipe_lookahead.pair_bias_head.weight.mul_(its)
+            if 0.0 < float(macro_type_scale) != 1.0:
+                self._net.type_query_proj.weight.mul_(float(macro_type_scale))
+                if self._net.type_query_proj.bias is not None:
+                    self._net.type_query_proj.bias.mul_(float(macro_type_scale))
+                self._net.act_type_bias.mul_(float(macro_type_scale))
+        self._reset_b1_graph()
+
     def set_lr(self, lr: float) -> None:
         val = float(lr)
         if not math.isfinite(val) or val < 0.0:
             raise ValueError(f"lr must be finite and >= 0, got {lr}")
         self._config.lr = val
         for group in self._optimizer.param_groups:
-            group["lr"] = val
+            group["lr"] = val * float(group.get("lr_scale", 1.0))
 
     def param_breakdown(self) -> dict[str, int]:
         return self._net.param_breakdown()
@@ -3145,6 +4290,7 @@ class GpuEntityTransformerPolicy:
             "spatial_cross_attn": self._config.use_spatial_cross_attn,
             "recipe_lookahead": self._config.use_recipe_lookahead,
             "scout_positioning": self._config.use_scout_positioning,
+            "macro_synergy_module": self._config.use_macro_synergy_module,
             "scout_attn_dim": self._config.scout_attn_dim,
             "aux_heads": ["value", "winrate_pred", "placement_logits_8way"],
             "param_breakdown": self.param_breakdown(),
@@ -4005,6 +5151,8 @@ class GpuEntityTransformerPolicy:
             cfg_data["use_recipe_lookahead"] = False
         if "use_scout_positioning" not in cfg_data:
             cfg_data["use_scout_positioning"] = False
+        if "use_macro_synergy_module" not in cfg_data:
+            cfg_data["use_macro_synergy_module"] = False
         if device is not None:
             cfg_data["device"] = str(device)
         if enforce_min_params is not None:
@@ -4014,7 +5162,7 @@ class GpuEntityTransformerPolicy:
         target_dev = _resolve_device(cfg.device)
         net = GpuEntityTransformerNet(cfg, _skip_init=True).to(target_dev)
         net.load_state_dict(payload["model_state_dict"], strict=True)
-        if data_dir is not None and cfg.use_recipe_lookahead and int(net.item_vocab_size.item()) == 0:
+        if data_dir is not None and cfg.use_recipe_lookahead:
             net.load_item_recipe_tables_from_dir(data_dir)
         policy = cls(cfg, net=net, metadata=meta)
         policy._step_count = int(payload.get("step_count", meta.get("step_count", 0)))
@@ -4152,6 +5300,7 @@ class GpuEntityTransformerPolicy:
             "ptr_dim": self._config.ptr_dim,
             "use_recipe_lookahead": self._config.use_recipe_lookahead,
             "use_scout_positioning": self._config.use_scout_positioning,
+            "use_macro_synergy_module": self._config.use_macro_synergy_module,
             "scout_attn_dim": self._config.scout_attn_dim,
             "param_count": self.param_count,
             "param_breakdown": self.param_breakdown(),
@@ -4178,6 +5327,7 @@ __all__ = [
     "ITEM_STAT_DIM",
     "MAX_ITEM_VOCAB",
     "MIN_FULL_SCALE_PARAMS",
+    "MacroSynergyModule",
     "NUM_PLACEMENTS",
     "NUM_ROLES",
     "NUM_TOKEN_GROUPS",

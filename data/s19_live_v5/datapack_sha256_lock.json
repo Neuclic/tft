@@ -118,14 +118,14 @@
     {
       "relative_path": "champions.json",
       "absolute_path": "E:\\TFT\\data\\s19_live_v5\\champions.json",
-      "size_bytes": 299459,
-      "sha256": "72AF91DEA0F54B1A0B6ABFCC48F7A1380A54D702DE0887C08705527F89642C49"
+      "size_bytes": 307980,
+      "sha256": "15731B6F30D1411A9535F4D583C213583F5566AF1136E8025EF0D7FFFAB349E5"
     },
     {
       "relative_path": "g5_calibrated_config.json",
       "absolute_path": "E:\\TFT\\data\\s19_live_v5\\g5_calibrated_config.json",
-      "size_bytes": 1021,
-      "sha256": "7511F23F44452FDD44A892EAE2DB9AA164AC4FC690FDE8BBBB7AEF3162E888D6"
+      "size_bytes": 1027,
+      "sha256": "7B03570468DEF4B73E4A78BA11D682553CFB4C791164466AE439E227E587C5FF"
     },
     {
       "relative_path": "id_aliases.json",
@@ -136,8 +136,8 @@
     {
       "relative_path": "items.json",
       "absolute_path": "E:\\TFT\\data\\s19_live_v5\\items.json",
-      "size_bytes": 163993,
-      "sha256": "CE02845B237FA9F9F8F0D1B92C7CC0924947F177497EEC9DF44A7292C5C228C9"
+      "size_bytes": 173031,
+      "sha256": "F3791845397A43C14F85EB82AF83D535A7F3056D48DC6F1F4D983AC75210D258"
     },
     {
       "relative_path": "macro_rules.json",
@@ -172,14 +172,35 @@
     {
       "relative_path": "traits_and_augments.json",
       "absolute_path": "E:\\TFT\\data\\s19_live_v5\\traits_and_augments.json",
-      "size_bytes": 350165,
-      "sha256": "573DD797E8319C01BD4AD447D643835C7E372C6EDDB88724207BE476D1F6ADD7"
+      "size_bytes": 334582,
+      "sha256": "D818928A3FDBB919F38F98AB826A8DCA06FF9FB5ED67529139A85993A7A65371"
     },
     {
       "relative_path": "verification_report_v5.json",
       "absolute_path": "E:\\TFT\\data\\s19_live_v5\\verification_report_v5.json",
-      "size_bytes": 2870,
-      "sha256": "9E6EA5285BE04FDA42FFCABF8F492143431A26068AB9D490B56E3A37B7087661"
+      "size_bytes": 2873,
+      "sha256": "C6F88744AD251E180E50CB892F48559835FBCBE4CDA9810495D8763B57C78E72"
     }
-  ]
+  ],
+  "p0_combat_physics_sync": {
+    "synced_at_utc": "2026-12-10T04:41:19Z",
+    "source_revision": "p0_fix_v5",
+    "global_damage_mult": 1.0,
+    "stat_amp_scope": "TotalIncludingBase",
+    "true_takes_vulnerable": true,
+    "spell_true_dmg_takes_amp": true,
+    "tank_post_mit_mana": 0.03,
+    "overtime_start_sec": 30.0,
+    "holdout_6005_metrics": {
+      "accuracy": 0.813,
+      "roc_auc": 0.8913,
+      "brier": 0.1356,
+      "log_loss": 0.5513,
+      "g5_ci": 0.9888,
+      "total_dmg_ratio": 0.9493,
+      "phy_dmg_ratio": 0.9538,
+      "mag_dmg_ratio": 0.9483,
+      "true_dmg_ratio": 0.9091
+    }
+  }
 }

@@ -1066,6 +1066,7 @@ fn execute_spell_step_stream(
                     let z_crit_mult =
                         caster.computed.crit_mult + caster.computed.extra_spell_crit_mult;
                     let z_omnivamp = caster.computed.omnivamp;
+                    let z_follow = matches!(target, TargetSelector::SelfUnit);
                     // Refresh existing named zone from same caster instead of stacking duplicate auras.
                     let mut refreshed_existing = false;
                     if effect_id.0 != 0 {
@@ -1079,6 +1080,7 @@ fn execute_spell_step_stream(
                                 existing.formula = formula;
                                 existing.can_crit = z_can_crit;
                                 existing.is_friendly = is_friendly;
+                                existing.follow_source = z_follow;
                                 existing.snapshot_ad = z_ad;
                                 existing.snapshot_ap = z_ap;
                                 existing.snapshot_max_hp = z_max_hp;
@@ -1112,6 +1114,7 @@ fn execute_spell_step_stream(
                                 formula,
                                 can_crit: z_can_crit,
                                 is_friendly,
+                                follow_source: z_follow,
                                 snapshot_ad: z_ad,
                                 snapshot_ap: z_ap,
                                 snapshot_max_hp: z_max_hp,
@@ -1371,12 +1374,19 @@ fn execute_spell_step_stream(
 
                     if let Some((cc_kind, cc_dur)) = apply_cc {
                         if cc_dur > 0.0 || matches!(cc_kind, BuffKind::ManaReave { .. }) {
+                            let cc_policy = match cc_kind {
+                                BuffKind::Burn { .. } => {
+                                    StackingPolicy::ExclusiveStrongestActive { group: 3 }
+                                }
+                                BuffKind::GrievousWounds { .. } => StackingPolicy::RefreshDuration,
+                                _ => StackingPolicy::CrowdControlEnvelope,
+                            };
                             let _ = root_queue.try_push(CausalEvent::root(
                                 CausalEventKind::ApplyBuff {
                                     source: caster_id,
                                     target: tid,
                                     effect_id,
-                                    policy: StackingPolicy::CrowdControlEnvelope,
+                                    policy: cc_policy,
                                     kind: cc_kind,
                                     duration_sec: cc_dur,
                                 },
@@ -1653,7 +1663,6 @@ pub fn step_tick(
     let mut has_dynamic_aura = false;
     let mut dynamic_aura_target_mask: u32 = 0;
     for b in snapshot.buffs.as_mut_slice() {
-        let was_alive = b.is_permanent || b.remaining_sec > 0.0;
         let alive_after = if !b.is_permanent {
             b.remaining_sec -= dt;
             if b.remaining_sec <= 0.0 {
@@ -1669,8 +1678,7 @@ pub fn step_tick(
         };
         let tidx = b.target.index();
         if tidx < 32 {
-            // Keep Burn active through its final expiry tick so a 5s/10s Burn fires all 5/10 ticks.
-            if was_alive && matches!(b.kind, BuffKind::Burn { .. }) {
+            if alive_after && matches!(b.kind, BuffKind::Burn { .. }) {
                 burn_target_mask |= 1u32 << tidx;
             }
             if alive_after && matches!(b.policy, StackingPolicy::DynamicAura { .. }) {
@@ -1824,11 +1832,11 @@ pub fn step_tick(
             }
         }
 
-        // Strongest active Burn tick (O(1) bitmask skip for all non-burning units)
-        let mut best_burn: Option<(f32, UnitId, crate::types::EffectId)> = None;
+        // Strongest active Burn tick (O(1) bitmask skip; tie-break equal strength by longest remaining duration)
+        let mut best_burn: Option<(f32, f32, UnitId, crate::types::EffectId)> = None;
         if (burn_target_mask & (1u32 << i)) != 0 {
             for b in snapshot.buffs.as_slice() {
-                if b.target != uid || (!b.is_permanent && b.remaining_sec + dt <= 1e-6) {
+                if b.target != uid || (!b.is_permanent && b.remaining_sec <= 1e-6) {
                     continue;
                 }
                 if let StackingPolicy::DynamicAura { predicate } = b.policy {
@@ -1838,17 +1846,29 @@ pub fn step_tick(
                     }
                 }
                 if let BuffKind::Burn { dps_pct_max_hp } = b.kind {
-                    if best_burn.is_none_or(|(best_pct, _, _)| dps_pct_max_hp > best_pct) {
-                        best_burn = Some((dps_pct_max_hp, b.source, b.effect_id));
+                    let rem = if b.is_permanent { f32::INFINITY } else { b.remaining_sec };
+                    let better = match best_burn {
+                        None => true,
+                        Some((best_pct, best_rem, _, _)) => {
+                            dps_pct_max_hp > best_pct + 1e-6
+                                || ((dps_pct_max_hp - best_pct).abs() <= 1e-6 && rem > best_rem)
+                        }
+                    };
+                    if better {
+                        best_burn = Some((dps_pct_max_hp, rem, b.source, b.effect_id));
                     }
                 }
             }
         }
-        if let Some((pct, burn_src, burn_eid)) = best_burn {
+        if let Some((pct, _, burn_src, burn_eid)) = best_burn {
+            let was_first_tick = snapshot.units[i].burn_tick_accum >= 1.0 - 1e-4;
             snapshot.units[i].burn_tick_accum += dt;
             if snapshot.units[i].burn_tick_accum + 1e-4 >= 1.0 {
-                snapshot.units[i].burn_tick_accum =
-                    (snapshot.units[i].burn_tick_accum - 1.0).max(0.0);
+                snapshot.units[i].burn_tick_accum = if was_first_tick {
+                    0.0
+                } else {
+                    (snapshot.units[i].burn_tick_accum - 1.0).max(0.0)
+                };
                 if snapshot.units[i].stats_dirty {
                     crate::stats::recompute_unit_stats(snapshot, uid, config);
                 }
@@ -1889,7 +1909,7 @@ pub fn step_tick(
                     })?;
             }
         } else {
-            snapshot.units[i].burn_tick_accum = 0.0;
+            snapshot.units[i].burn_tick_accum = 1.0;
         }
 
         // Death's Defiance Bleed pool tick (unshielded True damage over 4s; already post-mitigation/post-vuln)
@@ -1958,6 +1978,12 @@ pub fn step_tick(
     while zone_idx < snapshot.zones.len() {
         snapshot.zones[zone_idx].remaining_sec -= dt;
         snapshot.zones[zone_idx].tick_accum += dt;
+        if snapshot.zones[zone_idx].follow_source {
+            let src_id = snapshot.zones[zone_idx].source;
+            if let Some(src) = snapshot.unit(src_id) {
+                snapshot.zones[zone_idx].center_xy = src.pos_xy;
+            }
+        }
         while snapshot.zones[zone_idx].tick_accum >= snapshot.zones[zone_idx].tick_interval_sec {
             snapshot.zones[zone_idx].tick_accum -= snapshot.zones[zone_idx].tick_interval_sec;
             let z = snapshot.zones[zone_idx];
@@ -2956,9 +2982,8 @@ fn fire_basic_attack(
         let fm = snapshot.units[attacker_idx].emp_bonus_formula;
         if snapshot.units[attacker_idx].emp_attacks_left > 0 {
             snapshot.units[attacker_idx].emp_attacks_left -= 1;
-            if snapshot.units[attacker_idx].emp_attacks_left == 0
-                && snapshot.units[attacker_idx].emp_timer <= 0.0
-            {
+            if snapshot.units[attacker_idx].emp_attacks_left == 0 {
+                snapshot.units[attacker_idx].emp_timer = 0.0;
                 snapshot.units[attacker_idx].emp_extra_targets = 0;
                 snapshot.units[attacker_idx].emp_aa_mult = 1.0;
                 snapshot.units[attacker_idx].emp_bonus_formula = DamageFormula::default();
@@ -3089,6 +3114,7 @@ fn fire_basic_attack(
         // Separate-channel empowered bonus rider (e.g. True bolt on Physical AA).
         if !replace_with_emp && bonus_raw > 0.0 && same_channel_bonus == 0.0 {
             let attacker = &snapshot.units[attacker_idx];
+            let rider_can_crit = attacker.computed.spell_crit_sources > 0;
             let rider_hit = HitSnapshot {
                 attacker_id,
                 attacker_team: attacker.team,
@@ -3096,9 +3122,9 @@ fn fire_basic_attack(
                 damage_type: emp_dt,
                 source_tag: DamageSourceTag::Spell,
                 raw_base_damage: bonus_raw,
-                can_crit: true,
-                is_crit,
-                crit_mult,
+                can_crit: rider_can_crit,
+                is_crit: rider_can_crit && is_crit,
+                crit_mult: if rider_can_crit { crit_mult } else { 1.0 },
                 dmg_amp: attacker.computed.dmg_amp,
                 attacker_weakness: attacker.computed.weakness,
                 armor_ignore: attacker.computed.armor_ignore,

@@ -927,45 +927,12 @@ def build_s19_traits(lookup: dict[str, Any]) -> list[dict[str, Any]]:
         ),
         "DA_MysticInstrument19": ("exact", [_bp(1)]),
         "DA_OceanSong19": (
-            "approx",
+            "exact",
             [
-                # Beach Pop: allies adjacent to placeable instruments (~35-45% of board) gain HP regen + AS + Mana every 3s
-                _bp(
-                    2,
-                    scope="AllAllies",
-                    holder_mult=1.6,
-                    mods=[_mod("AsPct", 0.02)],
-                    triggers=[
-                        _trig(
-                            {"event": "OnPeriodic", "interval_sec": 3.0},
-                            [_act_heal(max_hp_ratio=0.006), _act_mana(0.8)],
-                        )
-                    ],
-                ),
-                _bp(
-                    4,
-                    scope="AllAllies",
-                    holder_mult=1.6,
-                    mods=[_mod("AsPct", 0.05)],
-                    triggers=[
-                        _trig(
-                            {"event": "OnPeriodic", "interval_sec": 3.0},
-                            [_act_heal(max_hp_ratio=0.012), _act_mana(1.6)],
-                        )
-                    ],
-                ),
-                _bp(
-                    6,
-                    scope="AllAllies",
-                    holder_mult=1.6,
-                    mods=[_mod("AsPct", 0.10)],
-                    triggers=[
-                        _trig(
-                            {"event": "OnPeriodic", "interval_sec": 3.0},
-                            [_act_heal(max_hp_ratio=0.020), _act_mana(3.0)],
-                        )
-                    ],
-                ),
+                # Exact Beach Pop 3/5/7 breakpoints handled in compiler.rs (AllAllies HP regen; Beach Pop holders AS + Mana/s + DmgAmp).
+                _bp(3, scope="AllAllies"),
+                _bp(5, scope="AllAllies"),
+                _bp(7, scope="AllAllies"),
             ],
         ),
         "DA_Pentakill19": (
@@ -1085,16 +1052,16 @@ def build_s19_traits(lookup: dict[str, Any]) -> list[dict[str, Any]]:
             "exact",
             [
                 # Official A-Side bonus True Damage on post-mitigation hit damage (d_post):
-                # 18%/30% when A-Side active, 0% when B-Side active -> expected 15%/27% across live boards.
+                # 18%/30% when A-Side active, 0% when B-Side active -> expected 13.5%/24% across live boards.
                 _bp(
                     3,
                     scope="TraitHolders",
-                    mods=[_mod("BonusTrueDmgPct", 0.15)],
+                    mods=[_mod("BonusTrueDmgPct", 0.135)],
                 ),
                 _bp(
                     5,
                     scope="TraitHolders",
-                    mods=[_mod("BonusTrueDmgPct", 0.27)],
+                    mods=[_mod("BonusTrueDmgPct", 0.24)],
                 ),
             ],
         ),

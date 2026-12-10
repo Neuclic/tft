@@ -1,16 +1,16 @@
 {
   "dt": 0.03333333333333333,
   "hitbox_tile_switch_progress": 0.0,
-  "stat_amp_scope": "BonusOnly",
+  "stat_amp_scope": "TotalIncludingBase",
   "range_metric": "EuclideanCircle",
   "scale_aa_on_as_change": false,
   "cast_interrupts_windup": true,
   "mana_on_attack_timing": "OnAttackFire",
   "enable_mana_banking": true,
   "vuln_mode": "AdditiveWithDmgAmp",
-  "true_takes_vulnerable": false,
+  "true_takes_vulnerable": true,
   "damage_flags": {
-    "spell_true_dmg_takes_amp": false,
+    "spell_true_dmg_takes_amp": true,
     "item_proc_takes_amp": false,
     "shred_applies_on_triggering_hit": false,
     "mana_lock_ticks_while_stunned": true
@@ -18,7 +18,7 @@
   "non_tank_pre_mit_mana": 0.0,
   "non_tank_post_mit_mana": 0.0,
   "global_mana_gain_mult": 1.0,
-  "global_damage_mult": 1.08,
+  "global_damage_mult": 1.0,
   "global_spell_damage_mult": 1.0,
   "global_shield_mult": 1.0,
   "global_heal_mult": 1.0,
@@ -26,7 +26,7 @@
   "require_target_in_range_for_spell": true,
   "latent_team_power_sigma": 0.0,
   "latent_unit_power_sigma": 0.0,
-  "tank_post_mit_mana": 0.04,
+  "tank_post_mit_mana": 0.03,
   "base_crit_mult": 1.4,
-  "overtime_start_sec": 35.0
+  "overtime_start_sec": 30.0
 }

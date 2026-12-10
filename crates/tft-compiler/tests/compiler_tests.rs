@@ -1975,7 +1975,7 @@ fn s19_live_dynamic_thiefs_gloves_rolls_per_seed_and_yorick_gwen_mechanics() {
         "Thief's Gloves must grant rolled item modifiers on tick 1"
     );
 
-    // 2. Gwen snip heal + Yorick mid-combat Ghoul summon on s19_live!
+    // 2. Gwen snip heal + Yorick Set 19 epic solo heal & 2-hex zone magic damage on s19_live!
     let summon_matchup = MatchupFile {
         schema_version: 1,
         name: None,
@@ -2005,12 +2005,10 @@ fn s19_live_dynamic_thiefs_gloves_rolls_per_seed_and_yorick_gwen_mechanics() {
         },
     };
     let comp2 = compiler.compile_matchup(&summon_matchup).unwrap();
-    assert!(!comp2.registry.summon_templates.is_empty());
     let out = comp2.run().unwrap();
-    // Yorick casts -> spawns DA_Pentakill19_Ghoul (`is_summon == true`), so unit_deltas > 4!
     assert!(
-        out.unit_deltas.len() > 4 && out.unit_deltas.as_slice().iter().any(|d| d.is_summon),
-        "Yorick must dynamically spawn a mid-combat Ghoul summon"
+        out.unit_deltas[1].healing_done > 0.0 && out.unit_deltas[1].mag_dmg_dealt > 0.0,
+        "DA_Yorick19 must heal and deal magic damage via its Set 19 2-hex caster-following zone"
     );
     assert!(
         out.unit_deltas[0].healing_done > 0.0,

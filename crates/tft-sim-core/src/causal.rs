@@ -651,7 +651,7 @@ pub fn drain_causal_queue_with_registry(
     events_processed: &mut u32,
 ) -> Result<(), SimError> {
     let mut dfs_stack: FixedVec<CausalEvent, MAX_CAUSAL_QUEUE> = FixedVec::new();
-    let mut chain_dedup: FixedVec<(UnitId, TriggerId), 256> = FixedVec::new();
+    let mut chain_dedup: FixedVec<(UnitId, TriggerId, UnitId), 256> = FixedVec::new();
 
     for root_ev in root_queue.as_slice() {
         chain_dedup.clear();
@@ -743,7 +743,9 @@ pub fn drain_causal_queue_with_registry(
                             if chain_dedup
                                 .as_slice()
                                 .iter()
-                                .any(|&(uid, tid)| uid == hit.attacker_id && tid == trig.id)
+                                .any(|&(uid, tid, tgt)| {
+                                    uid == hit.attacker_id && tid == trig.id && tgt == victim
+                                })
                             {
                                 continue;
                             }
@@ -766,7 +768,7 @@ pub fn drain_causal_queue_with_registry(
                                 continue;
                             }
                             chain_dedup
-                                .try_push((hit.attacker_id, trig.id))
+                                .try_push((hit.attacker_id, trig.id, victim))
                                 .map_err(|_| SimError::BudgetExceeded {
                                     tick: snapshot.tick,
                                     time_sec: snapshot.time_sec,
@@ -1351,11 +1353,27 @@ pub fn drain_causal_queue_with_registry(
                             continue;
                         }
 
-                        // Layer 2: per-root-chain (UnitId, TriggerId) dedup
+                        // Layer 2: per-root-chain (UnitId, TriggerId, Target) dedup.
+                        // Keying EventOther debuffs (e.g. Morello/RedBuff/LW/Void/TF Burn) by
+                        // victim allows Trickshot ricochets to apply debuffs to each distinct
+                        // bounce target while preserving strict anti-loop protection.
+                        let dedup_target = if matches!(
+                            trig.action,
+                            TriggerAction::ApplyBuff {
+                                target: TriggerTarget::EventOther,
+                                ..
+                            }
+                        ) {
+                            other.unwrap_or(unit_id)
+                        } else {
+                            unit_id
+                        };
                         if chain_dedup
                             .as_slice()
                             .iter()
-                            .any(|&(uid, tid)| uid == unit_id && tid == trig.id)
+                            .any(|&(uid, tid, tgt)| {
+                                uid == unit_id && tid == trig.id && tgt == dedup_target
+                            })
                         {
                             continue;
                         }
@@ -1382,7 +1400,7 @@ pub fn drain_causal_queue_with_registry(
                         }
 
                         chain_dedup
-                            .try_push((unit_id, trig.id))
+                            .try_push((unit_id, trig.id, dedup_target))
                             .map_err(|_| SimError::BudgetExceeded {
                                 tick: snapshot.tick,
                                 time_sec: snapshot.time_sec,
